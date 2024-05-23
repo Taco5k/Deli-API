@@ -22,10 +22,55 @@ namespace Deli.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Deli.Entities.Address", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AppUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FullAddress")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("GovernorateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("IsMain")
+                        .HasColumnType("boolean");
+
+                    b.Property<double?>("Latidute")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("GovernorateId");
+
+                    b.ToTable("Addresss");
+                });
+
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("CreationDate")
@@ -244,6 +289,19 @@ namespace Deli.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Address", b =>
+                {
+                    b.HasOne("Deli.Entities.AppUser", null)
+                        .WithMany("Addresses")
+                        .HasForeignKey("AppUserId");
+
+                    b.HasOne("Deli.Entities.Governorate", "Governorate")
+                        .WithMany()
+                        .HasForeignKey("GovernorateId");
+
+                    b.Navigation("Governorate");
+                });
+
             modelBuilder.Entity("Deli.Entities.Inventory", b =>
                 {
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
@@ -266,6 +324,11 @@ namespace Deli.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Inventory");
+                });
+
+            modelBuilder.Entity("Deli.Entities.AppUser", b =>
+                {
+                    b.Navigation("Addresses");
                 });
 
             modelBuilder.Entity("Deli.Entities.Category", b =>
