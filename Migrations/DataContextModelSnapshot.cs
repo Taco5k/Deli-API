@@ -437,6 +437,9 @@ namespace Deli.Migrations
                     b.Property<double?>("Rating")
                         .HasColumnType("double precision");
 
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
