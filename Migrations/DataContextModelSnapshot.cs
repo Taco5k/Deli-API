@@ -284,6 +284,29 @@ namespace Deli.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Liked", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<List<Guid>>("ItemsIds")
+                        .HasColumnType("uuid[]");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Likeds");
+                });
+
             modelBuilder.Entity("Deli.Entities.Message", b =>
                 {
                     b.Property<Guid>("Id")
