@@ -29,14 +29,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowLocalhost",
         builder =>
         {
-            builder.WithOrigins("http://localhost:3000")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
-    options.AddPolicy("AllowSpecificOrigin",
-        builder =>
-        {
-            builder.WithOrigins("http://db.example.internal:2295")
+            builder.WithOrigins("http://localhost:8000")
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
