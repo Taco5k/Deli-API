@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Deli.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20240615193906_saa1")]
-    partial class saa1
+    [Migration("20240618180301_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -96,6 +96,9 @@ namespace Deli.Migrations
                     b.Property<bool?>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool?>("IsSubbedToNews")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("OTP")
                         .HasColumnType("text");
 
@@ -107,6 +110,9 @@ namespace Deli.Migrations
 
                     b.Property<int?>("Role")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SubbedEmail")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -170,6 +176,9 @@ namespace Deli.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("text");
+
+                    b.Property<int?>("NumOfItems")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -338,6 +347,9 @@ namespace Deli.Migrations
                     b.Property<Dictionary<string, string>>("AdditionalInfo")
                         .IsRequired()
                         .HasColumnType("hstore");
+
+                    b.Property<float?>("AvgRating")
+                        .HasColumnType("real");
 
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
@@ -509,6 +521,29 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Newss");
+                });
+
+            modelBuilder.Entity("Deli.Entities.NewsSubscribedUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NewsSubscribedUsers");
                 });
 
             modelBuilder.Entity("Deli.Entities.Notification", b =>
@@ -923,7 +958,7 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Review", b =>
                 {
                     b.HasOne("Deli.Entities.Item", "Item")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("ItemId");
 
                     b.HasOne("Deli.Entities.AppUser", "User")
@@ -964,6 +999,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Inventory", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Item", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("Deli.Entities.Order", b =>

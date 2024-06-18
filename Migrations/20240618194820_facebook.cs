@@ -5,20 +5,20 @@
 namespace Deli.Migrations
 {
     /// <inheritdoc />
-    public partial class saa1 : Migration
+    public partial class facebook : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "Description",
-                table: "Categorys",
+                name: "FacebookAccessToken",
+                table: "Users",
                 type: "text",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
-                name: "Image",
-                table: "Categorys",
+                name: "FacebookId",
+                table: "Users",
                 type: "text",
                 nullable: true);
         }
@@ -27,12 +27,12 @@ namespace Deli.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "Description",
-                table: "Categorys");
+                name: "FacebookAccessToken",
+                table: "Users");
 
             migrationBuilder.DropColumn(
-                name: "Image",
-                table: "Categorys");
+                name: "FacebookId",
+                table: "Users");
         }
     }
 }
