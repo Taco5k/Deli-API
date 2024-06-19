@@ -455,6 +455,9 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("PackageId")
+                        .HasColumnType("uuid");
+
                     b.Property<double?>("Price")
                         .HasColumnType("double precision");
 
@@ -488,6 +491,8 @@ namespace Deli.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("InventoryId");
+
+                    b.HasIndex("PackageId");
 
                     b.ToTable("Items");
                 });
@@ -898,6 +903,32 @@ namespace Deli.Migrations
                     b.ToTable("OurMissions");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Package", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DiscountPercentage")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Packages");
+                });
+
             modelBuilder.Entity("Deli.Entities.QualityTools", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1117,6 +1148,10 @@ namespace Deli.Migrations
                         .WithMany("Items")
                         .HasForeignKey("InventoryId");
 
+                    b.HasOne("Deli.Entities.Package", null)
+                        .WithMany("Items")
+                        .HasForeignKey("PackageId");
+
                     b.Navigation("Category");
 
                     b.Navigation("Inventory");
@@ -1234,6 +1269,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
                     b.Navigation("OrderItem");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Package", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
