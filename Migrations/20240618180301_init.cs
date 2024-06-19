@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Deli.Migrations
 {
     /// <inheritdoc />
-    public partial class saa : Migration
+    public partial class init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -40,6 +40,9 @@ namespace Deli.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: true),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    Image = table.Column<string>(type: "text", nullable: true),
+                    NumOfItems = table.Column<int>(type: "integer", nullable: true),
                     Deleted = table.Column<bool>(type: "boolean", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
@@ -186,6 +189,21 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "NewsSubscribedUsers",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NewsSubscribedUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Notifications",
                 columns: table => new
                 {
@@ -257,6 +275,8 @@ namespace Deli.Migrations
                     Role = table.Column<int>(type: "integer", nullable: true),
                     OTP = table.Column<string>(type: "text", nullable: true),
                     OTPrequired = table.Column<bool>(type: "boolean", nullable: true),
+                    IsSubbedToNews = table.Column<bool>(type: "boolean", nullable: true),
+                    SubbedEmail = table.Column<string>(type: "text", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: true),
                     AddressId = table.Column<Guid>(type: "uuid", nullable: true),
                     GovernorateId = table.Column<Guid>(type: "uuid", nullable: true),
@@ -366,6 +386,7 @@ namespace Deli.Migrations
                     Price = table.Column<double>(type: "double precision", nullable: true),
                     SalePrice = table.Column<double>(type: "double precision", nullable: true),
                     SalePercintage = table.Column<double>(type: "double precision", nullable: true),
+                    AvgRating = table.Column<float>(type: "real", nullable: true),
                     SaleStartDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     SaleEndDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     Quantity = table.Column<int>(type: "integer", nullable: true),
@@ -593,6 +614,9 @@ namespace Deli.Migrations
 
             migrationBuilder.DropTable(
                 name: "Newss");
+
+            migrationBuilder.DropTable(
+                name: "NewsSubscribedUsers");
 
             migrationBuilder.DropTable(
                 name: "Notifications");
