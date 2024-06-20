@@ -527,6 +527,33 @@ namespace Deli.Migrations
                     b.ToTable("ItemOrders");
                 });
 
+            modelBuilder.Entity("Deli.Entities.ItemTag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("ItemTags");
+                });
+
             modelBuilder.Entity("Deli.Entities.Liked", b =>
                 {
                     b.Property<Guid>("Id")
@@ -909,6 +936,12 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArName")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -920,6 +953,9 @@ namespace Deli.Migrations
 
                     b.Property<decimal>("DiscountPercentage")
                         .HasColumnType("numeric");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");
@@ -1032,6 +1068,27 @@ namespace Deli.Migrations
                     b.HasIndex("ItemId1");
 
                     b.ToTable("Sales");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("Deli.Entities.WhoAreWe", b =>
@@ -1176,6 +1233,25 @@ namespace Deli.Migrations
                     b.Navigation("Item");
                 });
 
+            modelBuilder.Entity("Deli.Entities.ItemTag", b =>
+                {
+                    b.HasOne("Deli.Entities.Item", "Item")
+                        .WithMany("ItemTags")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Tag", "Tag")
+                        .WithMany("ItemTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
                     b.HasOne("Deli.Entities.Address", "Address")
@@ -1263,6 +1339,8 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Item", b =>
                 {
+                    b.Navigation("ItemTags");
+
                     b.Navigation("Reviews");
                 });
 
@@ -1274,6 +1352,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Package", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Tag", b =>
+                {
+                    b.Navigation("ItemTags");
                 });
 #pragma warning restore 612, 618
         }
