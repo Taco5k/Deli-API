@@ -138,10 +138,10 @@ public async Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, s
     }
 public async Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language)
 {
-    filter.Name = filter.Name?.ToLower();
+    filter.Name = filter.Name?.ToLower().Trim();
     var (item, totalCount) = await _repositoryWrapper.Item.GetAll<ItemDto>(
-        x => (string.IsNullOrEmpty(filter.Name) ||  (x.Name.ToLower().Contains(filter.Name) || x.ArName.ToLower().Contains(filter.Name)
-                 || x.ItemTags.Any(t => t.Tag.Name.ToLower().Contains(filter.Name)) || x.RefNumber.ToLower().Contains(filter.Name))) && 
+        x => (string.IsNullOrEmpty(filter.Name) ||  (x.Name.ToLower().Trim().Contains(filter.Name) || x.ArName.ToLower().Trim().Contains(filter.Name)
+                 || x.ItemTags.Any(t => t.Tag.Name.ToLower().Trim().Contains(filter.Name)) || x.RefNumber.ToLower().Trim().Contains(filter.Name))) && 
              
              (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
              (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
