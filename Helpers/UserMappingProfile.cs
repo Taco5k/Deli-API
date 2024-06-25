@@ -14,6 +14,7 @@ namespace Deli.Helpers;
 public class UserMappingProfile : Profile
 {
     public UserMappingProfile()
+    
     {
         var baseUrl = "http://db.example.internal:3387/";
 
