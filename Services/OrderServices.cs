@@ -26,7 +26,7 @@ public interface IOrderServices
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
 
     Task<(Order? order, string? error)> Delete(Guid id, string language);
-    Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(Guid userId, string language);
+    Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(MyOrderFilter filter,Guid userId, string language);
     Task<OrderStatisticsDto> GetOrderStatistics(OrderStatisticsFilter filter, string language);
     Task<FinancialReport> CreateFinancialReport();
     //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
@@ -140,17 +140,13 @@ public class OrderServices : IOrderServices
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
             (
-                (filter.OrderDate == null || x.OrderDate == filter.OrderDate) &&
+                (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
+                (filter.StartDate == null || (x.OrderDate>filter.StartDate && x.OrderDate<filter.EndDate)) &&
                 (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
                 (filter.Note == null || x.Note.Contains(filter.Note)) &&
-                (filter.OrderNumber == null || x.Note.Contains(filter.OrderNumber)) &&
-                (filter.UserId==null ||filter.UserId == x.UserId.ToString()) &&
-                (filter.Rating == null || x.Rating == filter.Rating) &&
-                (filter.DateOfAccepted == null || x.DateOfAccepted == filter.DateOfAccepted) &&
-                (filter.DateOfCanceled == null || x.DateOfCanceled == filter.DateOfCanceled) &&
-                (filter.DateOfDelivered == null || x.DateOfDelivered == filter.DateOfDelivered) &&
-                (filter.AddressId == null || x.AddressId == filter.AddressId)
-            ),
+                (filter.OrderNumber == null || x.OrderNumber==filter.OrderNumber) &&
+                (filter.Rating == null || x.Rating >= filter.Rating) &&
+                (filter.AddressId == null || x.AddressId == filter.AddressId)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
@@ -385,7 +381,7 @@ public class OrderServices : IOrderServices
         }
 
 public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language)
-    {
+    {   if(ratingOrderForm.Rating>5||ratingOrderForm.Rating<0) return (null, ErrorResponseException.GenerateLocalizedResponse("Rating must be between 0 and 5", "يجب ان يكون التقييم بين 0 و 5", language));
         var order =await _repositoryWrapper.Order.Get(x => x.Id == id);
         if (order == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
         order.Rating = ratingOrderForm.Rating;
@@ -403,12 +399,19 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
         if (delete == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting order", "خطأ في حذف الطلب", language));
         return (order, null);
     }
-    public async Task<(List<OrderDto> order,int? totalCount,string?error)>GetMyOrders(Guid userId, string language)
+    public async Task<(List<OrderDto> order,int? totalCount,string?error)>GetMyOrders(MyOrderFilter filter,Guid userId, string language)
     {
         var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null, null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
-        var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(x => x.UserId == userId);
+        var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(x =>
+            (x.UserId == userId)&&
+            (filter.StartDate == null || (x.OrderDate>filter.StartDate && x.OrderDate<filter.EndDate)) &&
+            (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
+            (filter.Note == null || x.Note.Contains(filter.Note)) &&
+            (filter.OrderNumber == null || x.OrderNumber==filter.OrderNumber) &&
+            (filter.Rating == null || x.Rating >= filter.Rating) &&
+            (filter.AddressId == null || x.AddressId == filter.AddressId));
         foreach (var order in orders.data)
         {
             foreach (var orderitemdto in order.OrderItemDto)

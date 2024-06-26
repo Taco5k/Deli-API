@@ -11,6 +11,7 @@ namespace Deli.Entities
         public string? ArDescription { get; set; }
         public string? RefNumber { get; set; }
         public Dictionary<string, string> AdditionalInfo{ get; set; }
+        public string? MainImage { get; set; }
         public string[] imaages { get; set; }
         public double? Price { get; set; }
         public double? SalePrice { get; set; }

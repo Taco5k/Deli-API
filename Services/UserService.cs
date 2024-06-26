@@ -143,6 +143,10 @@ namespace Deli.Services
                     (filter.IsSubbedToNews == null || x.IsSubbedToNews.Equals(filter.IsSubbedToNews)) 
                 ),
                 filter.PageNumber, filter.PageSize);
+            if (filter.SortBySuccessfulOrders == true)
+            {
+                users = users.OrderByDescending(u => u.SuccessfullOrders).ToList();
+            }
             return (users, totalCount, null);
         }
 

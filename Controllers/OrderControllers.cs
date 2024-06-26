@@ -47,7 +47,7 @@ namespace Deli.Controllers
         [HttpPut("Rating/{id}")]
         public async Task<ActionResult<string>> Rating(Guid id, [FromBody] RatingOrderForm ratingOrderForm) => Ok(await _orderServices.Rating(id, Id, ratingOrderForm,Language));
         [HttpGet("MyOrders")]
-        public async Task<ActionResult<List<OrderDto>>> GetMyOrders([FromQuery]ItemFilter filter) => Ok(await _orderServices.GetMyOrders(Id,Language), filter.PageNumber, filter.PageSize);
+        public async Task<ActionResult<List<OrderDto>>> GetMyOrders([FromQuery] MyOrderFilter filter) => Ok(await _orderServices.GetMyOrders(filter,Id,Language), filter.PageNumber, filter.PageSize);
         
         [HttpGet("Statistics")]
         public async Task<ActionResult<OrderStatisticsDto>> GetStatistics([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.GetOrderStatistics(filter,Language));

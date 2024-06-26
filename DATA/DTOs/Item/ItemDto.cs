@@ -11,6 +11,7 @@ namespace Deli.DATA.DTOs.Item
         public float? AvgRating { get; set; }
         public int? TimesSold { get; set; }
         public int? ReviewsCount { get; set; }
+        public string? MainImage { get; set; }
         public string[] imaages { get; set; }
         public double? Price { get; set; }
         public bool? IsWishlist { get; set; }
