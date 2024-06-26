@@ -10,6 +10,7 @@ namespace Deli.DATA.DTOs
         public string Image { get; set; }
         public List<ItemDto> Items { get; set; }
         public double? DiscountPercentage { get; set; }
+        public int? TimesSold { get; set; }
 
         public double? Price { get; set; }
       

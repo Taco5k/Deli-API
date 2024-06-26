@@ -14,6 +14,7 @@ namespace Deli.DATA.DTOs.User
         public bool? IsSubbedToNews { get; set; }
         public string? SubbedEmail { get; set; }
         public bool? OTPRequired { get; set; }
+        public int? SuccessfullOrders { get; set; }=0;
 
 
     }

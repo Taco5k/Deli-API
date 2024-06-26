@@ -16,6 +16,7 @@ namespace Deli.Entities
         public double? SalePrice { get; set; }
         public double? SalePercintage { get; set; }
         public float? AvgRating { get; set; }
+        public int? TimesSold { get; set; }=0;
         public DateTime? SaleStartDate { get; set; }
         public DateTime? SaleEndDate { get; set; }
         public int? Quantity { get; set; }
@@ -27,6 +28,7 @@ namespace Deli.Entities
         public Guid? SaleId { get; set; }
         public List<Review> Reviews { get; set; }
         public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
+        
 
 
     }

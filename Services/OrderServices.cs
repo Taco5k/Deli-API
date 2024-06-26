@@ -223,11 +223,13 @@ public class OrderServices : IOrderServices
 
         if (order == null) return (null, "الطلب غير موجود");
         if (order.OrderStatus != OrderStatus.Pending) return (null, ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
-
+        var user = await _repositoryWrapper.User.Get(x => x.Id == order.UserId);
+        if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
 
      
         
-
+        var itemsToUpdate = new List<Item>();
+        var packagesToUpdate = new List<Package>();
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
         
         foreach (var orderCar in orderCars.data)
@@ -241,8 +243,14 @@ public class OrderServices : IOrderServices
                     if(item.Quantity<orderCar.Quantity)
                         return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{package.Name}' is not available ", $"الكمية غير متوفرة ل{package.ArName}", language));
                     item.Quantity -= orderCar.Quantity;
+                    item.TimesSold += orderCar.Quantity;
+                    itemsToUpdate.Add(item);
                 }
-                await _repositoryWrapper.Package.Update(package);
+                package.TimesSold += orderCar.Quantity;
+                packagesToUpdate.Add(package);
+                
+                
+                
             }
             else
             {
@@ -251,7 +259,8 @@ public class OrderServices : IOrderServices
                 if (item.Quantity < orderCar.Quantity)
                     return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}", language));
                 item.Quantity -= orderCar.Quantity;
-                await _repositoryWrapper.Item.Update(item);
+                item.TimesSold += orderCar.Quantity;
+                itemsToUpdate.Add(item);
             }
          
         }
@@ -276,6 +285,18 @@ public class OrderServices : IOrderServices
         var update = await _repositoryWrapper.Order.Update(order);
         if (update == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب", language));
 
+       
+        user.SuccessfullOrders++;
+        foreach (var item in itemsToUpdate)
+        {
+            await _repositoryWrapper.Item.Update(item);
+        }
+        foreach (var package in packagesToUpdate)
+        {
+            await _repositoryWrapper.Package.Update(package);
+        }
+        
+        await _repositoryWrapper.User.Update(user);
         var oneSignalNotification = new Notification
         {
             Title = "تمت الموافقة على الطلب",

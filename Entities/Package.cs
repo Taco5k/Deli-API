@@ -7,6 +7,7 @@ namespace Deli.Entities
         public string? Description { get; set; }
         public string? ArDescription { get; set; }
         public string? Image { get; set; }
+        public int? TimesSold { get; set; }=0;
         
         public List<Item>? Items { get; set; } = new List<Item>();
         public double? Price { get; set; }

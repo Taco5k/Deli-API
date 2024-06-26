@@ -22,6 +22,7 @@ namespace Deli.Entities
         public Governorate Governorate { get; set; }
 
         public List<Review> Reviews { get; set; }
+        public int? SuccessfullOrders { get; set; }=0;
         
 
         public string? FacebookId { get; set; }
