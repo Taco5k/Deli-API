@@ -106,9 +106,9 @@ namespace Deli.Services
                     // Check if the quantity is available
                     if (product.Quantity < cartOrder.Quantity)
                     {
-                        return (null,
-                            ErrorResponseException.GenerateLocalizedResponse("Quantity not available",
-                                "الكمية غير متوفرة", language));
+                       return (null,
+                                ErrorResponseException.GenerateLocalizedResponse("Quantity is not available for the product",
+                                    "الكمية غير متوفرة للمنتج", language));
                     }
 
                     var cartProductEntity = await _repositoryWrapper.ItemOrder.Get(x =>
@@ -140,8 +140,8 @@ namespace Deli.Services
                         {
                             return (null,
                                 ErrorResponseException.GenerateLocalizedResponse(
-                                    "Quantity is not available for one of the items in the package",
-                                    "الكمية غير متوفرة لاحد العناصر في الحزمة", language));
+                                    "Quantity is not available for  the package",
+                                    "الكمية غير متوفرة للحزمة", language));
                         }
                     }
 
@@ -214,10 +214,35 @@ namespace Deli.Services
                 return (null, ErrorResponseException.GenerateLocalizedResponse("Cart not found", "لم يتم العثور على السلة", language));
             }
             
-            var cartProduct = cart.ItemOrders.FirstOrDefault(x => x.ItemId == itemId);
+            var cartProduct = cart.ItemOrders.FirstOrDefault(x => x.ItemId == itemId || x.PackageId == itemId);
+            
             if (cartProduct == null)
             {
                 return (null, ErrorResponseException.GenerateLocalizedResponse("Product not found in the cart", "لم يتم العثور على المنتج في السلة", language));
+            }
+            if(cartProduct.IsPackage==true)
+            {
+                var package = await _repositoryWrapper.Package.Get(x => x.Id == itemId, i => i.Include(x => x.Items));
+                foreach (var item in package.Items)
+                {
+                    if (item.Quantity < quantity)
+                    {
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse(
+                                "Quantity is not available for  the package",
+                                "الكمية غير متوفرة للحزمة", language));
+                    }
+                }
+            }
+            else
+            {
+                var product = await _repositoryWrapper.Item.Get(x => x.Id == itemId);
+                if (product.Quantity < quantity)
+                {
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Quantity is not available for the product",
+                            "الكمية غير متوفرة للمنتج", language));
+                }
             }
             
             cartProduct.Quantity = quantity;

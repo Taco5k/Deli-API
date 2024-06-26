@@ -83,12 +83,18 @@ public class OrderServices : IOrderServices
         foreach (var orderItemForm in cart.CartOrderDto)
         {
             var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItemForm.ItemId);
-            var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItemForm.ItemId);
+            var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItemForm.ItemId, i => i.Include(s => s.Items));
             if (item == null&&package==null)
                 return (null, ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found", "احد المنتجات غير موجود", language));
             
+            
             if(package!=null)
             {
+                foreach(var i in package.Items)
+                {
+                    if(i.Quantity<orderItemForm.Quantity)
+                        return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{package.Name}' is not available ", $"الكمية غير متوفرة ل{package.ArName}", language));
+                }
                 var orderItem = new OrderItem();
                 orderItem.PackageId = package.Id;
                 orderItem.Quantity = orderItemForm.Quantity;
@@ -99,7 +105,8 @@ public class OrderServices : IOrderServices
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
             else
-            {
+            {   if(item.Quantity<orderItemForm.Quantity)
+                    return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}", language));
                 var date = orderForm.OrderDate;
                 var sale = await _repositoryWrapper.Sale.Get(s =>
                     s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
@@ -218,6 +225,36 @@ public class OrderServices : IOrderServices
         if (order.OrderStatus != OrderStatus.Pending) return (null, ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
 
 
+     
+        
+
+        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
+        
+        foreach (var orderCar in orderCars.data)
+        {
+            if(orderCar.IsPackage)
+            {
+                var package = await _repositoryWrapper.Package.Get(x => x.Id == orderCar.PackageId, i => i.Include(s => s.Items));
+                if (package == null) return (null, ErrorResponseException.GenerateLocalizedResponse("One of the packages is not found", "احد الحزم غير متوفر", language));
+                foreach (var item in package.Items)
+                {
+                    if(item.Quantity<orderCar.Quantity)
+                        return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{package.Name}' is not available ", $"الكمية غير متوفرة ل{package.ArName}", language));
+                    item.Quantity -= orderCar.Quantity;
+                }
+                await _repositoryWrapper.Package.Update(package);
+            }
+            else
+            {
+                var item = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
+                if (item == null) return (null, ErrorResponseException.GenerateLocalizedResponse("One of the items is not found", "احد العناصر غير متوفر", language));
+                if (item.Quantity < orderCar.Quantity)
+                    return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}", language));
+                item.Quantity -= orderCar.Quantity;
+                await _repositoryWrapper.Item.Update(item);
+            }
+         
+        }
         if (order.OrderItem != null)
         {
             var notificationForm = new Notification
@@ -234,16 +271,6 @@ public class OrderServices : IOrderServices
 
         order.OrderStatus = OrderStatus.Accepted;
         order.DateOfAccepted = DateTime.UtcNow;
-        
-
-        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        
-        foreach (var orderCar in orderCars.data)
-        {
-            var item = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
-            if (item == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", language));
-            await _repositoryWrapper.Item.Update(item);
-        }
 
 
         var update = await _repositoryWrapper.Order.Update(order);

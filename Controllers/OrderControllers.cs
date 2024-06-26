@@ -26,8 +26,8 @@ namespace Deli.Controllers
         public async Task<ActionResult<Order>> Create([FromBody] OrderForm orderForm) => Ok(await _orderServices.Create(orderForm,Id,Language));
 
         
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Order>> Update([FromBody] OrderUpdate orderUpdate, Guid id) => Ok(await _orderServices.Update(id , orderUpdate,Language));
+       /* [HttpPut("{id}")]
+        public async Task<ActionResult<Order>> Update([FromBody] OrderUpdate orderUpdate, Guid id) => Ok(await _orderServices.Update(id , orderUpdate,Language));*/
 
         
         [HttpDelete("{id}")]
