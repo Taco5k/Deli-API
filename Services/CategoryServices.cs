@@ -41,9 +41,10 @@ public async Task<(Category? category, string? error)> Create(CategoryForm categ
 }
 
 public async Task<(List<CategoryDto> categorys, int? totalCount, string? error)> GetAll(CategoryFilter filter, string language)
-    {
+{
+    filter.Name = filter.Name?.ToLower().Trim();
         var (categorys,totalCount) = await _repositoryWrapper.Category.GetAll<CategoryDto>(
-            x => (filter.Name == null || (x.Name.Contains(filter.Name))|| x.ArName.Contains(filter.Name)) &&
+            x => (filter.Name == null || (x.Name.ToLower().Trim().Contains(filter.Name))|| x.ArName.ToLower().Trim().Contains(filter.Name)) &&
                     (filter.CategoryId == null || x.Id == filter.CategoryId),
             filter.PageNumber,
             filter.PageSize

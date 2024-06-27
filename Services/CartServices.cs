@@ -59,6 +59,7 @@ namespace Deli.Services
                             {
                                 item.Price = sale.SalePrice;
                                 cartorderdto.Price = sale.SalePrice;
+                                cartorderdto.Discount = sale.SalePercintage;
                             }
                             if(cartorderdto.Quantity!=0)
                             cart.TotalPrice = cart.TotalPrice+ (decimal)(item.Price * cartorderdto.Quantity);

@@ -52,6 +52,7 @@ CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, de
             .ForMember(dest => dest.Item, opt => opt.MapFrom(src => src.Item));
         CreateMap<ItemOrder, CartOrderDto>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src =>src.IsPackage==true?src.Package.Name:src.Item.Name))
+            .ForMember(dest => dest.OriginalPrice, opt => opt.MapFrom(src => src.IsPackage==true?(double)src.Package.Price:src.Item.Price))
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.IsPackage==true?(double)src.Package.Price:src.Item.Price))
             .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
             .ForMember(dest => dest.ItemId, opt => opt.MapFrom(src =>src.IsPackage==true?src.PackageId:src.ItemId))
@@ -132,6 +133,8 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
     .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.User.FullName ))
     .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
+    .ForMember(dest=>dest.DeliveryPrice,
+        opt=>opt.MapFrom(src=>src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
         .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));

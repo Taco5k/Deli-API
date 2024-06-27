@@ -19,6 +19,7 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
         public decimal TotalPrice { get; set; }
+        public int DeliveryPrice { get; set; }
             public string orderstatus { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
