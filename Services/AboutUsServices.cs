@@ -12,7 +12,6 @@ public interface IAboutUsServices
     
     Task<(OurMissionDto? ourMission, string? error)> Update(Guid id, OurMissionUpdate ourMissionUpdate, string language);
     Task<OurMissionDto> GetOurMission(string language);
-    
     Task<(MileStone? milestone, string? error)> Create(MileStoneForm milestoneForm , string language);
     Task<(List<MileStoneDto> milestones, int? totalCount, string? error)> GetAll(MileStoneFilter filter, string language);
     Task<(MileStone? milestone, string? error)> Update(Guid id ,MileStoneUpdate milestoneUpdate, string language);
