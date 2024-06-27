@@ -10,7 +10,7 @@
         <PackageReference Include="AspNet.Security.OAuth.LinkedIn" Version="7.0.0" />
         <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
         <PackageReference Include="BCrypt.Net" Version="0.1.0" />
-        <PackageReference Include="DotNetOpenAuth.AspNet" Version="4.3.4.13329" />
+        <PackageReference Include="DotNetOpenAuth.AspNet" Version="7.3.4.13329" />
         <PackageReference Include="Facebook" Version="7.0.10-beta" />
         <PackageReference Include="Facebook.ApiClient" Version="2.0.2" />
         <PackageReference Include="HtmlAgilityPack" Version="1.11.61" />
@@ -23,7 +23,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Owin.Security.OpenIdConnect" Version="4.2.2" />
+        <PackageReference Include="Microsoft.Owin.Security.OpenIdConnect" Version="7.2.2" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="7.0.0" />
         <PackageReference Include="NReco.VideoInfo" Version="1.2.0" />
         <PackageReference Include="OneSignalApi" Version="2.0.2" />
@@ -34,6 +34,10 @@
         <PackageReference Include="TextExtensions" Version="1.0.0" />
         <PackageReference Include="TweetinviAPI" Version="5.0.4" />
 
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="wwwroot\images\" />
     </ItemGroup>
 
 </Project>
