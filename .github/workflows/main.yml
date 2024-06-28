@@ -21,7 +21,6 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           password: ${{ secrets.SERVER_PASSWORD }}
           script: |
-            source ~/.bashrc
             PORT=3387
             PIDS=$(lsof -ti:$PORT)
             if [ -z "$PIDS" ]; then
