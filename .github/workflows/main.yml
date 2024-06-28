@@ -35,4 +35,4 @@ jobs:
             cd ${{ env.PROJECT_PATH }}
             git stash --all
             git pull
-            dotnet run --urls "http://${{ vars.SERVER_HOST_ADDRESS }}:3387" 
+            nohup dotnet run --urls "http://${{ vars.SERVER_HOST_ADDRESS }}:3387" > /dev/null 2>&1 &
