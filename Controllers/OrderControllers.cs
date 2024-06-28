@@ -26,8 +26,8 @@ namespace Deli.Controllers
         public async Task<ActionResult<Order>> Create([FromBody] OrderForm orderForm) => Ok(await _orderServices.Create(orderForm,Id,Language));
 
         
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Order>> Update([FromBody] OrderUpdate orderUpdate, Guid id) => Ok(await _orderServices.Update(id , orderUpdate,Language));
+       /* [HttpPut("{id}")]
+        public async Task<ActionResult<Order>> Update([FromBody] OrderUpdate orderUpdate, Guid id) => Ok(await _orderServices.Update(id , orderUpdate,Language));*/
 
         
         [HttpDelete("{id}")]
@@ -47,7 +47,7 @@ namespace Deli.Controllers
         [HttpPut("Rating/{id}")]
         public async Task<ActionResult<string>> Rating(Guid id, [FromBody] RatingOrderForm ratingOrderForm) => Ok(await _orderServices.Rating(id, Id, ratingOrderForm,Language));
         [HttpGet("MyOrders")]
-        public async Task<ActionResult<List<OrderDto>>> GetMyOrders([FromQuery]ItemFilter filter) => Ok(await _orderServices.GetMyOrders(Id,Language), filter.PageNumber, filter.PageSize);
+        public async Task<ActionResult<List<OrderDto>>> GetMyOrders([FromQuery] MyOrderFilter filter) => Ok(await _orderServices.GetMyOrders(filter,Id,Language), filter.PageNumber, filter.PageSize);
         
         [HttpGet("Statistics")]
         public async Task<ActionResult<OrderStatisticsDto>> GetStatistics([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.GetOrderStatistics(filter,Language));
@@ -56,7 +56,5 @@ namespace Deli.Controllers
         [HttpGet("CreateFinancialReport")]
         public async Task<ActionResult<string>> CreateFinancialReport([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.CreateFinancialReport());
         
-        [HttpPost("CreateOrderFromCart")]
-        public async Task<ActionResult<Order>> CreateOrderFromCart() => Ok(await _orderServices.CreateOrderFromCart(Id,Language));
     }
 }

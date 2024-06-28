@@ -1,4 +1,5 @@
 using AutoMapper;
+using Deli.DATA;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.cart;
 using Deli.DATA.DTOs.Cart;
@@ -25,10 +26,10 @@ public interface IOrderServices
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
 
     Task<(Order? order, string? error)> Delete(Guid id, string language);
-    Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(Guid userId, string language);
+    Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(MyOrderFilter filter,Guid userId, string language);
     Task<OrderStatisticsDto> GetOrderStatistics(OrderStatisticsFilter filter, string language);
     Task<FinancialReport> CreateFinancialReport();
-    Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
+    //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
 
 }
 
@@ -36,14 +37,17 @@ public class OrderServices : IOrderServices
 {
     private readonly IMapper _mapper;
     private readonly IRepositoryWrapper _repositoryWrapper;
+    private readonly DataContext _context;
 
     public OrderServices(
         IMapper mapper,
-        IRepositoryWrapper repositoryWrapper
+        IRepositoryWrapper repositoryWrapper,
+        DataContext context
     )
     {
         _mapper = mapper;
         _repositoryWrapper = repositoryWrapper;
+        _context = context;
     }
 
 
@@ -52,14 +56,15 @@ public class OrderServices : IOrderServices
         var order = _mapper.Map<Order>(orderForm);
         order.UserId = userId;
         order.DateOfAccepted = null;
-        order.OrderNumber = RandomNumberGeneratorNumber.GenerateUnique6DigitNumber(_repositoryWrapper);
 
         var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+        if(user.IsLocked==true)
+            return (null, ErrorResponseException.GenerateLocalizedResponse("User is locked", "الحساب متوقف", language));
         order.OrderStatus = OrderStatus.Pending;
         order.AddressId = user.AddressId;
-        order.OrderNumber = RandomNumberGeneratorNumber.GenerateUnique6DigitNumber(_repositoryWrapper);
+        order.OrderNumber = GenerateOrderNumber();
 
         var addedOrder = await _repositoryWrapper.Order.Add(order);
         if (addedOrder == null)
@@ -78,22 +83,46 @@ public class OrderServices : IOrderServices
         foreach (var orderItemForm in cart.CartOrderDto)
         {
             var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItemForm.ItemId);
-            var date = orderForm.OrderDate;
-            var sale = await _repositoryWrapper.Sale.Get(s => s.ItemId == item.Id && date >= s.StartDate && date<= s.EndDate);
-            if (sale != null)
+            var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItemForm.ItemId, i => i.Include(s => s.Items));
+            if (item == null&&package==null)
+                return (null, ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found", "احد المنتجات غير موجود", language));
+            
+            
+            if(package!=null)
             {
-                item.Price = sale.SalePrice;
+                foreach(var i in package.Items)
+                {
+                    if(i.Quantity<orderItemForm.Quantity)
+                        return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{package.Name}' is not available ", $"الكمية غير متوفرة ل{package.ArName}", language));
+                }
+                var orderItem = new OrderItem();
+                orderItem.PackageId = package.Id;
+                orderItem.Quantity = orderItemForm.Quantity;
+                orderItem.OrderId = addedOrder.Id;
+                orderItem.ItemPrice = package.Price;
+                orderItem.IsPackage = true;
+                totalPrice += orderItem.Quantity * (decimal)(package.Price ?? 0.0);
+                await _repositoryWrapper.OrderItem.Add(orderItem);
             }
-            if (item == null)
-                return (null, ErrorResponseException.GenerateLocalizedResponse("Item not found", "المنتج غير موجود", language));
+            else
+            {   if(item.Quantity<orderItemForm.Quantity)
+                    return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}", language));
+                var date = orderForm.OrderDate;
+                var sale = await _repositoryWrapper.Sale.Get(s =>
+                    s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+                if (sale != null)
+                {
+                    item.Price = sale.SalePrice;
+                }
 
-            var orderItem = new OrderItem();
-            orderItem.ItemId = item.Id;
-            orderItem.Quantity = orderItemForm.Quantity;
-            orderItem.OrderId = addedOrder.Id;
-            orderItem.ItemPrice = item.Price;
-            totalPrice += orderItem.Quantity * (decimal)(item.Price ?? 0.0);
-            await _repositoryWrapper.OrderItem.Add(orderItem);
+                var orderItem = new OrderItem();
+                orderItem.ItemId = item.Id;
+                orderItem.Quantity = orderItemForm.Quantity;
+                orderItem.OrderId = addedOrder.Id;
+                orderItem.ItemPrice = item.Price;
+                totalPrice += orderItem.Quantity * (decimal)(item.Price ?? 0.0);
+                await _repositoryWrapper.OrderItem.Add(orderItem);
+            }
         }
 
         order.TotalPrice = totalPrice + deliveryPrice;
@@ -111,25 +140,29 @@ public class OrderServices : IOrderServices
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
             (
-                (filter.OrderDate == null || x.OrderDate == filter.OrderDate) &&
+                (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
+                (filter.StartDate == null || (x.OrderDate>filter.StartDate && x.OrderDate<filter.EndDate)) &&
                 (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
                 (filter.Note == null || x.Note.Contains(filter.Note)) &&
-                (filter.OrderNumber == null || x.Note.Contains(filter.OrderNumber)) &&
-                (filter.UserId==null ||filter.UserId == x.UserId.ToString()) &&
-                (filter.Rating == null || x.Rating == filter.Rating) &&
-                (filter.DateOfAccepted == null || x.DateOfAccepted == filter.DateOfAccepted) &&
-                (filter.DateOfCanceled == null || x.DateOfCanceled == filter.DateOfCanceled) &&
-                (filter.DateOfDelivered == null || x.DateOfDelivered == filter.DateOfDelivered) &&
-                (filter.AddressId == null || x.AddressId == filter.AddressId)
-            ),
+                (filter.OrderNumber == null || x.OrderNumber==filter.OrderNumber) &&
+                (filter.Rating == null || x.Rating >= filter.Rating) &&
+                (filter.AddressId == null || x.AddressId == filter.AddressId)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
             foreach (var orderitemdto in order.OrderItemDto)
             {
                 var orderitem = await _repositoryWrapper.OrderItem.Get(x => x.Id == orderitemdto.Id);
-                var item= await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
-                orderitemdto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                if(orderitem.IsPackage)
+                {
+                    var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
+                    orderitemdto.Name = ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
+                }
+                else
+                {
+                    var item= await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
+                    orderitemdto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                }
             }
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
             if(governorate!=null)
@@ -152,8 +185,18 @@ public class OrderServices : IOrderServices
             foreach (var orderitemdto in order.OrderItemDto)
             {
                 var orderitem = await _repositoryWrapper.OrderItem.Get(x => x.Id == orderitemdto.Id);
-                var item= await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
-                orderitemdto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                if (orderitem.IsPackage)
+                {
+                    var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
+                    orderitemdto.Name =
+                        ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
+                }
+                else
+                {
+                    var item = await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
+                    orderitemdto.Name =
+                        ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                }
             }
         }
      var resault = orders.data.FirstOrDefault();
@@ -176,8 +219,47 @@ public class OrderServices : IOrderServices
 
         if (order == null) return (null, "الطلب غير موجود");
         if (order.OrderStatus != OrderStatus.Pending) return (null, ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
+        var user = await _repositoryWrapper.User.Get(x => x.Id == order.UserId);
+        if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
 
-
+     
+        
+        var itemsToUpdate = new List<Item>();
+        var packagesToUpdate = new List<Package>();
+        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
+        
+        foreach (var orderCar in orderCars.data)
+        {
+            if(orderCar.IsPackage)
+            {
+                var package = await _repositoryWrapper.Package.Get(x => x.Id == orderCar.PackageId, i => i.Include(s => s.Items));
+                if (package == null) return (null, ErrorResponseException.GenerateLocalizedResponse("One of the packages is not found", "احد الحزم غير متوفر", language));
+                foreach (var item in package.Items)
+                {
+                    if(item.Quantity<orderCar.Quantity)
+                        return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{package.Name}' is not available ", $"الكمية غير متوفرة ل{package.ArName}", language));
+                    item.Quantity -= orderCar.Quantity;
+                    item.TimesSold += orderCar.Quantity;
+                    itemsToUpdate.Add(item);
+                }
+                package.TimesSold += orderCar.Quantity;
+                packagesToUpdate.Add(package);
+                
+                
+                
+            }
+            else
+            {
+                var item = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
+                if (item == null) return (null, ErrorResponseException.GenerateLocalizedResponse("One of the items is not found", "احد العناصر غير متوفر", language));
+                if (item.Quantity < orderCar.Quantity)
+                    return (null, ErrorResponseException.GenerateLocalizedResponse($"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}", language));
+                item.Quantity -= orderCar.Quantity;
+                item.TimesSold += orderCar.Quantity;
+                itemsToUpdate.Add(item);
+            }
+         
+        }
         if (order.OrderItem != null)
         {
             var notificationForm = new Notification
@@ -194,21 +276,23 @@ public class OrderServices : IOrderServices
 
         order.OrderStatus = OrderStatus.Accepted;
         order.DateOfAccepted = DateTime.UtcNow;
-        
-
-        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        
-        foreach (var orderCar in orderCars.data)
-        {
-            var item = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
-            if (item == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", language));
-            await _repositoryWrapper.Item.Update(item);
-        }
 
 
         var update = await _repositoryWrapper.Order.Update(order);
         if (update == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب", language));
 
+       
+        user.SuccessfullOrders++;
+        foreach (var item in itemsToUpdate)
+        {
+            await _repositoryWrapper.Item.Update(item);
+        }
+        foreach (var package in packagesToUpdate)
+        {
+            await _repositoryWrapper.Package.Update(package);
+        }
+        
+        await _repositoryWrapper.User.Update(user);
         var oneSignalNotification = new Notification
         {
             Title = "تمت الموافقة على الطلب",
@@ -297,7 +381,7 @@ public class OrderServices : IOrderServices
         }
 
 public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language)
-    {
+    {   if(ratingOrderForm.Rating>5||ratingOrderForm.Rating<0) return (null, ErrorResponseException.GenerateLocalizedResponse("Rating must be between 0 and 5", "يجب ان يكون التقييم بين 0 و 5", language));
         var order =await _repositoryWrapper.Order.Get(x => x.Id == id);
         if (order == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
         order.Rating = ratingOrderForm.Rating;
@@ -315,12 +399,44 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
         if (delete == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting order", "خطأ في حذف الطلب", language));
         return (order, null);
     }
-    public async Task<(List<OrderDto> order,int? totalCount,string?error)>GetMyOrders(Guid userId, string language)
+    public async Task<(List<OrderDto> order,int? totalCount,string?error)>GetMyOrders(MyOrderFilter filter,Guid userId, string language)
     {
         var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null, null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
-        var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(x => x.UserId == userId);
+        var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(x =>
+            (x.UserId == userId)&&
+            (filter.StartDate == null || (x.OrderDate>filter.StartDate && x.OrderDate<filter.EndDate)) &&
+            (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
+            (filter.Note == null || x.Note.Contains(filter.Note)) &&
+            (filter.OrderNumber == null || x.OrderNumber==filter.OrderNumber) &&
+            (filter.Rating == null || x.Rating >= filter.Rating) &&
+            (filter.AddressId == null || x.AddressId == filter.AddressId));
+        foreach (var order in orders.data)
+        {
+            foreach (var orderitemdto in order.OrderItemDto)
+            {
+                var orderitem = await _repositoryWrapper.OrderItem.Get(x => x.Id == orderitemdto.Id);
+                if (orderitem.IsPackage)
+                {
+                    var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
+                    orderitemdto.Name =
+                        ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
+                }
+                else
+                {
+                    var item = await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
+                    orderitemdto.Name =
+                        ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                }
+            }
+            var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
+            if (governorate != null)
+                order.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        }
+        
+            
+        
         return (orders.data, orders.totalCount, null);
     }
     public async Task<OrderStatisticsDto> GetOrderStatistics(OrderStatisticsFilter filter, string language)
@@ -433,7 +549,7 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
 
     return report;
 }
-    public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)
+ /*   public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)
     {
         var (carts, totalCount) = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         var cart = carts.FirstOrDefault();
@@ -468,5 +584,21 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
         await _repositoryWrapper.Cart.Update(_mapper.Map<Cart>(cart));
 
         return (addedOrder, null);
+    }*/
+
+    private long GenerateOrderNumber()
+    {
+
+        var OrderNumber = _context.RefNumbers.FirstOrDefault();
+        if (OrderNumber == null)
+        {
+            var orderNumber = new SequentialNumbers();
+            _context.RefNumbers.Add(orderNumber);
+        }
+        OrderNumber.LastOrderNumber++;
+        _context.SaveChanges();
+        return +OrderNumber.LastOrderNumber;
+
+
     }
 }

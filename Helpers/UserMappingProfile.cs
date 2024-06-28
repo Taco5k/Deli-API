@@ -14,11 +14,13 @@ namespace Deli.Helpers;
 public class UserMappingProfile : Profile
 {
     public UserMappingProfile()
+    
     {
         var baseUrl = "http://db.example.internal:3387/";
 
-       
-        CreateMap<AppUser, UserDto>();
+
+        CreateMap<AppUser, UserDto>().ForMember(dest => dest.Image,
+            opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
         CreateMap<UserDto, AppUser>();
         CreateMap<UpdateUserForm, AppUser>();
         CreateMap<AppUser, TokenDTO>();
@@ -37,7 +39,11 @@ CreateMap<ItemTagUpdate,ItemTag>().ForAllMembers(opts => opts.Condition((src, de
 CreateMap<Tag, TagDto>();
 CreateMap<TagForm,Tag>();
 CreateMap<TagUpdate,Tag>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Package, PackageDto>().ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
+CreateMap<Package, PackageDto>().ForMember(dest=>dest.Price,
+        opt=>opt.MapFrom(src=>src.Price))
+    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
+    .ForMember(dest=>dest.DiscountPercentage,
+        opt=>opt.MapFrom(src=>src.Price!=null?src.Price/src.Items.Sum(item=>item.Price)*100:0));
 CreateMap<PackageForm,Package>();
 CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<ItemOrder, ItemOrderDto>()
@@ -45,13 +51,13 @@ CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, de
             .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
             .ForMember(dest => dest.Item, opt => opt.MapFrom(src => src.Item));
         CreateMap<ItemOrder, CartOrderDto>()
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Item.Name))
-            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Item.Price))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src =>src.IsPackage==true?src.Package.Name:src.Item.Name))
+            .ForMember(dest => dest.OriginalPrice, opt => opt.MapFrom(src => src.IsPackage==true?(double)src.Package.Price:src.Item.Price))
+            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.IsPackage==true?(double)src.Package.Price:src.Item.Price))
             .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
-            .ForMember(dest => dest.ItemId, opt => opt.MapFrom(src => src.ItemId))
+            .ForMember(dest => dest.ItemId, opt => opt.MapFrom(src =>src.IsPackage==true?src.PackageId:src.ItemId))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-            
-            .ForMember(dest => dest.Image, opt => opt.MapFrom(src => baseUrl + src.Item.imaages.FirstOrDefault()));
+            .ForMember(dest => dest.Image, opt => opt.MapFrom(src =>baseUrl+(src.IsPackage==true?src.Package.Image:src.Item.imaages.FirstOrDefault())));;
         CreateMap<ItemOrderForm,ItemOrder>();
 CreateMap<ItemOrderUpdate,ItemOrder>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Cart, CartDto>()
@@ -94,7 +100,10 @@ CreateMap<DeliDifference, DeliDifferenceDto>().ForMember(dest=>dest.Image,
     opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
 CreateMap<DeliDifferenceForm,DeliDifference>();
 CreateMap<DeliDifferenceUpdate,DeliDifference>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Review, ReviewDto>();
+CreateMap<Review, ReviewDto>().ForMember(dest=>dest.UserImage,
+    opt=>opt.MapFrom(src=>Utils.Util.Url+src.User.Image))
+    .ForMember(dest=>dest.UserName,
+        opt=>opt.MapFrom(src=>src.User.FullName));
 CreateMap<ReviewForm,Review>();
 CreateMap<ReviewUpdate,Review>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Sale, SaleDto>();
@@ -124,19 +133,24 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
     .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.User.FullName ))
     .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
+    .ForMember(dest=>dest.DeliveryPrice,
+        opt=>opt.MapFrom(src=>src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
-    .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString())
-    );
+    .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
+        .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
         
     
 CreateMap<OrderForm,Order>();
 CreateMap<OrderUpdate,Order>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<OrderItem, OrderItemDto>()
-    .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => src.Item.imaages.FirstOrDefault()))
+    .ForMember(dest=>dest.Id,opt=>opt.MapFrom(src=>src.Id))
+    .ForMember(dest=>dest.ItemId,
+        opt=>opt.MapFrom(src=>src.IsPackage==true?src.PackageId:src.ItemId))
+    .ForMember(dest=>dest.Name,opt=>opt.MapFrom(src=>src.IsPackage==true?src.Package.Name:src.Item.Name))
+    .ForMember(dest=>dest.ItemPrice,
+        opt=>opt.MapFrom(src=>src.IsPackage==true?src.Package.Price:src.Item.Price))
     .ForMember(dist => dist.Image,
-        opt => opt.MapFrom(src => src.Item.imaages == null ? "" : Utils.Util.Url + src.Item.imaages.FirstOrDefault()));
+        opt => opt.MapFrom(src => baseUrl + (src.IsPackage==true?src.Package.Image:src.Item.imaages.FirstOrDefault())));
     
     
 CreateMap<OrderItemForm,OrderItem>();
@@ -153,6 +167,7 @@ CreateMap<Category, CategoryDto>().ForMember(dest=>dest.Image,
 CreateMap<CategoryForm,Category>();
 CreateMap<CategoryUpdate,Category>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Item, ItemDto>()
+    .ForMember(dest => dest.MainImage, opt => opt.MapFrom(src => Utils.Util.Url + src.MainImage))
     .ForMember(dist => dist.imaages,
         opt => opt.MapFrom(src =>
             src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))

@@ -14,15 +14,41 @@ namespace Deli.Controllers
     {
         private readonly IItemServices _itemServices;
         private readonly IReviewServices _reviewServices;
+        private readonly ICategoryServices _categoryServices;
 
-        public ItemsController(IItemServices itemServices, IReviewServices reviewServices)
+        public ItemsController(IItemServices itemServices, IReviewServices reviewServices,ICategoryServices categoryServices)
         {
             _itemServices = itemServices;
             _reviewServices = reviewServices;
+            _categoryServices = categoryServices;
+            
         }
         
         [HttpGet]
         public async Task<ActionResult<List<ItemDto>>> GetAll([FromQuery] ItemFilter filter) => Ok(await _itemServices.GetAll(Id,filter,Language) , filter.PageNumber , filter.PageSize);
+
+        [HttpGet("Search")]
+        public async Task<ActionResult> Search([FromQuery]  int PageNumber , int PageSize,string Keyword="",[FromQuery]bool IsCategory=false)
+        {
+            if (IsCategory)
+            {
+               var filter = new CategoryFilter
+               {
+                   Name = Keyword,
+                   PageNumber = PageNumber,
+                   PageSize = PageSize
+               };
+                return Ok(await _categoryServices.GetAll(filter,Language),filter.PageNumber,filter.PageSize);
+            }
+            var itemFilter = new ItemFilter
+            {
+                Name = Keyword,
+                PageNumber = PageNumber,
+                PageSize = PageSize
+            };
+            return Ok(await _itemServices.GetAll(Id,itemFilter,Language),itemFilter.PageNumber,itemFilter.PageSize);
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<ItemDto>> GetById(Guid id) => Ok(await _itemServices.GetById(Id,id,Language));
 
@@ -65,6 +91,8 @@ namespace Deli.Controllers
         
         [HttpGet("GetAllReviews")]
         public async Task<ActionResult<List<ReviewDto>>> GetAllReviews([FromQuery] ReviewFilter filter) => Ok(await _reviewServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+        [HttpGet("GetReview{id}")]
+        public async Task<ActionResult<ReviewDto>> GetReviewById(Guid id) => Ok(await _reviewServices.GetById(id,Language));
 
         
         [HttpPost("CreateReview")]
