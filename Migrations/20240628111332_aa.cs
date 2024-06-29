@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Deli.Migrations
 {
     /// <inheritdoc />
-    public partial class init : Migration
+    public partial class aa : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -272,6 +272,26 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Packages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: true),
+                    ArName = table.Column<string>(type: "text", nullable: true),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    ArDescription = table.Column<string>(type: "text", nullable: true),
+                    Image = table.Column<string>(type: "text", nullable: true),
+                    TimesSold = table.Column<int>(type: "integer", nullable: true),
+                    Price = table.Column<double>(type: "double precision", nullable: true),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Packages", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "QualityToolss",
                 columns: table => new
                 {
@@ -291,29 +311,30 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Users",
+                name: "RefNumbers",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: true),
-                    FullName = table.Column<string>(type: "text", nullable: true),
-                    Password = table.Column<string>(type: "text", nullable: true),
-                    Role = table.Column<int>(type: "integer", nullable: true),
-                    OTP = table.Column<string>(type: "text", nullable: true),
-                    OTPrequired = table.Column<bool>(type: "boolean", nullable: true),
-                    IsSubbedToNews = table.Column<bool>(type: "boolean", nullable: true),
-                    SubbedEmail = table.Column<string>(type: "text", nullable: true),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: true),
-                    AddressId = table.Column<Guid>(type: "uuid", nullable: true),
-                    GovernorateId = table.Column<Guid>(type: "uuid", nullable: true),
-                    FacebookId = table.Column<string>(type: "text", nullable: true),
-                    FacebookAccessToken = table.Column<string>(type: "text", nullable: true),
+                    LastRefNumber = table.Column<int>(type: "integer", nullable: false),
+                    LastOrderNumber = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RefNumbers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Tags",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
                     Deleted = table.Column<bool>(type: "boolean", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.PrimaryKey("PK_Tags", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -374,6 +395,91 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "text", nullable: true),
+                    Image = table.Column<string>(type: "text", nullable: true),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: true),
+                    FullName = table.Column<string>(type: "text", nullable: true),
+                    Password = table.Column<string>(type: "text", nullable: true),
+                    Role = table.Column<int>(type: "integer", nullable: true),
+                    OTP = table.Column<string>(type: "text", nullable: true),
+                    OTPrequired = table.Column<bool>(type: "boolean", nullable: true),
+                    IsSubbedToNews = table.Column<bool>(type: "boolean", nullable: true),
+                    SubbedEmail = table.Column<string>(type: "text", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: true),
+                    AddressId = table.Column<Guid>(type: "uuid", nullable: true),
+                    GovernorateId = table.Column<Guid>(type: "uuid", nullable: true),
+                    SuccessfullOrders = table.Column<int>(type: "integer", nullable: true),
+                    FacebookId = table.Column<string>(type: "text", nullable: true),
+                    FacebookAccessToken = table.Column<string>(type: "text", nullable: true),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Users_Governorates_GovernorateId",
+                        column: x => x.GovernorateId,
+                        principalTable: "Governorates",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Items",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: true),
+                    ArName = table.Column<string>(type: "text", nullable: true),
+                    MainDetails = table.Column<string>(type: "text", nullable: false),
+                    ArMainDetails = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    ArDescription = table.Column<string>(type: "text", nullable: true),
+                    RefNumber = table.Column<string>(type: "text", nullable: true),
+                    AdditionalInfo = table.Column<Dictionary<string, string>>(type: "hstore", nullable: false),
+                    MainImage = table.Column<string>(type: "text", nullable: true),
+                    imaages = table.Column<string[]>(type: "text[]", nullable: false),
+                    Price = table.Column<double>(type: "double precision", nullable: true),
+                    SalePrice = table.Column<double>(type: "double precision", nullable: true),
+                    SalePercintage = table.Column<double>(type: "double precision", nullable: true),
+                    AvgRating = table.Column<float>(type: "real", nullable: true),
+                    TimesSold = table.Column<int>(type: "integer", nullable: true),
+                    SaleStartDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    SaleEndDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    Quantity = table.Column<int>(type: "integer", nullable: true),
+                    InventoryId = table.Column<Guid>(type: "uuid", nullable: true),
+                    CategoryId = table.Column<Guid>(type: "uuid", nullable: true),
+                    SaleId = table.Column<Guid>(type: "uuid", nullable: true),
+                    PackageId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Items", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Items_Categorys_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "Categorys",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Items_Inventorys_InventoryId",
+                        column: x => x.InventoryId,
+                        principalTable: "Inventorys",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Items_Packages_PackageId",
+                        column: x => x.PackageId,
+                        principalTable: "Packages",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Addresss",
                 columns: table => new
                 {
@@ -404,89 +510,50 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Items",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: true),
-                    ArName = table.Column<string>(type: "text", nullable: true),
-                    MainDetails = table.Column<string>(type: "text", nullable: false),
-                    ArMainDetails = table.Column<string>(type: "text", nullable: false),
-                    Description = table.Column<string>(type: "text", nullable: true),
-                    ArDescription = table.Column<string>(type: "text", nullable: true),
-                    RefNumber = table.Column<string>(type: "text", nullable: true),
-                    AdditionalInfo = table.Column<Dictionary<string, string>>(type: "hstore", nullable: false),
-                    imaages = table.Column<string[]>(type: "text[]", nullable: false),
-                    Price = table.Column<double>(type: "double precision", nullable: true),
-                    SalePrice = table.Column<double>(type: "double precision", nullable: true),
-                    SalePercintage = table.Column<double>(type: "double precision", nullable: true),
-                    AvgRating = table.Column<float>(type: "real", nullable: true),
-                    SaleStartDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    SaleEndDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    Quantity = table.Column<int>(type: "integer", nullable: true),
-                    InventoryId = table.Column<Guid>(type: "uuid", nullable: true),
-                    CategoryId = table.Column<Guid>(type: "uuid", nullable: true),
-                    SaleId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
-                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Items", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Items_Categorys_CategoryId",
-                        column: x => x.CategoryId,
-                        principalTable: "Categorys",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Items_Inventorys_InventoryId",
-                        column: x => x.InventoryId,
-                        principalTable: "Inventorys",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Orders",
+                name: "Carts",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    ProviderId = table.Column<Guid>(type: "uuid", nullable: true),
-                    AddressId = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrderDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    OrderStatus = table.Column<int>(type: "integer", nullable: true),
-                    Latitude = table.Column<decimal>(type: "numeric", nullable: true),
-                    Longitude = table.Column<decimal>(type: "numeric", nullable: true),
-                    Note = table.Column<string>(type: "text", nullable: true),
-                    DateOfAccepted = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    DateOfCanceled = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    DateOfDelivered = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    Rating = table.Column<double>(type: "double precision", nullable: true),
                     TotalPrice = table.Column<decimal>(type: "numeric", nullable: false),
-                    FirstName = table.Column<string>(type: "text", nullable: true),
-                    LastName = table.Column<string>(type: "text", nullable: true),
-                    StreetAddress = table.Column<string>(type: "text", nullable: true),
-                    GovernorateId = table.Column<Guid>(type: "uuid", nullable: true),
-                    GovernorateName = table.Column<string>(type: "text", nullable: true),
-                    Email = table.Column<string>(type: "text", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "text", nullable: true),
-                    OrderNumber = table.Column<long>(type: "bigint", nullable: false),
                     Deleted = table.Column<bool>(type: "boolean", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Orders", x => x.Id);
+                    table.PrimaryKey("PK_Carts", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Orders_Addresss_AddressId",
-                        column: x => x.AddressId,
-                        principalTable: "Addresss",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Orders_Users_UserId",
+                        name: "FK_Carts_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemTags",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TagId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemTags", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ItemTags_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalTable: "Items",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ItemTags_Tags_TagId",
+                        column: x => x.TagId,
+                        principalTable: "Tags",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -541,12 +608,92 @@ namespace Deli.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Orders",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ProviderId = table.Column<Guid>(type: "uuid", nullable: true),
+                    AddressId = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrderDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    OrderStatus = table.Column<int>(type: "integer", nullable: true),
+                    Latitude = table.Column<decimal>(type: "numeric", nullable: true),
+                    Longitude = table.Column<decimal>(type: "numeric", nullable: true),
+                    Note = table.Column<string>(type: "text", nullable: true),
+                    DateOfAccepted = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    DateOfCanceled = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    DateOfDelivered = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    Rating = table.Column<double>(type: "double precision", nullable: true),
+                    TotalPrice = table.Column<decimal>(type: "numeric", nullable: false),
+                    FirstName = table.Column<string>(type: "text", nullable: true),
+                    LastName = table.Column<string>(type: "text", nullable: true),
+                    StreetAddress = table.Column<string>(type: "text", nullable: true),
+                    GovernorateId = table.Column<Guid>(type: "uuid", nullable: true),
+                    GovernorateName = table.Column<string>(type: "text", nullable: true),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "text", nullable: true),
+                    OrderNumber = table.Column<long>(type: "bigint", nullable: false),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Orders", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Orders_Addresss_AddressId",
+                        column: x => x.AddressId,
+                        principalTable: "Addresss",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Orders_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemOrders",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CartId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                    PackageId = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsPackage = table.Column<bool>(type: "boolean", nullable: true),
+                    Quantity = table.Column<int>(type: "integer", nullable: false),
+                    Deleted = table.Column<bool>(type: "boolean", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemOrders", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ItemOrders_Carts_CartId",
+                        column: x => x.CartId,
+                        principalTable: "Carts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ItemOrders_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalTable: "Items",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ItemOrders_Packages_PackageId",
+                        column: x => x.PackageId,
+                        principalTable: "Packages",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "OrderItems",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     OrderId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                    PackageId = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsPackage = table.Column<bool>(type: "boolean", nullable: false),
                     ItemPrice = table.Column<double>(type: "double precision", nullable: true),
                     Quantity = table.Column<int>(type: "integer", nullable: false),
                     Deleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -559,14 +706,18 @@ namespace Deli.Migrations
                         name: "FK_OrderItems_Items_ItemId",
                         column: x => x.ItemId,
                         principalTable: "Items",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_OrderItems_Orders_OrderId",
                         column: x => x.OrderId,
                         principalTable: "Orders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_OrderItems_Packages_PackageId",
+                        column: x => x.PackageId,
+                        principalTable: "Packages",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
@@ -580,9 +731,29 @@ namespace Deli.Migrations
                 column: "GovernorateId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Carts_UserId",
+                table: "Carts",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Inventorys_GovernorateId",
                 table: "Inventorys",
                 column: "GovernorateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemOrders_CartId",
+                table: "ItemOrders",
+                column: "CartId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemOrders_ItemId",
+                table: "ItemOrders",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemOrders_PackageId",
+                table: "ItemOrders",
+                column: "PackageId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Items_CategoryId",
@@ -595,6 +766,21 @@ namespace Deli.Migrations
                 column: "InventoryId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Items_PackageId",
+                table: "Items",
+                column: "PackageId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemTags_ItemId",
+                table: "ItemTags",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemTags_TagId",
+                table: "ItemTags",
+                column: "TagId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OrderItems_ItemId",
                 table: "OrderItems",
                 column: "ItemId");
@@ -603,6 +789,11 @@ namespace Deli.Migrations
                 name: "IX_OrderItems_OrderId",
                 table: "OrderItems",
                 column: "OrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrderItems_PackageId",
+                table: "OrderItems",
+                column: "PackageId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Orders_AddressId",
@@ -628,6 +819,11 @@ namespace Deli.Migrations
                 name: "IX_Sales_ItemId1",
                 table: "Sales",
                 column: "ItemId1");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_GovernorateId",
+                table: "Users",
+                column: "GovernorateId");
         }
 
         /// <inheritdoc />
@@ -644,6 +840,12 @@ namespace Deli.Migrations
 
             migrationBuilder.DropTable(
                 name: "FeedBacks");
+
+            migrationBuilder.DropTable(
+                name: "ItemOrders");
+
+            migrationBuilder.DropTable(
+                name: "ItemTags");
 
             migrationBuilder.DropTable(
                 name: "Likeds");
@@ -673,6 +875,9 @@ namespace Deli.Migrations
                 name: "QualityToolss");
 
             migrationBuilder.DropTable(
+                name: "RefNumbers");
+
+            migrationBuilder.DropTable(
                 name: "Reviews");
 
             migrationBuilder.DropTable(
@@ -683,6 +888,12 @@ namespace Deli.Migrations
 
             migrationBuilder.DropTable(
                 name: "Wishlists");
+
+            migrationBuilder.DropTable(
+                name: "Carts");
+
+            migrationBuilder.DropTable(
+                name: "Tags");
 
             migrationBuilder.DropTable(
                 name: "Orders");
@@ -698,6 +909,9 @@ namespace Deli.Migrations
 
             migrationBuilder.DropTable(
                 name: "Inventorys");
+
+            migrationBuilder.DropTable(
+                name: "Packages");
 
             migrationBuilder.DropTable(
                 name: "Users");
