@@ -19,7 +19,7 @@ jobs:
         with:
           host: ${{ vars.SERVER_HOST_ADDRESS }}
           username: ${{ secrets.SERVER_USERNAME }}
-          password: ${{ secrets.SERVER_PASSWORD }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             PORT=3387
             PIDS=$(lsof -ti:$PORT)
