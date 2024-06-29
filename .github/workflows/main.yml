@@ -3,36 +3,31 @@ name: Setup the dev server project
 on:
   push:
     branches: [ "master" ]
-    
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    env:
-      PROJECT_PATH: "~/Repos/Deli_Api/"
-      
     steps:
       - name: Restart the server project
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ vars.SERVER_HOST_ADDRESS }}
+          host: ${{ secrets.SERVER_HOST_ADDRESS }}
           username: ${{ secrets.SERVER_USERNAME }}
-          password: ${{ secrets.SERVER_PASSWORD }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}  # Use SSH_PRIVATE_KEY secret directly
           script: |
             PORT=3387
             PIDS=$(lsof -ti:$PORT)
             if [ -z "$PIDS" ]; then
-            echo "No processes are using port $PORT."
+              echo "No processes are using port $PORT."
             else
               for PID in $PIDS; do
                 echo "Killing process $PID..."
+                kill -9 $PID
               done
             fi
-            kill -9 $PIDS
-
-            cd ${{ env.PROJECT_PATH }}
+            cd ~/Repos/Deli_Api/  # Adjust path as needed
             git stash --all
             git pull
-            nohup dotnet run --urls "http://${{ vars.SERVER_HOST_ADDRESS }}:3387" > /dev/null 2>&1 &
+            nohup dotnet run --urls "http://${{ secrets.SERVER_HOST_ADDRESS }}:3387" > /dev/null 2>&1 &
