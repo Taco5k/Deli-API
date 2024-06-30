@@ -34,6 +34,11 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Package>> Delete(Guid id) =>  Ok( await _packageServices.Delete(id,Language));
+        [HttpPut("{id}/deactivate")]
+        public async Task<ActionResult<Package>> DeActivate(Guid id) => Ok(await _packageServices.DeActivate(id,Language));
+        [HttpPut("{id}/reactivate")]
+        public async Task<ActionResult<Package>> ReActivate(Guid id,DateTime startDate, DateTime endDate) => Ok(await _packageServices.ReActivate(id,Language,startDate,endDate));
+        
         
     }
 }

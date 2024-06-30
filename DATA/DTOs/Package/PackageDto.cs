@@ -11,6 +11,9 @@ namespace Deli.DATA.DTOs
         public List<ItemDto> Items { get; set; }
         public double? DiscountPercentage { get; set; }
         public int? TimesSold { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public bool IsActive { get; set; }
 
         public double? Price { get; set; }
       

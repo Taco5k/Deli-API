@@ -71,15 +71,6 @@ namespace Deli.Controllers
         [Authorize]
         public async Task<ActionResult<Wishlist>> GetMyWishlist() => Ok(await _itemServices.GetMyWishlist(Id,Language));
         
-        
-        [HttpPost("AddOrRemoveItemToLiked/{itemId}")]
-        [Authorize]
-        public async Task<ActionResult<Liked>> AddOrRemoveItemToLiked(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToLiked(itemId,Id,Language));
-       
-        [HttpGet("GetMyLiked")]
-        [Authorize]
-        public async Task<ActionResult<Liked>> GetMyLiked() => Ok(await _itemServices.GetMyLikedItems(Id,Language));
-        
         [HttpPost("AddSaleToItem")]
         [Authorize]
         public async Task<ActionResult<Item>> AddSaleToItem([FromBody] SaleForm saleForm) => Ok(await _itemServices.AddSaleToItem(saleForm.ItemId , saleForm.SalePrice , saleForm.StartDate , saleForm.EndDate,Language));

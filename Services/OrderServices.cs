@@ -89,7 +89,10 @@ public class OrderServices : IOrderServices
             
             
             if(package!=null)
-            {
+            {   
+                var mappedPackage = _mapper.Map<PackageDto>(package);
+                if(package.IsActive==false)
+                    return (null, ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة", language));
                 foreach(var i in package.Items)
                 {
                     if(i.Quantity<orderItemForm.Quantity)

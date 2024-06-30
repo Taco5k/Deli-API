@@ -164,7 +164,7 @@ namespace Deli.Services
                         else
                         {
                             return (null,
-                                ErrorResponseException.GenerateLocalizedResponse("Product already exists in the cart",
+                                 ErrorResponseException.GenerateLocalizedResponse("Product already exists in the cart",
                                     "المنتج موجود بالفعل في السلة", language));
                         }
                     
