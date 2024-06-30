@@ -65,11 +65,11 @@ namespace Deli.Controllers
         public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
         [HttpPost("AddOrRemoveItemTowihslist/{itemId}")]
         [Authorize]
-        public async Task<ActionResult<Wishlist>> AddOrRemoveItemToWishlist(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToWishlist(itemId,Id,Language));
+        public async Task<ActionResult<Wishlist>> AddOrRemoveItemToWishlist(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToLiked(itemId,Id,Language));
        
         [HttpGet("GetMYWishlist")]
         [Authorize]
-        public async Task<ActionResult<Wishlist>> GetMyWishlist() => Ok(await _itemServices.GetMyWishlist(Id,Language));
+        public async Task<ActionResult<Wishlist>> GetMyWishlist() => Ok(await _itemServices.GetMyLikedItems(Id,Language));
         
         [HttpPost("AddSaleToItem")]
         [Authorize]
