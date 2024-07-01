@@ -13,7 +13,7 @@ namespace Deli.Entities
         public int? TimesSold { get; set; }=0;
         
         
-        public List<Item>? Items { get; set; } = new List<Item>();
+        public List<Item>? Items { get; set; }
         public double? Price { get; set; }
         
     }

@@ -124,7 +124,7 @@ public class ItemServices : IItemServices
         if (itemDto.SalePrice != null) itemDto.IsSale = true;
         else itemDto.IsSale = false;
         var wishlistedItem =
-            await _repositoryWrapper.Wishlist.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
+            await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
         if (userId == null) itemDto.IsWishlist = null;
         else itemDto.IsWishlist = wishlistedItem != null;
         var reviews = await _repositoryWrapper.Review.GetAll(r => r.ItemId == itemDto.Id);
@@ -236,7 +236,7 @@ public class ItemServices : IItemServices
             }
 
             var wishlistedItem =
-                await _repositoryWrapper.Wishlist.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
+                await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
             if (userId == null) itemDto.IsWishlist = null;
             else itemDto.IsWishlist = wishlistedItem != null;
 
@@ -451,6 +451,7 @@ public class ItemServices : IItemServices
         {
             var item = await _repositoryWrapper.Item.GetById(itemId);
             var itemDto = _mapper.Map<ItemDto>(item);
+            itemDto.IsWishlist = true;
             var date = DateTime.Now;
             var sale = await _repositoryWrapper.Sale.Get(s =>
                 s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
@@ -478,6 +479,7 @@ public class ItemServices : IItemServices
             var package = await _repositoryWrapper.Package.Get(p=>p.Id==packageId&&p.IsActive
                 &&p.StartDate<now &&p.EndDate>now, p=>p.Include(x=>x.Items));
             var packageDto = _mapper.Map<PackageDto>(package);
+            packageDto.IsWishlist = true;
             packages.Add(packageDto);
         }
         var count = items.Count+packages.Count;

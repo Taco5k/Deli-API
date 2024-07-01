@@ -16,7 +16,7 @@ public static class ApplicationServicesExtension
     {
         
         services.AddDbContext<DataContext>(
-            options => options.UseNpgsql(config.GetConnectionString("LocalHost")));
+            options => options.UseNpgsql(config.GetConnectionString("server")));
         
         services.AddControllers()
             .AddNewtonsoftJson(options =>

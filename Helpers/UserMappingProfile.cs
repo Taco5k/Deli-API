@@ -14,9 +14,10 @@ namespace Deli.Helpers;
 public class UserMappingProfile : Profile
 {
     public UserMappingProfile()
-    
+
     {
         var baseUrl = "http://db.example.internal:3387/";
+            //"http://db.example.internal:3387/";
 
 
         CreateMap<AppUser, UserDto>().ForMember(dest => dest.Image,
@@ -40,17 +41,19 @@ CreateMap<Tag, TagDto>();
 CreateMap<TagForm,Tag>();
 CreateMap<TagUpdate,Tag>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Package, PackageDto>()
-    .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => 
-        src.IsActive && 
-        DateTime.Now >= src.StartDate && 
-        DateTime.Now <= src.EndDate && 
-        !src.Items.Any(item => item.Quantity < 1) ? true : false
+    .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src =>
+        src.IsActive &&
+        DateTime.Now >= src.StartDate &&
+        DateTime.Now <= src.EndDate 
+       // !(src.Items.Any(item => item.Quantity < 1))
+            ? true
+            : false
     ))
-    .ForMember(dest=>dest.Price,
-        opt=>opt.MapFrom(src=>src.Price))
-    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
-    .ForMember(dest=>dest.DiscountPercentage,
-        opt=>opt.MapFrom(src=>src.Price!=null?src.Price/src.Items.Sum(item=>item.Price)*100:0));
+    .ForMember(dest => dest.Price,
+        opt => opt.MapFrom(src => src.Price))
+    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
+   // .ForMember(dest=>dest.DiscountPercentage,
+      //  opt=>opt.MapFrom(src=>src.Price!=null?src.Price/src.Items.Sum(item=>item.Price)*100:0));
 CreateMap<PackageForm,Package>();
 CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<ItemOrder, ItemOrderDto>()
@@ -108,7 +111,7 @@ CreateMap<DeliDifference, DeliDifferenceDto>().ForMember(dest=>dest.Image,
 CreateMap<DeliDifferenceForm,DeliDifference>();
 CreateMap<DeliDifferenceUpdate,DeliDifference>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Review, ReviewDto>().ForMember(dest=>dest.UserImage,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.User.Image))
+    opt=>opt.MapFrom(src=>src.User.Image!=null? Utils.Util.Url+src.User.Image:null))
     .ForMember(dest=>dest.UserName,
         opt=>opt.MapFrom(src=>src.User.FullName));
 CreateMap<ReviewForm,Review>();

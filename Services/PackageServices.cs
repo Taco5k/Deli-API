@@ -13,9 +13,9 @@ namespace Deli.Services;
 public interface IPackageServices
 {
 Task<(Package? package, string? error)> Create(PackageForm packageForm , string language );
-Task<(List<PackageDto> packages, int? totalCount, string? error)> GetAll(PackageFilter filter, string language );
+Task<(List<PackageDto> packages, int? totalCount, string? error)> GetAll(PackageFilter filter, string language , Guid? userId);
 //getbyid
-Task<(PackageDto? package, string? error)> GetById(Guid id, string language) ;
+Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Guid? userId) ;
 Task<(Package? package, string? error)> Update(Guid id , PackageUpdate packageUpdate, string language );
 Task<(Package? package, string? error)> Delete(Guid id, string language );
 Task<(Package? package, string? error)> DeActivate(Guid id, string language );
@@ -37,13 +37,19 @@ public class PackageServices : IPackageServices
     public async Task<(Package? package, string? error)> Create(PackageForm packageForm, string language)
     {
         var package = _mapper.Map<Package>(packageForm);
+        package.Items = new List<Item>();
 
         foreach (var itemId in packageForm.ItemIds)
         {
             var item = await _repositoryWrapper.Item.GetById(itemId);
             if (item != null)
             {
-                package.Items!.Add(item);
+                package.Items.Add(item);
+            }
+            else
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Item Not Found", "العنصر غير موجود", language));
             }
         }
 
@@ -57,7 +63,7 @@ public class PackageServices : IPackageServices
     }
 
     public async Task<(List<PackageDto> packages, int? totalCount, string? error)> GetAll(PackageFilter filter,
-        string language)
+        string language, Guid? userId)
     {
         var now = DateTime.Now;
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
@@ -65,10 +71,25 @@ public class PackageServices : IPackageServices
             (src.IsActive && 
             now >= src.StartDate && 
             now <= src.EndDate && 
-            !src.Items.Any(item => item.Quantity < 1)),
+            !(src.Items.Any(item => item.Quantity < 1))),
             filter.PageNumber, filter.PageSize);
         foreach (var package in packages.data)
-        {
+        {       
+            var Iswishlist = await _repositoryWrapper.Liked.Get(i => i.UserId == userId && i.PackagesIds.Contains(package.Id));
+            if(userId==null) Iswishlist=null;
+            else
+            package.IsWishlist = Iswishlist != null;
+            package.IsAddedToCart =
+                await _repositoryWrapper.Cart.Get(c =>
+                    c.UserId == userId && c.ItemOrders.Any(i => i.PackageId == package.Id)) != null;
+            if (package.IsAddedToCart == true)
+            {
+                var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
+
+                var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == package.Id);
+                package.QuantityAddedToCart = itemOrder.Quantity;
+            }
+            package.DiscountPercentage=package.Price/package.Items.Sum(i=>i.Price)*100;
             var originalpackage = await _repositoryWrapper.Package.GetById(package.Id);
 
             package.Name =
@@ -97,13 +118,32 @@ public class PackageServices : IPackageServices
         return (packages.data, packages.totalCount, null);
     }
 
-    public async Task<(PackageDto? package, string? error)> GetById(Guid id, string language)
+    public async Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Guid? userId)
     {
+        
         var package = await _repositoryWrapper.Package.Get(i => i.Id == id, i => i.Include(x => x.Items));
         if (package == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Package Not Found", "الحزمة غير موجودة", language));
+        
         var packageDto = _mapper.Map<PackageDto>(package);
+        
+  
+        var Iswishlist = await _repositoryWrapper.Liked.Get(i => i.UserId == userId && i.PackagesIds.Contains(id));
+        if(userId==null) Iswishlist=null;
+        else
+        packageDto.IsWishlist = Iswishlist != null;
+        packageDto.IsAddedToCart =
+            await _repositoryWrapper.Cart.Get(c =>
+                c.UserId == userId && c.ItemOrders.Any(i => i.PackageId == packageDto.Id)) != null;
+        if (packageDto.IsAddedToCart == true)
+        {
+            var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
+
+            var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == packageDto.Id);
+            packageDto.QuantityAddedToCart = itemOrder.Quantity;
+        }
+        packageDto.DiscountPercentage=packageDto.Price/packageDto.Items.Sum(i=>i.Price)*100;
         foreach (var itemdto in packageDto.Items)
         {
             var originalitem = await _repositoryWrapper.Item.GetById(itemdto.Id);
@@ -151,7 +191,7 @@ public class PackageServices : IPackageServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in Deleting the Package", "خطأ في حذف الحزمة",
                     language));
-
+        
         return (deletedPackage, null);
     }
 

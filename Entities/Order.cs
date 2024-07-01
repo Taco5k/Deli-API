@@ -46,8 +46,11 @@ namespace Deli.Entities
     {
         Pending = 1,
         Accepted = 2,
-        Rejected = 3,
-        Delivered = 4,
-        Canceled = 5,
+        Rejected = 3, //shipped
+        Delivered = 4, //delivered
+        Canceled = 5,  //rejected  //canceled
+        
+        
+        
     }
 }

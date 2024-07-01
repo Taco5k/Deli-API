@@ -16,7 +16,7 @@ namespace Deli.Services
         Task<(string? message, string? error)> AddToCart(Guid userId, CartForm cartForm, string language);
 
         Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity, string language);
-        Task<(string? message, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity, string language);
+        Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity, string language);
     }
     
     public class CartService : ICartService
@@ -207,7 +207,7 @@ namespace Deli.Services
             
             return (ErrorResponseException.GenerateLocalizedResponse("Product is removed from the cart","تم حف المنتج من السلة",language), null);
         }
-        public async Task<(string? message, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity,string language)
+        public async Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity,string language)
         {
             var cart = await _repositoryWrapper.Cart.Get(x => x.UserId == userId, i => i.Include(x => x.ItemOrders));
             if (cart == null)
@@ -248,8 +248,21 @@ namespace Deli.Services
             
             cartProduct.Quantity = quantity;
             await _repositoryWrapper.ItemOrder.Update(cartProduct);
+            var (cartdto ,_error) = await GetMyCart(userId, language);
+            if (_error != null)
+            {
+                return (null, _error);
+            }
+
+
+            var resault = new CartUpdate
+            {
+                Message = ErrorResponseException.GenerateLocalizedResponse("Quantity updated successfully",
+                    "تم تحديث الكمية بنجاح", language),
+                Price = cartdto.TotalPrice
+            };
             
-            return (ErrorResponseException.GenerateLocalizedResponse("Quantity updated successfully","تم تحديث الكمية بنجاح",language), null);
+            return (resault,null);
         }
     }
 }
