@@ -480,6 +480,17 @@ public class ItemServices : IItemServices
                 &&p.StartDate<now &&p.EndDate>now, p=>p.Include(x=>x.Items));
             var packageDto = _mapper.Map<PackageDto>(package);
             packageDto.IsWishlist = true;
+            packageDto.IsAddedToCart =
+                await _repositoryWrapper.Cart.Get(c =>
+                    c.UserId == userId && c.ItemOrders.Any(i => i.PackageId == packageDto.Id)) != null;
+            if (packageDto.IsAddedToCart == true)
+            {
+                var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
+
+                var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == packageDto.Id);
+                packageDto.QuantityAddedToCart = itemOrder.Quantity;
+            }
+            
             packages.Add(packageDto);
         }
         var count = items.Count+packages.Count;

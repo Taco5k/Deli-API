@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Services;
-
+/*
 namespace Deli.Controllers
 {
     public class AddresssController : BaseController
@@ -36,3 +36,4 @@ namespace Deli.Controllers
         
     }
 }
+*/

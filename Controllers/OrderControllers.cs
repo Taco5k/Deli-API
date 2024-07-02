@@ -42,7 +42,9 @@ namespace Deli.Controllers
         [HttpPut("Cancel/{id}")]
         public async Task<ActionResult<string>> Cancel(Guid id) => Ok(await _orderServices.Cancel(id, Id,Language));
         [HttpPut("Delivered/{id}")]
-        // public async Task<ActionResult<string>> Delive
+        public async Task<ActionResult<string>> Delivered(Guid id) => Ok(await _orderServices.Delivered(id, Id,Language));
+        [HttpPut("Shipped/{id}")]
+        public async Task<ActionResult<string>> Shipped(Guid id) => Ok(await _orderServices.Shipped(id, Id,Language));
         
         [HttpPut("Rating/{id}")]
         public async Task<ActionResult<string>> Rating(Guid id, [FromBody] RatingOrderForm ratingOrderForm) => Ok(await _orderServices.Rating(id, Id, ratingOrderForm,Language));

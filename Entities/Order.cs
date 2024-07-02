@@ -1,3 +1,4 @@
+using Deli.DATA.DTOs;
 using Newtonsoft.Json;
 
 namespace Deli.Entities
@@ -10,10 +11,6 @@ namespace Deli.Entities
         
         public Guid? ProviderId { get; set; }
         
-        public Guid? AddressId { get; set; }
-
-        public Address? Address { get; set; }
-
         public DateTime? OrderDate { get; set; }
         
         public OrderStatus? OrderStatus { get; set; }
@@ -46,9 +43,10 @@ namespace Deli.Entities
     {
         Pending = 1,
         Accepted = 2,
-        Rejected = 3, //shipped
+        Shipped= 3, //shipped
         Delivered = 4, //delivered
-        Canceled = 5,  //rejected  //canceled
+        Canceled = 5,   //canceled
+        Rejected = 6, //rejected
         
         
         
