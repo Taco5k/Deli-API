@@ -89,7 +89,7 @@ public class PackageServices : IPackageServices
                 var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == package.Id);
                 package.QuantityAddedToCart = itemOrder.Quantity;
             }
-            package.DiscountPercentage=package.Price/package.Items.Sum(i=>i.Price)*100;
+           // package.DiscountPercentage=package.Price/package.Items.Sum(i=>i.Price)*100;
             var originalpackage = await _repositoryWrapper.Package.GetById(package.Id);
 
             package.Name =
@@ -115,7 +115,7 @@ public class PackageServices : IPackageServices
 
 
 
-        return (packages.data, packages.totalCount, null);
+        return (packages.data, packages.totalCount, null);  
     }
 
     public async Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Guid? userId)
@@ -143,7 +143,7 @@ public class PackageServices : IPackageServices
             var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == packageDto.Id);
             packageDto.QuantityAddedToCart = itemOrder.Quantity;
         }
-        packageDto.DiscountPercentage=packageDto.Price/packageDto.Items.Sum(i=>i.Price)*100;
+       // packageDto.DiscountPercentage=packageDto.Price/packageDto.Items.Sum(i=>i.Price)*100;
         foreach (var itemdto in packageDto.Items)
         {
             var originalitem = await _repositoryWrapper.Item.GetById(itemdto.Id);
