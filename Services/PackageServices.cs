@@ -67,7 +67,7 @@ public class PackageServices : IPackageServices
     {
         var now = DateTime.Now;
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
-            filter.IsActive == null ||
+            filter.ShowActiveOnly== null ||
             (src.IsActive && 
             now >= src.StartDate && 
             now <= src.EndDate && 
