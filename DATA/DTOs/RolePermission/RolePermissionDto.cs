@@ -1,7 +1,7 @@
 namespace Deli.DATA.DTOs
 {
 
-    public class UsedCouponForm 
+    public class RolePermissionDto
     {
 
     }
