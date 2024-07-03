@@ -127,9 +127,12 @@ public class OrderServices : IOrderServices
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
         }
-
+        
         order.TotalPrice = totalPrice + deliveryPrice;
-
+        var (discount,error) = await CheckCoupon(orderForm.CouponCode, userId);
+        if (error != null)
+            return (null, error);
+        
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
         if (updatedOrder == null)
             return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب", language));
@@ -327,7 +330,7 @@ public class OrderServices : IOrderServices
         OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
 
         if (update == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب", language));
-        return (ErrorResponseException.GenerateLocalizedResponse("The order is successfully delivered","تم تسليم الطلب",language), null);
+        return (ErrorResponseException.GenerateLocalizedResponse("The order is successfully delivered","تم تسليم الطلب",language ), null);
     }
     public async Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language)
     {
@@ -628,25 +631,26 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
     private async Task<(decimal,string? error)> CheckCoupon(string code, Guid userId)
     {
         var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
+        var couponDto = _mapper.Map<CouponDto>(coupon);
         var now = DateTime.UtcNow;
-        if (coupon == null || coupon.ExpiryDate < now || coupon.UsageLimit <= coupon.UsageCount)
+        if (coupon == null || couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
         {
             return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
         }
-        var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == coupon.Id && x.UserId == userId);
+        var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == couponDto.Id && x.UserId == userId);
         if (usedCoupon != null)
         {
             return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل", null));
         }
-        if(!coupon.IsAvailableForAllUsers)
+        if(!couponDto.IsAvailableForAllUsers)
         {
-            if (!coupon.UserIds.Contains(userId))
+            if (!couponDto.UserIds.Contains(userId))
             {
                 return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you", "الكوبون غير متاح لك", null));
             }
         }
        
        
-        return (coupon.Discount,null);
+        return (couponDto.Discount,null);
     }
 }
