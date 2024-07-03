@@ -3,7 +3,9 @@ using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.cart;
 using Deli.DATA.DTOs.Cart;
 using Deli.DATA.DTOs.Item;
+using Deli.DATA.DTOs.roles;
 using Deli.DATA.DTOs.User;
+using Deli.DATA.User;
 using Deli.Entities;
 using OneSignalApi.Model;
 using Notification = Deli.Entities.Notification;
@@ -24,8 +26,8 @@ public class UserMappingProfile : Profile
             opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
         CreateMap<UserDto, AppUser>();
         CreateMap<UpdateUserForm, AppUser>();
-        CreateMap<AppUser, TokenDTO>();
-
+        CreateMap<AppUser, UserDto>()
+            .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
@@ -34,6 +36,12 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<Permission, PermissionDto>();
+CreateMap<RolePermission, RolePermissionDto>();
+CreateMap<RolePermissionForm,RolePermission>();
+CreateMap<RolePermissionUpdate,RolePermission>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<Role, RoleDto>();
+CreateMap<RoleForm,Role>();
 CreateMap<ItemTag, ItemTagDto>();
 CreateMap<ItemTagForm,ItemTag>();
 CreateMap<ItemTagUpdate,ItemTag>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

@@ -1,9 +1,10 @@
-using Deli.DATA.DTOs.User;
 
-namespace Deli.Interface
+using Deli.DATA.DTOs.User;
+using Deli.Entities;
+
+namespace Deli.Interface;
+
+public interface ITokenService
 {
-    public interface ITokenService
-    {
-        string CreateToken(TokenDTO user);
-    }
+    string CreateToken(UserDto user, Role role);
 }

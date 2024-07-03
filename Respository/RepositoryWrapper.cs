@@ -13,6 +13,36 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IPermissionRepository _Permission;
+
+public IPermissionRepository Permission {
+    get {
+        if(_Permission == null) {
+            _Permission = new PermissionRepository(_context, _mapper);
+        }
+        return _Permission;
+    }
+}
+private IRolePermissionRepository _RolePermission;
+
+public IRolePermissionRepository RolePermission {
+    get {
+        if(_RolePermission == null) {
+            _RolePermission = new RolePermissionRepository(_context, _mapper);
+        }
+        return _RolePermission;
+    }
+}
+private IRoleRepository _Role;
+
+public IRoleRepository Role {
+    get {
+        if(_Role == null) {
+            _Role = new RoleRepository(_context, _mapper);
+        }
+        return _Role;
+    }
+}
 private IItemTagRepository _ItemTag;
 
 public IItemTagRepository ItemTag {

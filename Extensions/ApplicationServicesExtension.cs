@@ -28,6 +28,9 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+        services.AddScoped<AuthorizeActionFilter>();
+        services.AddScoped<IRolePermissionServices, RolePermissionServices>();
+services.AddScoped<IRoleService, RoleService>();
 services.AddScoped<IItemTagServices, ItemTagServices>();
 services.AddScoped<ITagServices, TagServices>();
 services.AddScoped<IPackageServices, PackageServices>();
