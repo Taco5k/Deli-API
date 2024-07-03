@@ -129,9 +129,9 @@ public class OrderServices : IOrderServices
         }
         
         order.TotalPrice = totalPrice + deliveryPrice;
-        var (discount,error) = await CheckCoupon(orderForm.CouponCode, userId);
-        if (error != null)
-            return (null, error);
+        // var (discount,error) = await CheckCoupon(orderForm.CouponCode, userId);
+        // if (error != null)
+        //     return (null, error);
         
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
         if (updatedOrder == null)
@@ -628,29 +628,29 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
 
 
     }
-    private async Task<(decimal,string? error)> CheckCoupon(string code, Guid userId)
-    {
-        var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
-        var couponDto = _mapper.Map<CouponDto>(coupon);
-        var now = DateTime.UtcNow;
-        if (coupon == null || couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
-        {
-            return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
-        }
-        var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == couponDto.Id && x.UserId == userId);
-        if (usedCoupon != null)
-        {
-            return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل", null));
-        }
-        if(!couponDto.IsAvailableForAllUsers)
-        {
-            if (!couponDto.UserIds.Contains(userId))
-            {
-                return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you", "الكوبون غير متاح لك", null));
-            }
-        }
-       
-       
-        return (couponDto.Discount,null);
-    }
+    // private async Task<(decimal,string? error)> CheckCoupon(string code, Guid userId)
+    // {
+    //     var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
+    //     var couponDto = _mapper.Map<CouponDto>(coupon);
+    //     var now = DateTime.UtcNow;
+    //     if (coupon == null || couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
+    //     {
+    //         return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
+    //     }
+    //     var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == couponDto.Id && x.UserId == userId);
+    //     if (usedCoupon != null)
+    //     {
+    //         return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل", null));
+    //     }
+    //     if(!couponDto.IsAvailableForAllUsers)
+    //     {
+    //         if (!couponDto.UserIds.Contains(userId))
+    //         {
+    //             return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you", "الكوبون غير متاح لك", null));
+    //         }
+    //     }
+    //    
+    //    
+    //     return (couponDto.Discount,null);
+    // }
 }
