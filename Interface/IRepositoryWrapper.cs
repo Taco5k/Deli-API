@@ -5,8 +5,9 @@ public interface IRepositoryWrapper
     IUserRepository User { get; }
 
     // here to add
-IUsedCouponRepository UsedCoupon{get;}
-ICouponRepository Coupon{get;}
+IPermissionRepository Permission{get;}
+IRolePermissionRepository RolePermission{get;}
+IRoleRepository Role{get;}
 IItemTagRepository ItemTag{get;}
 ITagRepository Tag{get;}
 IPackageRepository Package{get;}

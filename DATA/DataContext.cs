@@ -15,8 +15,9 @@ public class DataContext : DbContext
 
 
     // here to add
-public DbSet<UsedCoupon> UsedCoupons { get; set; }
-public DbSet<Coupon> Coupons { get; set; }
+public DbSet<Permission> Permissions { get; set; }
+public DbSet<RolePermission> RolePermissions { get; set; }
+public DbSet<Role> Roles { get; set; }
     public DbSet<SequentialNumbers> RefNumbers { get; set; }
 public DbSet<ItemTag> ItemTags { get; set; }
 public DbSet<Tag> Tags { get; set; }
@@ -48,6 +49,12 @@ public DbSet<Message> Messages { get; set; }
     public DbSet<Notification> Notifications { get; set; }
 
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<RolePermission>().HasKey(rp => new { rp.RoleId, rp.PermissionId });
+
+        // new DbInitializer(modelBuilder).Seed();
+    }
     public virtual async Task<int> SaveChangesAsync(Guid? userId = null)
     {
         // await OnBeforeSaveChanges(userId);

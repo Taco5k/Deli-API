@@ -28,7 +28,11 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
-services.AddScoped<ICouponServices, CouponServices>();
+        services.AddScoped<PermissionSeeder>();
+        services.AddScoped<RoleSeeder>();
+        services.AddScoped<AuthorizeActionFilter>();
+        services.AddScoped<IRolePermissionServices, RolePermissionServices>();
+services.AddScoped<IRoleService, RoleService>();
 services.AddScoped<IItemTagServices, ItemTagServices>();
 services.AddScoped<ITagServices, TagServices>();
 services.AddScoped<IPackageServices, PackageServices>();
@@ -56,10 +60,15 @@ services.AddScoped<IGovernorateServices, GovernorateServices>();
         services.AddScoped<IFileService, FileService>();
             services.AddSingleton<UsersHub>();
         services.AddHttpClient();
-        
+        var serviceProvider = services.BuildServiceProvider();
 
 
 
+        var permissionSeeder = serviceProvider.GetService<PermissionSeeder>();
+        permissionSeeder.SeedPermissions();
+
+        var roles = serviceProvider.GetService<RoleSeeder>();
+        roles.AddRole();
 
 
         return services;

@@ -13,24 +13,34 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
-private IUsedCouponRepository _UsedCoupon;
+private IPermissionRepository _Permission;
 
-public IUsedCouponRepository UsedCoupon {
+public IPermissionRepository Permission {
     get {
-        if(_UsedCoupon == null) {
-            _UsedCoupon = new UsedCouponRepository(_context, _mapper);
+        if(_Permission == null) {
+            _Permission = new PermissionRepository(_context, _mapper);
         }
-        return _UsedCoupon;
+        return _Permission;
     }
 }
-private ICouponRepository _Coupon;
+private IRolePermissionRepository _RolePermission;
 
-public ICouponRepository Coupon {
+public IRolePermissionRepository RolePermission {
     get {
-        if(_Coupon == null) {
-            _Coupon = new CouponRepository(_context, _mapper);
+        if(_RolePermission == null) {
+            _RolePermission = new RolePermissionRepository(_context, _mapper);
         }
-        return _Coupon;
+        return _RolePermission;
+    }
+}
+private IRoleRepository _Role;
+
+public IRoleRepository Role {
+    get {
+        if(_Role == null) {
+            _Role = new RoleRepository(_context, _mapper);
+        }
+        return _Role;
     }
 }
 private IItemTagRepository _ItemTag;

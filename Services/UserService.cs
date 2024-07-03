@@ -2,6 +2,7 @@ using AutoMapper;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.User;
 using Deli.DATA.GenericDataUpdate;
+using Deli.DATA.User;
 using Deli.Entities;
 using Deli.Interface;
 using Microsoft.AspNetCore.SignalR;
@@ -65,8 +66,8 @@ namespace Deli.Services
                 userDto.Token = null;
                 return (user != null ? userDto : null, ErrorResponseException.GenerateLocalizedResponse("OTP required", "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
-            var TokenDto = _mapper.Map<TokenDTO>(user);
-            userDto.Token = _tokenService.CreateToken(TokenDto);
+            var TokenDto = _mapper.Map<UserDto>(user);
+            userDto.Token = _tokenService.CreateToken(userDto, user.Role);
             return (userDto, null);
         }
 
@@ -82,6 +83,7 @@ namespace Deli.Services
 
         public async Task<(UserDto? UserDto, string? error)> Register(RegisterForm registerForm, string language)
         {
+            var role = await _repositoryWrapper.Role.Get(r => r.Id == registerForm.Role);
             var user = await _repositoryWrapper.User.Get(u => u.Email == registerForm.Email);
             if (user != null) return (null, ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل", language));
             var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == registerForm.GovernorateId);
@@ -90,23 +92,22 @@ namespace Deli.Services
             var newUser = new AppUser
             {
                 Email = registerForm.Email,
-                Role = (UserRole)(Enum)Enum.Parse(typeof(UserRole), registerForm.Role),
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 GovernorateId = registerForm.GovernorateId,
                 OTPrequired= true,
                 OTP = GenerateOTP()
             };
+            newUser.RoleId = role.Id;
 
             await _repositoryWrapper.User.CreateUser(newUser);
-
+            
             var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Created", Data = newUser };
             await _usersHubContext.Clients.All.SendAsync("event", userEvent);
 
 
             var userDto = _mapper.Map<UserDto>(newUser);
-            //var TokenDto = _mapper.Map<TokenDTO>(newUser);
-           // userDto.Token = _tokenService.CreateToken(TokenDto);
+            userDto.Token = _tokenService.CreateToken(userDto, role);
             return (userDto, null);
         }
 
@@ -178,7 +179,8 @@ namespace Deli.Services
                 user.OTPrequired = false;
                 user = await _repositoryWrapper.User.Update(user, user.Id);
                 var userdto = _mapper.Map<UserDto>(user);
-                userdto.Token = _tokenService.CreateToken(_mapper.Map<TokenDTO>(user));
+                
+                userdto.Token = _tokenService.CreateToken(userdto, user.Role);
                 return (userdto, null);
             }
 
@@ -263,7 +265,7 @@ namespace Deli.Services
             }
 
             var userDto = _mapper.Map<UserDto>(user);
-            userDto.Token = _tokenService.CreateToken(_mapper.Map<TokenDTO>(user));
+            userDto.Token = _tokenService.CreateToken(userDto, user.Role);
             return (userDto, null);
         }
     }
