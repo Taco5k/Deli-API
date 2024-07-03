@@ -9,6 +9,8 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class CategoriesController : BaseController
     {
         private readonly ICategoryServices _categoryServices;

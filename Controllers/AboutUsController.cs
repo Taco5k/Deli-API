@@ -4,9 +4,11 @@ using System;
 using System.Threading.Tasks;
 using Deli.DATA.DTOs;
 using Deli.Entities;
+using Deli.Helpers;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class AboutUsController : BaseController
     {
         private readonly IAboutUsServices _aboutUsServices;

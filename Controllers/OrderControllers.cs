@@ -2,10 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 
 using Deli.DATA.DTOs;
 using Deli.Entities;
+using Deli.Helpers;
 using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class OrdersController : BaseController
     {
         private readonly IOrderServices _orderServices;
