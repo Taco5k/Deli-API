@@ -625,4 +625,28 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
 
 
     }
+    private async Task<(decimal,string? error)> CheckCoupon(string code, Guid userId)
+    {
+        var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
+        var now = DateTime.UtcNow;
+        if (coupon == null || coupon.ExpiryDate < now || coupon.UsageLimit <= coupon.UsageCount)
+        {
+            return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
+        }
+        var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == coupon.Id && x.UserId == userId);
+        if (usedCoupon != null)
+        {
+            return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل", null));
+        }
+        if(!coupon.IsAvailableForAllUsers)
+        {
+            if (!coupon.UserIds.Contains(userId))
+            {
+                return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you", "الكوبون غير متاح لك", null));
+            }
+        }
+       
+       
+        return (coupon.Discount,null);
+    }
 }
