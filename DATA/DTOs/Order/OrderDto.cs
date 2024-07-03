@@ -9,7 +9,6 @@ namespace Deli.DATA.DTOs
         public string? OrderDate { get; set; }
         public OrderStatus? OrderStatus { get; set; }
         public string? Note { get; set; }
-        public AddressDto? Address { get; set; }
         public UserDto? User { get; set; }
         public ICollection<OrderItemDto> OrderItemDto { get; set; }      
         public string? ClientName { get; set; }
@@ -20,6 +19,9 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfDelivered { get; set; }
         public decimal TotalPrice { get; set; }
         public int DeliveryPrice { get; set; }
+        public decimal? Latitude { get; set; }
+        
+        public decimal? Longitude { get; set; }
             public string orderstatus { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }

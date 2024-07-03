@@ -16,7 +16,7 @@ namespace Deli.Services
         Task<(string? message, string? error)> AddToCart(Guid userId, CartForm cartForm, string language);
 
         Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity, string language);
-        Task<(string? message, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity, string language);
+        Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity, string language);
     }
     
     public class CartService : ICartService
@@ -164,7 +164,7 @@ namespace Deli.Services
                         else
                         {
                             return (null,
-                                ErrorResponseException.GenerateLocalizedResponse("Product already exists in the cart",
+                                 ErrorResponseException.GenerateLocalizedResponse("Product already exists in the cart",
                                     "المنتج موجود بالفعل في السلة", language));
                         }
                     
@@ -181,33 +181,74 @@ namespace Deli.Services
     
             return (ErrorResponseException.GenerateLocalizedResponse("Items added to cart","تمت اضافة المنتجات الى السلة",language), null);
         }
-        public async Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity,string language)
+
+        public async Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity,
+            string language)
         {
             var cart = await _repositoryWrapper.Cart.Get(x => x.UserId == userId, i => i.Include(x => x.ItemOrders));
             if (cart == null)
             {
-                return (null, ErrorResponseException.GenerateLocalizedResponse("Cart not found", "لم يتم العثور على السلة", language));
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Cart not found", "لم يتم العثور على السلة",
+                        language));
             }
-            
-            var cartProduct = cart.ItemOrders.FirstOrDefault(x => x.ItemId == cartId);
-            if (cartProduct == null)
+
+            var item = await _repositoryWrapper.Item.Get(x => x.Id == cartId);
+            var package = await _repositoryWrapper.Package.Get(x => x.Id == cartId, i => i.Include(x => x.Items));
+            if (item == null && package == null)
             {
-                return (null, ErrorResponseException.GenerateLocalizedResponse("Product not found in the cart", "لم يتم العثور على المنتج في السلة", language));
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Product not found", "لم يتم العثور على المنتج",
+                        language));
             }
-            
-            if (cartProduct.Quantity > quantity)
+
+            if (package != null)
             {
-                cartProduct.Quantity -= quantity;
-                await _repositoryWrapper.ItemOrder.Update(cartProduct);
+                var cartProduct = cart.ItemOrders.FirstOrDefault(x => x.PackageId == cartId);
+                if (cartProduct == null)
+                {
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Product not found in the cart",
+                            "لم يتم العثور على المنتج في السلة", language));
+                }
+
+                if (cartProduct.Quantity > quantity)
+                {
+                    cartProduct.Quantity -= quantity;
+                    await _repositoryWrapper.ItemOrder.Update(cartProduct);
+                }
+                else
+                {
+                    await _repositoryWrapper.ItemOrder.Delete(cartProduct.Id);
+                }
             }
             else
             {
-                await _repositoryWrapper.ItemOrder.Delete(cartProduct.Id);
+                var cartProduct = cart.ItemOrders.FirstOrDefault(x => x.ItemId == cartId);
+                if (cartProduct == null)
+                {
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Product not found in the cart",
+                            "لم يتم العثور على المنتج في السلة", language));
+                }
+
+                if (cartProduct.Quantity > quantity)
+                {
+                    cartProduct.Quantity -= quantity;
+                    await _repositoryWrapper.ItemOrder.Update(cartProduct);
+                }
+                else
+                {
+                    await _repositoryWrapper.ItemOrder.Delete(cartProduct.Id);
+                }
             }
-            
-            return (ErrorResponseException.GenerateLocalizedResponse("Product is removed from the cart","تم حف المنتج من السلة",language), null);
+
+            return (
+                ErrorResponseException.GenerateLocalizedResponse("Product is removed from the cart",
+                    "تم حف المنتج من السلة", language), null);
         }
-        public async Task<(string? message, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity,string language)
+
+        public async Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity,string language)
         {
             var cart = await _repositoryWrapper.Cart.Get(x => x.UserId == userId, i => i.Include(x => x.ItemOrders));
             if (cart == null)
@@ -248,8 +289,21 @@ namespace Deli.Services
             
             cartProduct.Quantity = quantity;
             await _repositoryWrapper.ItemOrder.Update(cartProduct);
+            var (cartdto ,_error) = await GetMyCart(userId, language);
+            if (_error != null)
+            {
+                return (null, _error);
+            }
+
+
+            var resault = new CartUpdate
+            {
+                Message = ErrorResponseException.GenerateLocalizedResponse("Quantity updated successfully",
+                    "تم تحديث الكمية بنجاح", language),
+                Price = cartdto.TotalPrice
+            };
             
-            return (ErrorResponseException.GenerateLocalizedResponse("Quantity updated successfully","تم تحديث الكمية بنجاح",language), null);
+            return (resault,null);
         }
     }
 }

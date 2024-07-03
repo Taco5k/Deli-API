@@ -27,6 +27,7 @@ namespace Deli.Entities
         public Category? Category { get; set; }
     
         public Guid? SaleId { get; set; }
+        public List<Package> Packages { get; set; }
         public List<Review> Reviews { get; set; }
         public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
         

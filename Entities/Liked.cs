@@ -4,5 +4,6 @@ namespace Deli.Entities
     {
         public Guid? UserId { get; set; }
         public List<Guid>? ItemsIds { get; set; }= new List<Guid>();
+        public List<Guid>? PackagesIds { get; set; }= new List<Guid>();
     }
 }

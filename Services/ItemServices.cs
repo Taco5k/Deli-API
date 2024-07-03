@@ -9,6 +9,7 @@ using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Interface;
 using Deli.Utils;
+using Microsoft.EntityFrameworkCore;
 
 namespace Deli.Services;
 
@@ -23,7 +24,8 @@ Task<(Item? item, string? error)> Delete(Guid id, string language);
 Task<(Wishlist? wishlist, string? error)> AddOrRemoveItemToWishlist(Guid itemId,Guid userId, string language);
 Task<(ICollection<ItemDto>? items,int? count, string? error)> GetMyWishlist(Guid userId, string language);
 Task<(Liked? liked, string? error)> AddOrRemoveItemToLiked(Guid itemId, Guid userId, string language);
-Task<(ICollection<ItemDto>? items, int? count, string? error)> GetMyLikedItems(Guid userId, string language);
+Task<(LikedDto likedDto, string? error)> GetMyLikedItems(Guid userId, string language);
+
 Task<(Sale? sale, string? error)> AddSaleToItem(Guid itemId, double salePrice, DateTime startDate, DateTime endDate, string language);
 Task<(Sale? sale, string? error)> EndSale(Guid itemid,string language);
 Task<(Sale? sale, string? error)> DeleteScheduledSale(Guid saleId, string language);
@@ -122,7 +124,7 @@ public class ItemServices : IItemServices
         if (itemDto.SalePrice != null) itemDto.IsSale = true;
         else itemDto.IsSale = false;
         var wishlistedItem =
-            await _repositoryWrapper.Wishlist.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
+            await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
         if (userId == null) itemDto.IsWishlist = null;
         else itemDto.IsWishlist = wishlistedItem != null;
         var reviews = await _repositoryWrapper.Review.GetAll(r => r.ItemId == itemDto.Id);
@@ -234,7 +236,7 @@ public class ItemServices : IItemServices
             }
 
             var wishlistedItem =
-                await _repositoryWrapper.Wishlist.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
+                await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
             if (userId == null) itemDto.IsWishlist = null;
             else itemDto.IsWishlist = wishlistedItem != null;
 
@@ -377,43 +379,69 @@ public class ItemServices : IItemServices
     public async Task<(Liked? liked, string? error)> AddOrRemoveItemToLiked(Guid itemId, Guid userId, string language)
     {
         var item = await _repositoryWrapper.Item.GetById(itemId);
-        if (item == null)
+        var package = await _repositoryWrapper.Package.GetById(itemId);
+        if (item == null && package == null)
         {
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
                     language));
         }
-
-        var liked = await _repositoryWrapper.Liked.Get(l => l.UserId == userId);
-        if (liked == null)
-        {
-            liked = new Liked
+        if(item!=null){
+            var liked = await _repositoryWrapper.Liked.Get(l => l.UserId == userId);
+            if (liked == null)
             {
-                UserId = userId,
-            };
-            await _repositoryWrapper.Liked.Add(liked);
-        }
+                liked = new Liked
+                {
+                    UserId = userId,
+                };
+                await _repositoryWrapper.Liked.Add(liked);
+            }
 
-        if (liked.ItemsIds.Contains(itemId))
-        {
-            liked.ItemsIds.Remove(itemId);
-        }
-        else
-        {
-            liked.ItemsIds.Add(itemId);
-        }
+            if (liked.ItemsIds.Contains(itemId))
+            {
+                liked.ItemsIds.Remove(itemId);
+            }
+            else
+            {
+                liked.ItemsIds.Add(itemId);
+            }
 
-        await _repositoryWrapper.Liked.Update(liked);
-        return (liked, null);
+            await _repositoryWrapper.Liked.Update(liked);
+            return (liked, null);
+        }
+        else{
+            var liked = await _repositoryWrapper.Liked.Get(l => l.UserId == userId);
+            if (liked == null)
+            {
+                liked = new Liked
+                {
+                    UserId = userId,
+                };
+                await _repositoryWrapper.Liked.Add(liked);
+            }
+
+            if (liked.PackagesIds.Contains(itemId))
+            {
+                liked.PackagesIds.Remove(itemId);
+            }
+            else
+            {
+                liked.PackagesIds.Add(itemId);
+            }
+
+            await _repositoryWrapper.Liked.Update(liked);
+            return (liked, null);
+        }
+        
     }
 
-    public async Task<(ICollection<ItemDto>? items, int? count, string? error)> GetMyLikedItems(Guid userId,
+    public async Task<(LikedDto likedDto, string? error)> GetMyLikedItems(Guid userId,
         string language)
     {
         var liked = await _repositoryWrapper.Liked.Get(l => l.UserId == userId);
         if (liked == null)
         {
-            return (null, 0,
+            return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Liked list is empty", "قائمة الإعجاب فارغة",
                     language));
         }
@@ -423,12 +451,57 @@ public class ItemServices : IItemServices
         {
             var item = await _repositoryWrapper.Item.GetById(itemId);
             var itemDto = _mapper.Map<ItemDto>(item);
+            itemDto.IsWishlist = true;
+            var date = DateTime.Now;
+            var sale = await _repositoryWrapper.Sale.Get(s =>
+                s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+            if (sale != null)
+            {
+                itemDto.SalePrice = sale.SalePrice;
+                itemDto.SalePercintage = sale.SalePercintage;
+                itemDto.SaleStartDate = sale.StartDate;
+                itemDto.SaleEndDate = sale.EndDate;
+                itemDto.IsSale = true;
+            }
+            else
+            {
+                itemDto.SalePrice = null;
+                itemDto.SalePercintage = null;
+                itemDto.SaleStartDate = null;
+                itemDto.SaleEndDate = null;
+                itemDto.IsSale = false;
+            }
             items.Add(itemDto);
         }
+        var packages = new List<PackageDto>();
+        foreach (var packageId in liked.PackagesIds)
+        {   var now = DateTime.Now;
+            var package = await _repositoryWrapper.Package.Get(p=>p.Id==packageId&&p.IsActive
+                &&p.StartDate<now &&p.EndDate>now, p=>p.Include(x=>x.Items));
+            var packageDto = _mapper.Map<PackageDto>(package);
+            packageDto.IsWishlist = true;
+            packageDto.IsAddedToCart =
+                await _repositoryWrapper.Cart.Get(c =>
+                    c.UserId == userId && c.ItemOrders.Any(i => i.PackageId == packageDto.Id)) != null;
+            if (packageDto.IsAddedToCart == true)
+            {
+                var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
 
-        var count = items.Count;
+                var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == packageDto.Id);
+                packageDto.QuantityAddedToCart = itemOrder.Quantity;
+            }
+            
+            packages.Add(packageDto);
+        }
+        var count = items.Count+packages.Count;
+        var resault = new LikedDto
+        {
+            items = items,
+            packages = packages,
+            Count = count
+        };
 
-        return (items, count, null);
+        return (resault, null);
     }
 
     public async Task<(Sale? sale, string? error)> AddSaleToItem(Guid itemId, double salePrice, DateTime startDate,

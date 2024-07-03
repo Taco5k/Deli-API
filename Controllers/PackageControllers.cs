@@ -20,9 +20,9 @@ namespace Deli.Controllers
 
         
         [HttpGet]
-        public async Task<ActionResult<List<PackageDto>>> GetAll([FromQuery] PackageFilter filter) => Ok(await _packageServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+        public async Task<ActionResult<List<PackageDto>>> GetAll([FromQuery] PackageFilter filter) => Ok(await _packageServices.GetAll(filter,Language,Id) , filter.PageNumber , filter.PageSize);
         [HttpGet("{id}")]
-        public async Task<ActionResult<PackageDto>> GetById(Guid id) => Ok(await _packageServices.GetById(id,Language));
+        public async Task<ActionResult<PackageDto>> GetById(Guid id) => Ok(await _packageServices.GetById(id,Language,Id));
         
         [HttpPost]
         public async Task<ActionResult<Package>> Create([FromBody] PackageForm packageForm) => Ok(await _packageServices.Create(packageForm,Language));
@@ -34,6 +34,11 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Package>> Delete(Guid id) =>  Ok( await _packageServices.Delete(id,Language));
+        [HttpPut("{id}/deactivate")]
+        public async Task<ActionResult<Package>> DeActivate(Guid id) => Ok(await _packageServices.DeActivate(id,Language));
+        [HttpPut("{id}/reactivate")]
+        public async Task<ActionResult<Package>> ReActivate(Guid id,DateTime startDate, DateTime endDate) => Ok(await _packageServices.ReActivate(id,Language,startDate,endDate));
+        
         
     }
 }
