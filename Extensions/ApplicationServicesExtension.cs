@@ -28,6 +28,7 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+services.AddScoped<ICouponServices, CouponServices>();
 services.AddScoped<IItemTagServices, ItemTagServices>();
 services.AddScoped<ITagServices, TagServices>();
 services.AddScoped<IPackageServices, PackageServices>();
