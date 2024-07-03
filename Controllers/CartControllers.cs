@@ -3,11 +3,14 @@ using Deli.DATA.DTOs;
 using Deli.Services;
 using Deli.DATA.DTOs.cart;
 using Deli.DATA.DTOs.Cart;
+using Deli.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class CartController : BaseController
     {
         private readonly ICartService _service;

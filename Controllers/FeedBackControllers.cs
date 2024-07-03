@@ -9,6 +9,8 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class FeedBacksController : BaseController
     {
         private readonly IFeedBackServices _feedbackServices;

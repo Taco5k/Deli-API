@@ -31,7 +31,6 @@ public static class ApplicationServicesExtension
         services.AddScoped<PermissionSeeder>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<AuthorizeActionFilter>();
-        services.AddScoped<IRolePermissionServices, RolePermissionServices>();
 services.AddScoped<IRoleService, RoleService>();
 services.AddScoped<IItemTagServices, ItemTagServices>();
 services.AddScoped<ITagServices, TagServices>();
