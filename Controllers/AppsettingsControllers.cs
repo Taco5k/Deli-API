@@ -10,9 +10,12 @@ using Deli.Services;
 namespace Deli.Controllers
 {
     [ApiController]
-    [Route("[controller]")]     
+    [Route("[controller]")]   
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class AppsettingsController : BaseController
     {
+        
         private readonly IAppSettingsServices _appSettingServices;
 
         public AppsettingsController(IAppSettingsServices appSettingServices)

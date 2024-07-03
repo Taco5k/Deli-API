@@ -5,16 +5,19 @@ using Deli.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Deli.DATA.DTOs.User;
+using Deli.Helpers;
 using Deli.Services;
 using Deli.Utils;
 using Tweetinvi.Models;
 
 namespace Deli.Controllers;
 //[Authorize(Roles = "Admin")]
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 
 public class UsersController : BaseController{
     private readonly IUserService _userService;
 
+    
     public UsersController(IUserService userService)
     {
         _userService = userService;

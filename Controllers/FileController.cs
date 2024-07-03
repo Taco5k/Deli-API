@@ -1,8 +1,11 @@
 using Deli.Controllers;
+using Deli.Helpers;
 using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace TicketSystem.Controllers;
+namespace Deli.Controllers;
+
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 
 public class FileController: BaseController{
     private readonly IFileService _fileService;
