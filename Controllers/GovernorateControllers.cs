@@ -9,6 +9,8 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
+
     public class GovernoratesController : BaseController
     {
         private readonly IGovernorateServices _governorateServices;

@@ -120,8 +120,8 @@ namespace Deli.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
-                    b.Property<int?>("Role")
-                        .HasColumnType("integer");
+                    b.Property<Guid?>("RoleId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("SubbedEmail")
                         .HasColumnType("text");
@@ -132,6 +132,8 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("GovernorateId");
+
+                    b.HasIndex("RoleId");
 
                     b.ToTable("Users");
                 });
@@ -470,9 +472,6 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("PackageId")
-                        .HasColumnType("uuid");
-
                     b.Property<double?>("Price")
                         .HasColumnType("double precision");
 
@@ -509,8 +508,6 @@ namespace Deli.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("InventoryId");
-
-                    b.HasIndex("PackageId");
 
                     b.ToTable("Items");
                 });
@@ -593,6 +590,9 @@ namespace Deli.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<List<Guid>>("ItemsIds")
+                        .HasColumnType("uuid[]");
+
+                    b.Property<List<Guid>>("PackagesIds")
                         .HasColumnType("uuid[]");
 
                     b.Property<Guid?>("UserId")
@@ -777,9 +777,6 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("AddressId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -847,8 +844,6 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("AddressId");
 
                     b.HasIndex("UserId");
 
@@ -985,8 +980,14 @@ namespace Deli.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("Image")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");
@@ -994,12 +995,41 @@ namespace Deli.Migrations
                     b.Property<double?>("Price")
                         .HasColumnType("double precision");
 
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<int?>("TimesSold")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
                     b.ToTable("Packages");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Permission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Permissions");
                 });
 
             modelBuilder.Entity("Deli.Entities.QualityTools", b =>
@@ -1068,6 +1098,51 @@ namespace Deli.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("Deli.Entities.RolePermission", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PermissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("RoleId", "PermissionId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("Deli.Entities.Sale", b =>
@@ -1209,6 +1284,21 @@ namespace Deli.Migrations
                     b.ToTable("Wishlists");
                 });
 
+            modelBuilder.Entity("ItemPackage", b =>
+                {
+                    b.Property<Guid>("ItemsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PackagesId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ItemsId", "PackagesId");
+
+                    b.HasIndex("PackagesId");
+
+                    b.ToTable("ItemPackage");
+                });
+
             modelBuilder.Entity("Deli.Entities.Address", b =>
                 {
                     b.HasOne("Deli.Entities.AppUser", null)
@@ -1228,7 +1318,13 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("GovernorateId");
 
+                    b.HasOne("Deli.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId");
+
                     b.Navigation("Governorate");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Deli.Entities.Cart", b =>
@@ -1258,10 +1354,6 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.Inventory", "Inventory")
                         .WithMany("Items")
                         .HasForeignKey("InventoryId");
-
-                    b.HasOne("Deli.Entities.Package", null)
-                        .WithMany("Items")
-                        .HasForeignKey("PackageId");
 
                     b.Navigation("Category");
 
@@ -1312,15 +1404,9 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
-                    b.HasOne("Deli.Entities.Address", "Address")
-                        .WithMany()
-                        .HasForeignKey("AddressId");
-
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId");
-
-                    b.Navigation("Address");
 
                     b.Navigation("User");
                 });
@@ -1363,6 +1449,25 @@ namespace Deli.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Deli.Entities.RolePermission", b =>
+                {
+                    b.HasOne("Deli.Entities.Permission", "Permission")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Role", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
+                });
+
             modelBuilder.Entity("Deli.Entities.Sale", b =>
                 {
                     b.HasOne("Deli.Entities.Item", "Item")
@@ -1370,6 +1475,21 @@ namespace Deli.Migrations
                         .HasForeignKey("ItemId1");
 
                     b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("ItemPackage", b =>
+                {
+                    b.HasOne("Deli.Entities.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Package", null)
+                        .WithMany()
+                        .HasForeignKey("PackagesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
@@ -1411,9 +1531,14 @@ namespace Deli.Migrations
                     b.Navigation("OrderItem");
                 });
 
-            modelBuilder.Entity("Deli.Entities.Package", b =>
+            modelBuilder.Entity("Deli.Entities.Permission", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Role", b =>
+                {
+                    b.Navigation("RolePermissions");
                 });
 
             modelBuilder.Entity("Deli.Entities.Tag", b =>
