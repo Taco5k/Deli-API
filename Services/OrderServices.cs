@@ -128,11 +128,13 @@ public class OrderServices : IOrderServices
             }
         }
         
-        order.TotalPrice = totalPrice + deliveryPrice;
         var (discount,error) = await CheckCoupon(orderForm.CouponCode, userId);
         if (error != null)
             return (null, error);
+        totalPrice = ((100 - discount) / 100) * totalPrice;
         
+        order.TotalPrice = totalPrice + deliveryPrice;
+        order.CouponDiscount = discount;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
         if (updatedOrder == null)
             return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب", language));
@@ -631,9 +633,14 @@ public async Task<(string? done, string? error)> Rating(Guid id, Guid userId, Ra
     private async Task<(decimal,string? error)> CheckCoupon(string code, Guid userId)
     {
         var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
+        if (coupon == null)
+        {
+            return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon not found", "الكوبون غير موجود", null));
+        }
         var couponDto = _mapper.Map<CouponDto>(coupon);
+        
         var now = DateTime.UtcNow;
-        if (coupon == null || couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
+        if (couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
         {
             return (0,ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
         }

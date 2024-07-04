@@ -235,6 +235,48 @@ namespace Deli.Migrations
                     b.ToTable("Categorys");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Coupon", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAvailableForAllUsers")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UsageCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsageLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<List<Guid>>("UserIds")
+                        .HasColumnType("uuid[]");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Coupons");
+                });
+
             modelBuilder.Entity("Deli.Entities.DeliDifference", b =>
                 {
                     b.Property<Guid>("Id")
@@ -777,6 +819,9 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("CouponDiscount")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -1220,6 +1265,33 @@ namespace Deli.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CouponId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UsedCoupons");
+                });
+
             modelBuilder.Entity("Deli.Entities.WhoAreWe", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1477,6 +1549,25 @@ namespace Deli.Migrations
                     b.Navigation("Item");
                 });
 
+            modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>
+                {
+                    b.HasOne("Deli.Entities.Coupon", "Coupon")
+                        .WithMany("UsedCoupons")
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Coupon");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.HasOne("Deli.Entities.Item", null)
@@ -1507,6 +1598,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Category", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Coupon", b =>
+                {
+                    b.Navigation("UsedCoupons");
                 });
 
             modelBuilder.Entity("Deli.Entities.Governorate", b =>

@@ -13,6 +13,26 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+    private IUsedCouponRepository _UsedCoupon;
+
+    public IUsedCouponRepository UsedCoupon {
+        get {
+            if(_UsedCoupon == null) {
+                _UsedCoupon = new UsedCouponRepository(_context, _mapper);
+            }
+            return _UsedCoupon;
+        }
+    }
+    private ICouponRepository _Coupon;
+
+    public ICouponRepository Coupon {
+        get {
+            if(_Coupon == null) {
+                _Coupon = new CouponRepository(_context, _mapper);
+            }
+            return _Coupon;
+        }
+    }
 private IPermissionRepository _Permission;
 
 public IPermissionRepository Permission {

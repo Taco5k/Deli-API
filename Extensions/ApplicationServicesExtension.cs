@@ -4,6 +4,7 @@ using Deli.DATA.DTOs.User;
 using Deli.Entities;
 using Deli.Helpers;
 using Deli.Interface;
+using Deli.Migrations;
 using Deli.Repository;
 using Deli.Respository;
 using Deli.Services;
@@ -23,6 +24,7 @@ public static class ApplicationServicesExtension
             {
                 options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
             });
+        services.AddScoped<ICouponServices, CouponServices>();
         services.AddAutoMapper(typeof(UserMappingProfile).Assembly);
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();

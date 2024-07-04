@@ -36,6 +36,14 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+        CreateMap<Coupon, CouponDto>().ForMember(dest=>dest.IsActive,
+                opt=>opt.MapFrom((src=>src.ExpiryDate>DateTime.Now && src.UsageLimit>src.UsageCount&&src.IsActive)))
+            .ForMember(dest=>dest.UsageCount,
+                opt=>opt.MapFrom(src=>src.UsedCoupons.Count))
+            .ForMember(dest=>dest.UsersWhoUsedtheCoupon,
+                opt=>opt.MapFrom(src=>src.UsedCoupons.Select(usedCoupon=>usedCoupon.UserId).ToList()));
+        CreateMap<CouponForm,Coupon>();
+        CreateMap<CouponUpdate,Coupon>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Permission, PermissionDto>();
 CreateMap<RolePermission, RolePermissionDto>();
 CreateMap<RolePermissionForm,RolePermission>();

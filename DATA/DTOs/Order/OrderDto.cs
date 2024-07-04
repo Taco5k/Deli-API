@@ -18,6 +18,7 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
         public decimal TotalPrice { get; set; }
+        public decimal? CouponDiscount { get; set; }
         public int DeliveryPrice { get; set; }
         public decimal? Latitude { get; set; }
         

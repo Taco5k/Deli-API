@@ -12,7 +12,7 @@ using Tweetinvi.Models;
 
 namespace Deli.Controllers;
 //[Authorize(Roles = "Admin")]
-[ServiceFilter(typeof(AuthorizeActionFilter))]
+//[ServiceFilter(typeof(AuthorizeActionFilter))]
 
 public class UsersController : BaseController{
     private readonly IUserService _userService;
