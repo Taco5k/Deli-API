@@ -1,0 +1,47 @@
+using Deli.Controllers;
+using Deli.DATA.DTOs.User;
+using Deli.Services;
+using Deli.Utils;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Deli.DATA.DTOs.User;
+using Deli.Helpers;
+using Deli.Services;
+using Deli.Utils;
+using Tweetinvi.Models;
+
+namespace Deli.Controllers;
+//[Authorize(Roles = "Admin")]
+[ServiceFilter(typeof(AuthorizeActionFilter))]
+
+public class UsersController : BaseController{
+    private readonly IUserService _userService;
+
+    
+    public UsersController(IUserService userService)
+    {
+        _userService = userService;
+    }
+
+    [HttpGet("/api/Users/{id}")]
+    public async Task<ActionResult> GetById(Guid id) => OkObject(await _userService.GetUserById(id,Language));
+
+    [HttpPut("/api/Users/{id}")]
+    public async Task<ActionResult> Update(UpdateUserForm updateUserForm, Guid id) =>
+        Ok(await _userService.UpdateUser(updateUserForm, id,Language));
+
+    [HttpDelete("/api/Users/{id}")]
+    public async Task<ActionResult> Delete(Guid id) => Ok(await _userService.DeleteUser(id,Language));
+
+
+    [HttpGet("/api/Users")]
+    public async Task<ActionResult<Respons<UserDto>>> GetAll([FromQuery] UserFilter filter) =>
+        Ok(await _userService.GetAll(filter,Language), filter.PageNumber, filter.PageSize);
+    [HttpPost("AddAddressToUser/{addressId}")]
+    public async Task<ActionResult> AddAddressToUser( Guid addressId) =>
+        Ok(await _userService.AddAddressToUser(Id, addressId,Language));
+ 
+    [HttpGet("/api/MyProfile")]
+    public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
+    
+}

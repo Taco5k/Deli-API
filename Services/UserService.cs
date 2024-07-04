@@ -56,6 +56,7 @@ namespace Deli.Services
 
         public async Task<(UserDto? user, string? error)> Login(LoginForm loginForm, string language)
         {
+
             var user = await _repositoryWrapper.User.Get(u => u.Email == loginForm.Email);
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             if (!BCrypt.Net.BCrypt.Verify(loginForm.Password, user.Password)) return (null, ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language));
@@ -66,8 +67,9 @@ namespace Deli.Services
                 userDto.Token = null;
                 return (user != null ? userDto : null, ErrorResponseException.GenerateLocalizedResponse("OTP required", "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
+            var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
             var TokenDto = _mapper.Map<UserDto>(user);
-            userDto.Token = _tokenService.CreateToken(userDto, user.Role);
+            userDto.Token = _tokenService.CreateToken(userDto, role);
             return (userDto, null);
         }
 
@@ -179,11 +181,12 @@ namespace Deli.Services
                 user.OTPrequired = false;
                 user = await _repositoryWrapper.User.Update(user, user.Id);
                 var userdto = _mapper.Map<UserDto>(user);
-                
-                userdto.Token = _tokenService.CreateToken(userdto, user.Role);
+                var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
+                userdto.Token = _tokenService.CreateToken(userdto, role);
                 return (userdto, null);
             }
 
+            
             return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is incorrect", "الرمز غير صحيح", language));
         }
        public async Task<(NewsSubscribedUser? newssubscribeduser, string? error)> SubscribeToNews(Guid userId,string email, string language)
