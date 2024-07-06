@@ -157,7 +157,7 @@ public class ItemServices : IItemServices
 
     public async Task<(ItemDto? item, string? error)> GetById(Guid userId, Guid id, string language)
     {
-        var item = await _repositoryWrapper.Item.GetById(id);
+        var item = await _repositoryWrapper.Item.Get(x => x.Id == id, x => x.Include(i => i.InventoryItems));
         if (item == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
@@ -742,7 +742,7 @@ public class ItemServices : IItemServices
 
     public async Task<Respons<ItemDto>> ItemsYouMayLike(BaseFilter filter, string language)
     {
-        var allItems = await _repositoryWrapper.Item.GetAll();
+        var allItems = await _repositoryWrapper.Item.GetAll(i=>i.Include(i=>i.InventoryItems));
         var random = new Random();
         var suggestedItems = allItems.data.OrderBy(x => random.Next()).ToList();
 
@@ -780,12 +780,12 @@ public class ItemServices : IItemServices
             var category = await _repositoryWrapper.Category.Get(c => c.Id == Item.CategoryId);
             itemDto.CategoryName =
                 ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
-            var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == itemDto.InventoryId);
+           /* var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == itemDto.InventoryId);
             itemDto.InventoryName =
                 ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
             var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == inventory.GovernorateId);
             itemDto.GovernorateName =
-                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language)*/
         }
 
         var response = new Respons<ItemDto>
