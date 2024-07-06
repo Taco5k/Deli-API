@@ -7,7 +7,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
-    [ServiceFilter(typeof(AuthorizeActionFilter))]
+    //[ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class OrdersController : BaseController
     {

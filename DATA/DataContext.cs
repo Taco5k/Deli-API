@@ -15,6 +15,7 @@ public class DataContext : DbContext
 
 
     // here to add
+public DbSet<InventoryItem> InventoryItems { get; set; }
     public DbSet<UsedCoupon> UsedCoupons { get; set; }
     public DbSet<Coupon> Coupons { get; set; }
 public DbSet<Permission> Permissions { get; set; }

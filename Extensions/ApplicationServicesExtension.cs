@@ -30,6 +30,7 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+services.AddScoped<IInventoryItemServices, InventoryItemServices>();
         services.AddScoped<PermissionSeeder>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<AuthorizeActionFilter>();

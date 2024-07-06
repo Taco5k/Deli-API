@@ -17,6 +17,7 @@ namespace Deli.Services;
 public interface IItemServices
 {
 Task<(Item? item, string? error)> Create(ItemForm itemForm, string language);
+Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity, string language);
 Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, string language);
 Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language);
 Task<(ItemDto? item, string? error)> Update(Guid id , ItemUpdate itemUpdate, string language);
@@ -52,9 +53,56 @@ public class ItemServices : IItemServices
         _context = context;
     }
 
+    public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity,
+        string language)
+    {
+        var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId, i => i.Include(x => x.InventoryItems));
+        if (item == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
+                    language));
+        }
+
+        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == inventoryId);
+        if (inventory == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
+                    language));
+        }
+
+        var inventoryItem = new InventoryItem
+        {
+            ItemId = itemId,
+            InventoryId = inventory.Id,
+            Quantity = quantity,
+            GovernorateId = inventory.GovernorateId
+            
+            
+        };
+        item.InventoryIds.Add(inventory.Id);
+        item.InventoryItems.Add(inventoryItem);
+        await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+        item.Quantity += quantity;
+        var result = await _repositoryWrapper.Item.Update(item);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in adding item to inventory",
+                    "خطأ في اضافة العنصر الى المخزن", language));
+        }
+        return (_mapper.Map<ItemDto>(result), null);
+    }
 
     public async Task<(Item? item, string? error)> Create(ItemForm itemForm, string language)
-    {
+    {   var itemExist = await _repositoryWrapper.Item.Get(i => i.Name.ToLower().Trim() == itemForm.Name.ToLower().Trim());
+        if (itemExist != null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item already exists", "العنصر موجود بالفعل",
+                    language));
+        }
         var item = _mapper.Map<Item>(itemForm);
         var hashtags = Regex.Matches(itemForm.Description, @"(?<=#)\w+")
             .Select(m => m.Value)
@@ -85,8 +133,20 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
                     language));
+    
         item.RefNumber = GenerateRefNumber(category.Name);
         var result = await _repositoryWrapper.Item.Add(item);
+        var inventoryItem = new InventoryItem
+        {
+            ItemId = item.Id,
+            InventoryId = inventory.Id,
+            Quantity = itemForm.Quantity,
+            GovernorateId = inventory.GovernorateId
+        };
+        item.InventoryIds.Add(inventory.Id);
+        item.InventoryItems.Add(inventoryItem);
+        await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+        await _repositoryWrapper.Item.Update(item);
         if (result == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Item", "خطأ في انشاء العنصر",
@@ -146,12 +206,12 @@ public class ItemServices : IItemServices
         var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
         itemDto.CategoryName =
             ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
-        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == item.InventoryId);
+      /*  var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == item.InventoryId);
         itemDto.InventoryName =
             ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
         var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == inventory.GovernorateId);
         itemDto.GovernorateName =
-            ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);*/
         itemDto.IsAddedToCart =
             await _repositoryWrapper.Cart.Get(c =>
                 c.UserId == userId && c.ItemOrders.Any(i => i.ItemId == itemDto.Id)) != null;
@@ -179,8 +239,7 @@ public class ItemServices : IItemServices
                                                             t.Tag.Name.ToLower().Contains(filter.Name)) ||
                                                         x.RefNumber.ToLower().Contains(filter.Name))) &&
 
-                 (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
-                 (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
+                 (filter.CategoryId == null || x.CategoryId == filter.CategoryId) && 
                  (filter.Quantity == null || x.Quantity >= filter.Quantity));
 
         var result = new List<ItemDto>();
@@ -234,6 +293,14 @@ public class ItemServices : IItemServices
             {
                 continue;
             }
+            if(filter.InventoryId!=null){
+                var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemDto.Id && i.InventoryId == filter.InventoryId);
+                if (inventoryItem == null)
+                {
+                    continue;
+                }
+                itemDto.Quantity = inventoryItem.Quantity;
+            }
 
             var wishlistedItem =
                 await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
@@ -245,12 +312,12 @@ public class ItemServices : IItemServices
             var category = await _repositoryWrapper.Category.Get(c => c.Id == originalItem.CategoryId);
             itemDto.CategoryName =
                 ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
-            var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == originalItem.InventoryId);
+            /*var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == originalItem.InventoryId);
             itemDto.InventoryName =
                 ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
             var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == inventory.GovernorateId);
             itemDto.GovernorateName =
-                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);*/
             itemDto.Name =
                 ErrorResponseException.GenerateLocalizedResponse(originalItem.Name, originalItem.ArName, language);
             itemDto.MainDetails =
@@ -640,7 +707,7 @@ public class ItemServices : IItemServices
         {
             var item = await _repositoryWrapper.Item.Get(i=>i.Id==orderItem.ItemId);
             if (item != null &&
-                (filter.InventoryId == null || item.InventoryId == filter.InventoryId) &&
+               // (filter.InventoryId == null || item.InventoryId == filter.InventoryId) &&
                 (filter.CategoryId == null || item.CategoryId == filter.CategoryId))
             {
                 var itemDto = _mapper.Map<ItemDto>(item);

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers
 {
-    [ServiceFilter(typeof(AuthorizeActionFilter))]
+  //  [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class CartController : BaseController
     {

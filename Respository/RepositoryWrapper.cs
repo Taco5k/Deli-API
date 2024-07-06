@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IInventoryItemRepository _InventoryItem;
+
+public IInventoryItemRepository InventoryItem {
+    get {
+        if(_InventoryItem == null) {
+            _InventoryItem = new InventoryItemRepository(_context, _mapper);
+        }
+        return _InventoryItem;
+    }
+}
     private IUsedCouponRepository _UsedCoupon;
 
     public IUsedCouponRepository UsedCoupon {

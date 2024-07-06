@@ -7,6 +7,7 @@ namespace Deli.Entities
         public Guid? GovernorateId { get; set; }
         public Governorate? Governorate { get; set; }
         public List<Item>? Items { get; set; }
+        public List<InventoryItem>? InventoryItems { get; set; }
 
     }
 }

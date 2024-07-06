@@ -12,6 +12,7 @@ namespace Deli.Services;
 public interface IInventoryServices
 {
 Task<(Inventory? inventory, string? error)> Create(InventoryForm inventoryForm, string language);
+
 Task<(List<InventoryDto> inventorys, int? totalCount, string? error)> GetAll(InventoryFilter filter, string language);
 Task<(Inventory? inventory, string? error)> Update(Guid id , InventoryUpdate inventoryUpdate,string language);
 Task<(Inventory? inventory, string? error)> Delete(Guid id, string language);
