@@ -38,6 +38,8 @@ namespace Deli.Entities
         public string? GovernorateName{ get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
+        public List<Guid>? InventoryIds { get; set; }
+        public List<Inventory>? Inventories { get; set; }
         public long OrderNumber { get; set; }
     }
     public enum OrderStatus

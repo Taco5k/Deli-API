@@ -36,6 +36,9 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<InventoryItem, InventoryItemDto>();
+CreateMap<InventoryItemForm,InventoryItem>();
+CreateMap<InventoryItemUpdate,InventoryItem>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<Coupon, CouponDto>().ForMember(dest=>dest.IsActive,
                 opt=>opt.MapFrom((src=>src.ExpiryDate>DateTime.Now && src.UsageLimit>src.UsageCount&&src.IsActive)))
             .ForMember(dest=>dest.UsageCount,
@@ -160,8 +163,6 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
     .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.User.FullName ))
     .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
-    .ForMember(dest=>dest.DeliveryPrice,
-        opt=>opt.MapFrom(src=>src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
         .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
@@ -199,9 +200,12 @@ CreateMap<Item, ItemDto>()
         opt => opt.MapFrom(src =>
             src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))
     .ForMember(dist => dist.CategoryName, opt => opt.MapFrom(src => src.Category!.Name))
-    .ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
+    //.ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
     .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()))
-    .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name));
+   // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
+    .ForMember(dest => dest.Quantity,
+        opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
+    
     
 CreateMap<ItemForm,Item>();
 CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

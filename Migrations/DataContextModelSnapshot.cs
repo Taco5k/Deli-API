@@ -459,11 +459,49 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GovernorateId");
 
+                    b.HasIndex("OrderId");
+
                     b.ToTable("Inventorys");
+                });
+
+            modelBuilder.Entity("Deli.Entities.InventoryItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("GovernorateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("InventoryItems");
                 });
 
             modelBuilder.Entity("Deli.Entities.Item", b =>
@@ -501,8 +539,8 @@ namespace Deli.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("InventoryId")
-                        .HasColumnType("uuid");
+                    b.Property<List<Guid>>("InventoryIds")
+                        .HasColumnType("uuid[]");
 
                     b.Property<string>("MainDetails")
                         .IsRequired()
@@ -548,8 +586,6 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
-
-                    b.HasIndex("InventoryId");
 
                     b.ToTable("Items");
                 });
@@ -848,6 +884,9 @@ namespace Deli.Migrations
 
                     b.Property<string>("GovernorateName")
                         .HasColumnType("text");
+
+                    b.Property<List<Guid>>("InventoryIds")
+                        .HasColumnType("uuid[]");
 
                     b.Property<string>("LastName")
                         .HasColumnType("text");
@@ -1356,6 +1395,21 @@ namespace Deli.Migrations
                     b.ToTable("Wishlists");
                 });
 
+            modelBuilder.Entity("InventoryItem", b =>
+                {
+                    b.Property<Guid>("InventorysId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ItemsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("InventorysId", "ItemsId");
+
+                    b.HasIndex("ItemsId");
+
+                    b.ToTable("InventoryItem");
+                });
+
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.Property<Guid>("ItemsId")
@@ -1414,7 +1468,30 @@ namespace Deli.Migrations
                         .WithMany("Inventories")
                         .HasForeignKey("GovernorateId");
 
+                    b.HasOne("Deli.Entities.Order", null)
+                        .WithMany("Inventories")
+                        .HasForeignKey("OrderId");
+
                     b.Navigation("Governorate");
+                });
+
+            modelBuilder.Entity("Deli.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("Deli.Entities.Inventory", "Inventory")
+                        .WithMany("InventoryItems")
+                        .HasForeignKey("InventoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Item", "Item")
+                        .WithMany("InventoryItems")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Inventory");
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("Deli.Entities.Item", b =>
@@ -1423,13 +1500,7 @@ namespace Deli.Migrations
                         .WithMany("Items")
                         .HasForeignKey("CategoryId");
 
-                    b.HasOne("Deli.Entities.Inventory", "Inventory")
-                        .WithMany("Items")
-                        .HasForeignKey("InventoryId");
-
                     b.Navigation("Category");
-
-                    b.Navigation("Inventory");
                 });
 
             modelBuilder.Entity("Deli.Entities.ItemOrder", b =>
@@ -1568,6 +1639,21 @@ namespace Deli.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("InventoryItem", b =>
+                {
+                    b.HasOne("Deli.Entities.Inventory", null)
+                        .WithMany()
+                        .HasForeignKey("InventorysId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.HasOne("Deli.Entities.Item", null)
@@ -1612,11 +1698,13 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Inventory", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("InventoryItems");
                 });
 
             modelBuilder.Entity("Deli.Entities.Item", b =>
                 {
+                    b.Navigation("InventoryItems");
+
                     b.Navigation("ItemTags");
 
                     b.Navigation("Reviews");
@@ -1624,6 +1712,8 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
+                    b.Navigation("Inventories");
+
                     b.Navigation("OrderItem");
                 });
 

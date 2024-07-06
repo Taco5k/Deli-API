@@ -8,7 +8,7 @@ using Deli.Helpers;
 
 namespace Deli.Controllers
 {
-    [ServiceFilter(typeof(AuthorizeActionFilter))]
+    //[ServiceFilter(typeof(AuthorizeActionFilter))]
     public class AboutUsController : BaseController
     {
         private readonly IAboutUsServices _aboutUsServices;

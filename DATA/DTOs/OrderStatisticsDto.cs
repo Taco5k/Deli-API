@@ -12,7 +12,7 @@ public class OrderStatisticsDto
 
 public class OrderStatisticsFilter
 {
-    public Guid? InventoryId { get; set; }
+   //public Guid? InventoryId { get; set; }
     public Guid? CategoryId { get; set; }
     public OrderStatus? OrderStatus { get; set; }
     public DateTime? StartDate { get; set; }

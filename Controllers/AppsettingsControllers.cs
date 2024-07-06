@@ -11,7 +11,7 @@ namespace Deli.Controllers
 {
     [ApiController]
     [Route("[controller]")]   
-    [ServiceFilter(typeof(AuthorizeActionFilter))]
+   // [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class AppsettingsController : BaseController
     {

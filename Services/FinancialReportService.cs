@@ -67,7 +67,7 @@ namespace Deli.Services
                 }
 
                 // Update best selling item for the item's inventory
-                if (item.Inventory != null && (bestSellingItemByInventory == null || itemSales >= bestSellingItemByInventory.Quantity))
+               /* if (item.Inventory != null && (bestSellingItemByInventory == null || itemSales >= bestSellingItemByInventory.Quantity))
                 {
                     bestSellingItemByInventory = _mapper.Map<ItemDto>(item);
                     bestSellingItemByInventory.InventoryName = item.Inventory.Name;
@@ -78,7 +78,7 @@ namespace Deli.Services
                 {
                     bestSellingItemByGovernorate = _mapper.Map<ItemDto>(item);
                     bestSellingItemByGovernorate.GovernorateName = item.Inventory.Governorate.Name;
-                }
+                }*/
 
                 if (transactions != null)
                 {
