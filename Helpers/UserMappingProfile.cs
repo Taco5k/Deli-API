@@ -203,7 +203,6 @@ CreateMap<Item, ItemDto>()
     .ForMember(dist => dist.imaages,
         opt => opt.MapFrom(src =>
             src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))
-    .ForMember(dist => dist.CategoryName, opt => opt.MapFrom(src => src.Category!.Name))
     //.ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
     .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()))
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))

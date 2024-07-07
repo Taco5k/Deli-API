@@ -204,6 +204,7 @@ public class ItemServices : IItemServices
         itemDto.Description =
             ErrorResponseException.GenerateLocalizedResponse(item.Description, item.ArDescription, language);
         var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
+        if(category!=null)
         itemDto.CategoryName =
             ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
       /*  var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == item.InventoryId);
@@ -310,6 +311,7 @@ public class ItemServices : IItemServices
             itemDto.ReviewsCount = reviews.data.Count;
             var originalItem = await _repositoryWrapper.Item.Get(x => x.Id == itemDto.Id);
             var category = await _repositoryWrapper.Category.Get(c => c.Id == originalItem.CategoryId);
+            if(category!=null)
             itemDto.CategoryName =
                 ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
             /*var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == originalItem.InventoryId);
@@ -778,6 +780,7 @@ public class ItemServices : IItemServices
             itemDto.Description =
                 ErrorResponseException.GenerateLocalizedResponse(Item.Description, Item.ArDescription, language);
             var category = await _repositoryWrapper.Category.Get(c => c.Id == Item.CategoryId);
+            if(category!=null)
             itemDto.CategoryName =
                 ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
            /* var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == itemDto.InventoryId);
