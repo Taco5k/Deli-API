@@ -30,6 +30,9 @@ namespace Deli.Services
         }
         public async Task<(CartDto? data, string? error)> GetMyCart(Guid userId, string language)
         {
+            var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+            if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+            
             var (carts,totalCount) = await _repositoryWrapper.Cart.GetAll<CartDto>(
                 x => x.UserId == userId
             );
@@ -81,6 +84,9 @@ namespace Deli.Services
         }
         public async Task<(string? message, string? error)> AddToCart(Guid userId, CartForm cartForm,string language)
         {
+            var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+            if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+
             var cart = await _repositoryWrapper.Cart.Get(x => x.UserId == userId, i => i.Include(x => x.ItemOrders));
             if (cart == null)
             {

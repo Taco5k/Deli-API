@@ -73,7 +73,11 @@ CreateMap<Package, PackageDto>()
     .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
 CreateMap<Package, PackageDto>()
     .ForMember(dest => dest.DiscountPercentage,
-        opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0));
+        opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0))
+    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
+
+
+
 CreateMap<PackageForm,Package>();
 CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<ItemOrder, ItemOrderDto>()

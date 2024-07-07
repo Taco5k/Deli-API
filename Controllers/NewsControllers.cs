@@ -24,10 +24,13 @@ namespace Deli.Controllers
         [HttpGet]
         public async Task<ActionResult<List<NewsDto>>> GetAll([FromQuery] NewsFilter filter) => Ok(await _newsServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Entities.News>> GetById(Guid id) => Ok(await _newsServices.GetById(id,Language));
         
         [HttpPost]
         public async Task<ActionResult<Entities.News>> Create([FromBody] NewsForm newsForm) => Ok(await _newsServices.Create(newsForm,Language));
 
+        
         
         [HttpPut("{id}")]
         public async Task<ActionResult<Entities.News>> Update([FromBody] NewsUpdate newsUpdate, Guid id) => Ok(await _newsServices.Update(id , newsUpdate,Language));
