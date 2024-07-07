@@ -33,6 +33,7 @@ builder.Services.AddCors(options =>
                     "http://localhost:63342",
                     "http://localhost:3000",
                    "http://localhost:3001",
+                   "http://localhost:6772",
                     "http://localhost:2295",
                     "http://db.example.internal:2295",
                 "http://192.168.1.30:3000/")
