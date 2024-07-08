@@ -204,10 +204,10 @@ CreateMap<Item, ItemDto>()
         opt => opt.MapFrom(src =>
             src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))
     //.ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
-    .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()))
+    .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()));
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
-    .ForMember(dest => dest.Quantity,
-        opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
+   // .ForMember(dest => dest.Quantity,
+    //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
     
     
 CreateMap<ItemForm,Item>();

@@ -23,5 +23,6 @@ namespace Deli.Repository
 
             return (data, totalCount);
         }
+        
     }
 }

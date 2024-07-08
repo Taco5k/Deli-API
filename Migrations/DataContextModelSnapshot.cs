@@ -1478,13 +1478,13 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.InventoryItem", b =>
                 {
                     b.HasOne("Deli.Entities.Inventory", "Inventory")
-                        .WithMany("InventoryItems")
+                        .WithMany()
                         .HasForeignKey("InventoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Deli.Entities.Item", "Item")
-                        .WithMany("InventoryItems")
+                        .WithMany()
                         .HasForeignKey("ItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1696,15 +1696,8 @@ namespace Deli.Migrations
                     b.Navigation("Inventories");
                 });
 
-            modelBuilder.Entity("Deli.Entities.Inventory", b =>
-                {
-                    b.Navigation("InventoryItems");
-                });
-
             modelBuilder.Entity("Deli.Entities.Item", b =>
                 {
-                    b.Navigation("InventoryItems");
-
                     b.Navigation("ItemTags");
 
                     b.Navigation("Reviews");

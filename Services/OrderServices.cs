@@ -83,8 +83,7 @@ public class OrderServices : IOrderServices
         }
 
         var cart = carts.data.FirstOrDefault();
-
-
+        
         foreach (var orderItemForm in cart.CartOrderDto)
         {
             var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItemForm.ItemId);
@@ -123,6 +122,8 @@ public class OrderServices : IOrderServices
                                     "حصل خطأ في الموافقة على الطلب", language));
                         var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                             x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
+                        inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
+                       await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                         Quantity = resualt.QuantityNeeded;
                         if(resualt.QuantityNeeded==0)
                             check = true;
@@ -132,6 +133,8 @@ public class OrderServices : IOrderServices
                         
                     } while (!check);
                 }
+
+               
 
                 var orderItem = new OrderItem();
                 orderItem.PackageId = package.Id;
@@ -162,6 +165,8 @@ public class OrderServices : IOrderServices
                                 "حصل خطأ في الموافقة على الطلب", language));
                     var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
+                    inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
+                    await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                     Quantity = resualt.QuantityNeeded;
                     if(resualt.QuantityNeeded==0)
                         check = true;
@@ -170,6 +175,7 @@ public class OrderServices : IOrderServices
                         
                         
                 } while (!check);
+                
                 var date = orderForm.OrderDate;
                 var sale = await _repositoryWrapper.Sale.Get(s =>
                     s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
@@ -349,6 +355,7 @@ public class OrderServices : IOrderServices
                             x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
                         inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
                         Quantity = resualt.QuantityNeeded; // Todo subtract from inventory
+                        await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                         if(resualt.QuantityNeeded==0)
                             check = true;
                         
@@ -392,6 +399,7 @@ public class OrderServices : IOrderServices
                         x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
                     inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
                     Quantity = resualt.QuantityNeeded;   // Todo subtract from inventory
+                    await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                     if(resualt.QuantityNeeded==0)
                         check = true;
                         
@@ -882,6 +890,7 @@ public class OrderServices : IOrderServices
             ListOfInventorys = new List<Guid?>();
         var inventoryItems =
             await _repositoryWrapper.InventoryItem.GetAll(x => x.GovernorateId == GovernorateId && x.ItemId == ItemId && !ListOfInventorys.Contains(x.InventoryId));
+
         if (inventoryItems.totalCount !=0 )
         {
             var sortedInventoryItems = inventoryItems.data.OrderBy(x => x.Quantity).ToList();
@@ -889,6 +898,7 @@ public class OrderServices : IOrderServices
             {
                 foreach (var inventoryItem in sortedInventoryItems)
                 {
+                        _context.Entry(inventoryItem).State = EntityState.Detached;
                     if (inventoryItem.Quantity >= Quantity)
                     {
                         return (inventoryItem.InventoryId,Quantity, 0, false);
@@ -908,7 +918,7 @@ public class OrderServices : IOrderServices
             while (Quantity > 0)
             {
                 foreach (var inventoryItem in sortedInventoryItems)
-                {
+                {     _context.Entry(inventoryItem).State = EntityState.Detached;
                     if (inventoryItem.Quantity >= Quantity)
                     {
                         return (inventoryItem.InventoryId,Quantity,  0, true);
