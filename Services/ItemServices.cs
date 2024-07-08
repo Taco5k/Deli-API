@@ -17,7 +17,6 @@ namespace Deli.Services;
 public interface IItemServices
 {
 Task<(Item? item, string? error)> Create(ItemForm itemForm, string language);
-Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity, string language);
 Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, string language);
 Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language);
 Task<(ItemDto? item, string? error)> Update(Guid id , ItemUpdate itemUpdate, string language);
@@ -52,60 +51,7 @@ public class ItemServices : IItemServices
         _repositoryWrapper = repositoryWrapper;
         _context = context;
     }
-
-    public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity,
-        string language)
-    {
-        var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
-        if (item == null)
-        {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
-                    language));
-        }
-
-        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == inventoryId);
-        if (inventory == null)
-        {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
-                    language));
-        }
-        var inventoryItemExist = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemId && i.InventoryId == inventoryId);
-        if (inventoryItemExist == null)
-        {
-            var inventoryItem = new InventoryItem
-            {
-                ItemId = itemId,
-                InventoryId = inventory.Id,
-                Quantity = quantity,
-                GovernorateId = inventory.GovernorateId
-
-            };
-           // item.InventoryIds.Add(inventory.Id);
-         //   item.InventoryItems.Add(inventoryItem);
-         //  await _context.SaveChangesAsync();
-
-
-            await _repositoryWrapper.InventoryItem.Add(inventoryItem);
-        }
-        else
-        {
-            inventoryItemExist.Quantity += quantity;
-            await _repositoryWrapper.InventoryItem.Update(inventoryItemExist);
-        }
-
-        item.Quantity += quantity;
-        
-         var result = await _repositoryWrapper.Item.Update(item);
-        if (result == null)
-        {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Error in adding item to inventory",
-                    "خطأ في اضافة العنصر الى المخزن", language));
-        }
-        return (_mapper.Map<ItemDto>(result), null);
-    }
+    
 
     public async Task<(Item? item, string? error)> Create(ItemForm itemForm, string language)
     {   var itemExist = await _repositoryWrapper.Item.Get(i => i.Name.ToLower().Trim() == itemForm.Name.ToLower().Trim());

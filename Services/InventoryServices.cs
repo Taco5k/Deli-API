@@ -3,6 +3,7 @@ using AutoMapper;
 using Deli.Repository;
 using Deli.Services;
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Interface;
 
@@ -14,8 +15,15 @@ public interface IInventoryServices
 Task<(Inventory? inventory, string? error)> Create(InventoryForm inventoryForm, string language);
 
 Task<(List<InventoryDto> inventorys, int? totalCount, string? error)> GetAll(InventoryFilter filter, string language);
+Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language);
+
 Task<(Inventory? inventory, string? error)> Update(Guid id , InventoryUpdate inventoryUpdate,string language);
 Task<(Inventory? inventory, string? error)> Delete(Guid id, string language);
+Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity, string language);
+Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, Guid inventoryId, int quantity, string language);
+Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, Guid inventoryId, string language);
+
+
 }
 
 public class InventoryServices : IInventoryServices
@@ -40,6 +48,16 @@ public async Task<(Inventory? inventory, string? error)> Create(InventoryForm in
     if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Inventory", "خطأ في انشاء المخزن", language));
     return (result, null);
 }
+public async Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)
+    {
+        var inventory = await _repositoryWrapper.Inventory.Get<InventoryDto>(x => x.Id == id);
+        if (inventory == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن", language));
+        var originalInventory = await _repositoryWrapper.Inventory.Get(x => x.Id == inventory.Id);
+        var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == originalInventory.GovernorateId);
+        inventory.Name = ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
+        inventory.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        return (inventory, null);
+    }
 
 public async Task<(List<InventoryDto> inventorys, int? totalCount, string? error)> GetAll(InventoryFilter filter, string language)
     {
@@ -76,6 +94,133 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         var result = await _repositoryWrapper.Inventory.SoftDelete(id);
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting inventory", "خطأ في حذف المخزن", language));
         return (result, null);
+    }
+ public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity,
+        string language)
+    {
+        var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
+        if (item == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
+                    language));
+        }
+
+        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == inventoryId);
+        if (inventory == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
+                    language));
+        }
+        var inventoryItemExist = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemId && i.InventoryId == inventoryId);
+        if (inventoryItemExist == null)
+        {
+            var inventoryItem = new InventoryItem
+            {
+                ItemId = itemId,
+                InventoryId = inventory.Id,
+                Quantity = quantity,
+                GovernorateId = inventory.GovernorateId
+
+            };
+           // item.InventoryIds.Add(inventory.Id);
+         //   item.InventoryItems.Add(inventoryItem);
+         //  await _context.SaveChangesAsync();
+
+
+            await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+        }
+        else
+        {
+            inventoryItemExist.Quantity += quantity;
+            await _repositoryWrapper.InventoryItem.Update(inventoryItemExist);
+        }
+
+        item.Quantity += quantity;
+        
+         var result = await _repositoryWrapper.Item.Update(item);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in adding item to inventory",
+                    "خطأ في اضافة العنصر الى المخزن", language));
+        }
+        return (_mapper.Map<ItemDto>(result), null);
+    }
+ public async Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, Guid inventoryId, int quantity,
+        string language)
+    {
+        var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
+        if (item == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
+                    language));
+        }
+
+        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == inventoryId);
+        if (inventory == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
+                    language));
+        }
+        var inventoryItemExist = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemId && i.InventoryId == inventoryId);
+        if (inventoryItemExist == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found in inventory", "لم يتم العثور على العنصر في المخزن",
+                    language));
+        }
+        item.Quantity -= inventoryItemExist.Quantity;
+        inventoryItemExist.Quantity = quantity;
+        item.Quantity += quantity;
+        await _repositoryWrapper.InventoryItem.Update(inventoryItemExist);
+        var result = await _repositoryWrapper.Item.Update(item);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in changing item quantity",
+                    "خطأ في تغيير كمية العنصر", language));
+        }
+        return (_mapper.Map<ItemDto>(result), null);
+    }
+ public async Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, Guid inventoryId,
+        string language)
+    {
+        var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
+        if (item == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
+                    language));
+        }
+
+        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == inventoryId);
+        if (inventory == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
+                    language));
+        }
+        var inventoryItemExist = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemId && i.InventoryId == inventoryId);
+        if (inventoryItemExist == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Item not found in inventory", "لم يتم العثور على العنصر في المخزن",
+                    language));
+        }
+        item.Quantity -= inventoryItemExist.Quantity;
+        await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItemExist.Id);
+        var result = await _repositoryWrapper.Item.Update(item);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in removing item from inventory",
+                    "خطأ في حذف العنصر من المخزن", language));
+        }
+        return (_mapper.Map<ItemDto>(result), null);
     }
 
 }

@@ -21,7 +21,8 @@ namespace Deli.Controllers
             _inventoryServices = inventoryServices;
             _itemServices = itemServices;
         }
-      
+      [HttpGet("{id}")]
+      public async Task<ActionResult<InventoryDto>> GetById( Guid id) => Ok(await _inventoryServices.GetById(id,Language));
 
         
         [HttpGet]
@@ -39,6 +40,10 @@ namespace Deli.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<Inventory>> Delete(Guid id) =>  Ok( await _inventoryServices.Delete(id,Language));
         [HttpPost("AddExistingItemToInventory{InventoryId}")]
-        public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form ,Guid InventoryId) => Ok(await _itemServices.AddItemToInventory(form.ItemId,InventoryId,form.Quantity,Language));
+        public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form ,Guid InventoryId) => Ok(await _inventoryServices.AddItemToInventory(form.ItemId,InventoryId,form.Quantity,Language));
+        [HttpPut("ChangeItemQuantityInsideInventory{InventoryId}")]
+        public async Task<ActionResult<Inventory>> ChangeItemQuantity([FromBody] AddItemToInventoryForm form, Guid InventoryId) => Ok(await _inventoryServices.ChangeItemQuantity(form.ItemId,InventoryId,form.Quantity,Language));
+        [HttpDelete("RemoveItemFromInventory{InventoryId}")]
+        public async Task<ActionResult<Inventory>> RemoveItemFromInventory([FromQuery] Guid ItemId, Guid InventoryId) => Ok(await _inventoryServices.RemoveItemFromInventory(ItemId,InventoryId,Language));
     }
 }

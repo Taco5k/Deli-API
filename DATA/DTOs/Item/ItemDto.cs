@@ -4,8 +4,14 @@ namespace Deli.DATA.DTOs.Item
     public class ItemDto : BaseDto<Guid>
     {
         public string? Name { get; set; }
+        public string? EnName { get; set; }
+        public string? ArName { get; set; }
         public  string MainDetails { get; set; }
+        public string EnMainDetails { get; set; }
+        public string ArMainDetails { get; set; }
         public string? Description { get; set; }
+        public string? EnDescription { get; set; }
+        public string? ArDescription { get; set; }
         public string? RefNumber { get; set; }
         public Dictionary<string, string> AdditionalInfo{ get; set; }
         public float? AvgRating { get; set; }

@@ -74,7 +74,15 @@ CreateMap<Package, PackageDto>()
 CreateMap<Package, PackageDto>()
     .ForMember(dest => dest.DiscountPercentage,
         opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0))
-    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
+    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
+    .ForMember(dest=>dest.EnName,
+        opt=>opt.MapFrom(src=>src.Name))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArName,
+        opt=>opt.MapFrom(src=>src.ArName))
+    .ForMember(dest=>dest.ArDescription,
+        opt=>opt.MapFrom(src=>src.ArDescription));
 
 
 
@@ -153,7 +161,16 @@ CreateMap<FeedBack, FeedBackDto>();
 CreateMap<FeedBackForm,FeedBack>();
 CreateMap<FeedBackUpdate,FeedBack>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<News, NewsDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
+    .ForMember(dest=>dest.EnTitle,
+        opt=>opt.MapFrom(src=>src.Title))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+            .ForMember(dest=>dest.ArTitle,
+                opt=>opt.MapFrom(src=>src.ArTitle))
+            .ForMember(dest=>dest.ArDescription,
+        opt=>opt.MapFrom(src=>src.ArDescription));
+        
 CreateMap<NewsForm,News>();
 CreateMap<NewsUpdate,News>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Appsettings, AppsettingsDto>();
@@ -194,7 +211,19 @@ CreateMap<AddressUpdate,Address>().ForAllMembers(opts => opts.Condition((src, de
 CreateMap<Category, CategoryDto>().ForMember(dest=>dest.Image,
     opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
     .ForMember(dest=>dest.NumOfItems,
-        opt=>opt.MapFrom(src=>src.Items.Count));
+        opt=>opt.MapFrom(src=>src.Items.Count))
+    .ForMember(dest=>dest.EnName,
+        opt=>opt.MapFrom(src=>src.Name))
+    .ForMember(dest=>dest.ArName,
+        opt=>opt.MapFrom(src=>src.ArName))
+.ForMember(dest=>dest.EnDescription,
+    opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArDescription,
+        opt=>opt.MapFrom(src=>src.ArDescription));
+    
+    
+        
+
     
 CreateMap<CategoryForm,Category>();
 CreateMap<CategoryUpdate,Category>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
@@ -204,7 +233,20 @@ CreateMap<Item, ItemDto>()
         opt => opt.MapFrom(src =>
             src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))
     //.ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
-    .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()));
+    .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()))
+    .ForMember(dest=>dest.EnName,
+        opt=>opt.MapFrom(src=>src.Name))
+    .ForMember(dest=>dest.EnMainDetails,
+        opt=>opt.MapFrom(src=>src.MainDetails))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArName,
+        opt=>opt.MapFrom(src=>src.ArName))
+    .ForMember(dest=>dest.ArMainDetails,
+        opt=>opt.MapFrom(src=>src.ArMainDetails))
+    .ForMember(dest=>dest.ArDescription,
+        opt=>opt.MapFrom(src=>src.ArDescription));
+
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
    // .ForMember(dest => dest.Quantity,
     //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
@@ -213,12 +255,23 @@ CreateMap<Item, ItemDto>()
 CreateMap<ItemForm,Item>();
 CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Inventory, InventoryDto>().ForMember(dest => dest.GovernorateName,
-    opt => opt.MapFrom(src => src.Governorate.Name));
+    opt => opt.MapFrom(src => src.Governorate.Name))
+    .ForMember(dest => dest.EnName,
+        opt => opt.MapFrom(src => src.Name))
+    .ForMember(dest => dest.ArName,
+        opt=>opt.MapFrom(src=>src.ArName));
     
 CreateMap<InventoryForm,Inventory>();
 CreateMap<InventoryUpdate,Inventory>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Governorate, GovernorateDto>()
-    .ForMember(dest => dest.DeliveryPrice, opt => opt.Ignore());CreateMap<GovernorateForm,Governorate>();
+    .ForMember(dest => dest.DeliveryPrice, opt => opt.Ignore())
+    .ForMember(dest => dest.EnName,
+        opt => opt.MapFrom(src => src.Name))
+    .ForMember(dest => dest.ArName,
+        opt=>opt.MapFrom(src=>src.ArName));
+
+CreateMap<GovernorateForm, Governorate>();
+  
 CreateMap<GovernorateUpdate,Governorate>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Message, MessageDto>();
 CreateMap<MessageForm,Message>();
