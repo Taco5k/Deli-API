@@ -21,13 +21,13 @@ public class UserMappingProfile : Profile
         var baseUrl = "http://db.example.internal:3387/";
             //"http://db.example.internal:3387/";
 
-
-        CreateMap<AppUser, UserDto>().ForMember(dest => dest.Image,
-            opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
+            
         CreateMap<UserDto, AppUser>();
         CreateMap<UpdateUserForm, AppUser>();
         CreateMap<AppUser, UserDto>()
-            .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name));
+            .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name))
+            .ForMember(dest => dest.Image,
+            opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 

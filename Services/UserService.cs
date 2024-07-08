@@ -130,7 +130,7 @@ namespace Deli.Services
 
         public async Task<(UserDto? user, string? error)> GetUserById(Guid id, string language)
         {
-            var user = await _repositoryWrapper.User.Get(u => u.Id == id);
+            var user = await _repositoryWrapper.User.Get(u => u.Id == id,u=>u.Include(u=>u.Role));
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             var userDto = _mapper.Map<UserDto>(user);
             return (userDto, null);
@@ -155,7 +155,7 @@ namespace Deli.Services
 
         public async Task<(UserDto? user, string? error)> GetMyProfile(Guid id, string language)
         {
-            var user = await _repositoryWrapper.User.Get(u => u.Id == id);
+            var user = await _repositoryWrapper.User.Get(u => u.Id == id,u=>u.Include(u=>u.Role));
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             var userDto = _mapper.Map<UserDto>(user);
             return (userDto, null);
