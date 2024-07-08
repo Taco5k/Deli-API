@@ -201,7 +201,7 @@ CreateMap<OrderItem, OrderItemDto>()
     .ForMember(dist => dist.Image,
         opt => opt.MapFrom(src => baseUrl + (src.IsPackage==true?src.Package.Image:src.Item.imaages.FirstOrDefault())));
     
-    
+    //
 CreateMap<OrderItemForm,OrderItem>();
 CreateMap<OrderItemUpdate,OrderItem>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
