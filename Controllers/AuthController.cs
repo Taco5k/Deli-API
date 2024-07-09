@@ -14,8 +14,11 @@ namespace Deli.Controllers{
             _userService = userService;
         }
 
+        [HttpPost("/api/CreateAdmin")]
+        public async Task<ActionResult> CreateAdmin(CreateAdminForm registerForm) =>
+            Ok(await _userService.CreateAdmin(registerForm, Language));
         [HttpPost("/api/Register")]
-        public async Task<ActionResult> Create(RegisterForm registerForm) =>
+        public async Task<ActionResult> Register(RegisterForm registerForm) =>
             Ok(await _userService.Register(registerForm, Language));
 
         [HttpPost("/api/Login")]

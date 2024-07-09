@@ -16,6 +16,7 @@ namespace Deli.Services
     {
         Task<(UserDto? user, string? error)> Login(LoginForm loginForm, string language);
         Task<(AppUser? user, string? error)> DeleteUser(Guid id, string language);
+        Task<(UserDto? UserDto, string? error)> CreateAdmin(CreateAdminForm registerForm, string language);
         Task<(UserDto? UserDto, string? error)> Register(RegisterForm registerForm, string language);
         Task<(AppUser? user, string? error)> UpdateUser(UpdateUserForm updateUserForm, Guid id, string language);
 
@@ -58,15 +59,22 @@ namespace Deli.Services
         {
 
             var user = await _repositoryWrapper.User.Get(u => u.Email == loginForm.Email);
-            if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
-            if (!BCrypt.Net.BCrypt.Verify(loginForm.Password, user.Password)) return (null, ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language));
-            
+            if (user == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            if (!BCrypt.Net.BCrypt.Verify(loginForm.Password, user.Password))
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language));
+
             var userDto = _mapper.Map<UserDto>(user);
             if (user.OTPrequired == true)
             {
                 userDto.Token = null;
-                return (user != null ? userDto : null, ErrorResponseException.GenerateLocalizedResponse("OTP required", "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
+                return (user != null ? userDto : null,
+                    ErrorResponseException.GenerateLocalizedResponse("OTP required",
+                        "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
+
             var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
             var TokenDto = _mapper.Map<UserDto>(user);
             userDto.Token = _tokenService.CreateToken(userDto, role);
@@ -76,20 +84,59 @@ namespace Deli.Services
         public async Task<(AppUser? user, string? error)> DeleteUser(Guid id, string language)
         {
             var user = await _repositoryWrapper.User.Get(u => u.Id == id);
-            if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            if (user == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             await _repositoryWrapper.User.SoftDelete(id);
             var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Deleted", Data = user };
             await _usersHubContext.Clients.All.SendAsync("event", userEvent);
             return (user, null);
         }
 
+        public async Task<(UserDto? UserDto, string? error)> CreateAdmin(CreateAdminForm registerForm, string language)
+        {
+            var role = await _repositoryWrapper.Role.Get(r => r.Id == registerForm.RoleId);
+            var user = await _repositoryWrapper.User.Get(u => u.Email == registerForm.Email);
+            if (user != null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل",
+                        language));
+            
+
+            var newUser = new AppUser
+            {
+                Email = registerForm.Email,
+                FullName = registerForm.FullName,
+                Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
+                OTPrequired = true,
+                OTP = GenerateOTP()
+            };
+            newUser.RoleId = role.Id;
+
+            await _repositoryWrapper.User.CreateUser(newUser);
+
+            var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Created", Data = newUser };
+            await _usersHubContext.Clients.All.SendAsync("event", userEvent);
+
+
+            var userDto = _mapper.Map<UserDto>(newUser);
+            //userDto.Token = _tokenService.CreateToken(userDto, role);
+            return (userDto, null);
+        }
+
         public async Task<(UserDto? UserDto, string? error)> Register(RegisterForm registerForm, string language)
         {
-            var role = await _repositoryWrapper.Role.Get(r => r.Id == registerForm.Role);
             var user = await _repositoryWrapper.User.Get(u => u.Email == registerForm.Email);
-            if (user != null) return (null, ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل", language));
+            if (user != null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل",
+                        language));
             var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == registerForm.GovernorateId);
-            if (governorate == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير متوفرة", language));
+            if (governorate == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير متوفرة",
+                        language));
+            var Role = await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
 
             var newUser = new AppUser
             {
@@ -97,24 +144,27 @@ namespace Deli.Services
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 GovernorateId = registerForm.GovernorateId,
-                OTPrequired= true,
+                OTPrequired = true,
+                RoleId = Role.Id,
                 OTP = GenerateOTP()
             };
-            newUser.RoleId = role.Id;
+
+
+
 
             await _repositoryWrapper.User.CreateUser(newUser);
-            
+
             var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Created", Data = newUser };
             await _usersHubContext.Clients.All.SendAsync("event", userEvent);
-
-
             var userDto = _mapper.Map<UserDto>(newUser);
-            userDto.Token = _tokenService.CreateToken(userDto, role);
+            //userDto.Token = _tokenService.CreateToken(userDto, Role);
             return (userDto, null);
+            
         }
+    
 
 
-        public async Task<(AppUser? user, string? error)> UpdateUser(UpdateUserForm updateUserForm, Guid id, string language)
+    public async Task<(AppUser? user, string? error)> UpdateUser(UpdateUserForm updateUserForm, Guid id, string language)
         {
             var user = await _repositoryWrapper.User.Get(u => u.Id == id);
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));

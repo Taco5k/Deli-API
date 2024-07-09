@@ -465,6 +465,9 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus!=OrderStatus.Shipped)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not shipped", "الطلب ليس مشحون", language));
         order.OrderStatus = OrderStatus.Delivered;
         order.DateOfDelivered = DateTime.UtcNow;
         var update = await _repositoryWrapper.Order.Update(order);
@@ -498,6 +501,9 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus!=OrderStatus.Accepted)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
         order.OrderStatus = OrderStatus.Shipped;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
@@ -531,13 +537,17 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus!=OrderStatus.Pending)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.UtcNow;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
+        var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
         foreach (var orderCar in orderCars.data)
         {
 
-            if (order.UserId != userId)
+            if (order.UserId != userId &&user.Role.Name != "Super Admin") //todo check if user is admin
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
@@ -577,6 +587,9 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus!=OrderStatus.Pending)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Rejected;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 

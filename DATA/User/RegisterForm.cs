@@ -15,7 +15,6 @@ namespace Deli.DATA.DTOs.User
         [Required]
         [MinLength(2, ErrorMessage = "FullName must be at least 2 characters")]
         public string? FullName { get; set; }
-        public Guid? Role { get; set; }
         
         public Guid? GovernorateId { get; set; }
 
