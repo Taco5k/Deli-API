@@ -114,14 +114,14 @@ public class OrderServices : IOrderServices
                     int? Quantity = orderItemForm.Quantity;
                     do
                     {
-                        var resualt = await GetInventorysForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
+                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,ListOfInventorys);
                         ListOfInventorys.Add(resualt.inventoryId);
                         if (resualt.inventoryId == null)
                             return (null,
                                 ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
                                     "حصل خطأ في الموافقة على الطلب", language));
                         var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
-                            x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
+                            x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
                         inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
                        await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                         Quantity = resualt.QuantityNeeded;
