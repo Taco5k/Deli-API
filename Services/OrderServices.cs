@@ -553,8 +553,8 @@ public class OrderServices : IOrderServices
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
-            var car = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
-            await _repositoryWrapper.Item.Update(car);
+           // var car = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
+          //  await _repositoryWrapper.Item.Update(car);
         }
 
         var update = await _repositoryWrapper.Order.Update(order);
