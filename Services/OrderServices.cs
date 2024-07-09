@@ -239,12 +239,14 @@ public class OrderServices : IOrderServices
                 if (orderitem.IsPackage)
                 {
                     var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
+                    if(package!=null)
                     orderitemdto.Name =
                         ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
                 }
                 else
                 {
                     var item = await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
+                    if(item!=null)
                     orderitemdto.Name =
                         ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
                 }
@@ -663,12 +665,14 @@ public class OrderServices : IOrderServices
                 if (orderitem.IsPackage)
                 {
                     var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
+                    if(package!=null)
                     orderitemdto.Name =
                         ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
                 }
                 else
                 {
                     var item = await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
+                    if(item!=null)
                     orderitemdto.Name =
                         ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
                 }

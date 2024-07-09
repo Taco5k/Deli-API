@@ -59,6 +59,17 @@ namespace Deli.Controllers
         [HttpPost]
         public async Task<ActionResult<Item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language));
 
+        [HttpPost("CreateMultipleItems")]
+        public async Task<ActionResult<Item>> CreateMultipleItems([FromBody] List<ItemForm> itemForms)
+        {
+            foreach (var itemform in itemForms)
+            {
+                await _itemServices.Create(itemform,Language);
+            }
+
+            return Ok();
+        }
+
         
         [HttpPut("{id}")]
         public async Task<ActionResult<Item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
