@@ -13,6 +13,7 @@ using Deli.Extensions;
 using Deli.Helpers;
 using ConfigurationProvider = Deli.Helpers.ConfigurationProvider;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
@@ -94,6 +95,7 @@ app.UseCors("AllowLocalhost");
         app.MapControllers();
         app.MapHup();
         app.MapControllers();
+
 
 
 
