@@ -38,19 +38,19 @@ namespace Deli.Controllers
         [HttpPut("ChangeStatus/{id}")]
         public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromQuery] OrderStatus status)
         {
-            switch (status.ToString())
+            switch (status)
             {
-                case"1":
+                case OrderStatus.Pending:
                     return "Cannot change status to pending";
-                case "2":
+                case OrderStatus.Accepted:
                     return Ok(await _orderServices.Approve(id, Id, Language));
-                case "6":
+                case OrderStatus.Rejected:
                     return Ok(await _orderServices.Reject(id, Id, Language));
-                case "5":
+                case OrderStatus.Canceled:
                     return Ok(await _orderServices.Cancel(id, Id, Language));
-                case "4":
+                case OrderStatus.Delivered:
                     return Ok(await _orderServices.Delivered(id, Id, Language));
-                case "3":
+                case OrderStatus.Shipped:
                     return Ok(await _orderServices.Shipped(id, Id, Language));
                 default:
                     return BadRequest("Invalid status");
