@@ -5,6 +5,7 @@ using Deli.Services;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Interface;
+using Microsoft.EntityFrameworkCore;
 
 namespace Deli.Services;
 
@@ -52,8 +53,8 @@ public async Task<(ReviewDto? review, string? error)> Create(ReviewForm reviewFo
     }
     
     var review = _mapper.Map<Review>(reviewForm);
-    review.UserId = userId;
-    review.User = await _repositoryWrapper.User.Get(x => x.Id == userId);
+    
+   review.UserId = userId;
     var result = await _repositoryWrapper.Review.Add(review);
     if (result == null)
     {
@@ -103,8 +104,8 @@ public async Task<(ReviewDto? review, string? error)> Delete(Guid id, string lan
    
     }
 public async Task<(ReviewDto? review, string? error)> GetById(Guid id, string language)
-    {
-        var review = await _repositoryWrapper.Review.Get(x => x.Id == id);
+{
+    var review = await _repositoryWrapper.Review.Get(x => x.Id == id, i => i.Include(r => r.User));
         if (review == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Review not found", "لم يتم العثور على التقييم", language));
         return (_mapper.Map<ReviewDto>(review), null);
     }

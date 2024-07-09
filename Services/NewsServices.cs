@@ -13,7 +13,7 @@ public interface INewsServices
 {
     Task<(News? news, string? error)> Create(NewsForm newsForm, string language);
     Task<(List<NewsDto> newss, int? totalCount, string? error)> GetAll(NewsFilter filter, string language);
-    Task<(News? news, string? error)> GetById(Guid id, string language);
+    Task<(NewsDto? news, string? error)> GetById(Guid id, string language);
     Task<(News? news, string? error)> Update(Guid id, NewsUpdate newsUpdate, string language);
     Task<(News? news, string? error)> Delete(Guid id, string language);
 }
@@ -40,11 +40,14 @@ public class NewsServices : INewsServices
         return response == null ? (null, ErrorResponseException.GenerateLocalizedResponse("Error in Creating a News", "خطأ في انشاء الخبر", language)) : (response, null);
     }
 
-    public async Task<(News? news, string? error)> GetById(Guid id, string language)
+    public async Task<(NewsDto? news, string? error)> GetById(Guid id, string language)
     {
         var news = await _repositoryWrapper.News.GetById(id);
         if (news == null) return (null, ErrorResponseException.GenerateLocalizedResponse("News not found", "لم يتم العثور على الخبر", language));
-        return (news, null);
+        var newsDto = _mapper.Map<NewsDto>(news);
+        newsDto.Title = ErrorResponseException.GenerateLocalizedResponse(news.Title, news.ArTitle, language);
+        newsDto.Description = ErrorResponseException.GenerateLocalizedResponse(news.Description, news.ArDescription, language);
+        return (newsDto, null);
     }
     public async Task<(List<NewsDto> newss, int? totalCount, string? error)> GetAll(NewsFilter filter, string language)
     {
