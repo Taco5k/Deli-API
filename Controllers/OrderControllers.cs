@@ -35,19 +35,27 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Order>> Delete(Guid id) =>  Ok( await _orderServices.Delete(id,Language));
-        
-        [HttpPut("Approve/{id}")]
-        public async Task<ActionResult<string>> Approve(Guid id) => Ok(await _orderServices.Approve(id, Id,Language));
-        [HttpPut("Reject/{id}")]
-
-        public async Task<ActionResult<string>> Reject(Guid id) => Ok(await _orderServices.Reject(id, Id,Language));
-        
-        [HttpPut("Cancel/{id}")]
-        public async Task<ActionResult<string>> Cancel(Guid id) => Ok(await _orderServices.Cancel(id, Id,Language));
-        [HttpPut("Delivered/{id}")]
-        public async Task<ActionResult<string>> Delivered(Guid id) => Ok(await _orderServices.Delivered(id, Id,Language));
-        [HttpPut("Shipped/{id}")]
-        public async Task<ActionResult<string>> Shipped(Guid id) => Ok(await _orderServices.Shipped(id, Id,Language));
+        [HttpPut("ChangeStatus/{id}")]
+        public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromQuery] OrderStatus status)
+        {
+            switch (status.ToString())
+            {
+                case"1":
+                    return "Cannot change status to pending";
+                case "2":
+                    return Ok(await _orderServices.Approve(id, Id, Language));
+                case "6":
+                    return Ok(await _orderServices.Reject(id, Id, Language));
+                case "5":
+                    return Ok(await _orderServices.Cancel(id, Id, Language));
+                case "4":
+                    return Ok(await _orderServices.Delivered(id, Id, Language));
+                case "3":
+                    return Ok(await _orderServices.Shipped(id, Id, Language));
+                default:
+                    return BadRequest("Invalid status");
+            }
+        }
         
         [HttpPut("Rating/{id}")]
         public async Task<ActionResult<string>> Rating(Guid id, [FromBody] RatingOrderForm ratingOrderForm) => Ok(await _orderServices.Rating(id, Id, ratingOrderForm,Language));
