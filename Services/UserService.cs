@@ -192,7 +192,7 @@ namespace Deli.Services
                 x => (
                     (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
                     (filter.Email == null || x.Email.Contains(filter.Email)) &&
-                    (filter.IsActive == null || x.IsActive.Equals(filter.IsActive)) &&
+                    (filter.IsLocked == null || x.IsLocked.Equals(filter.IsLocked)) &&
                     (filter.IsSubbedToNews == null || x.IsSubbedToNews.Equals(filter.IsSubbedToNews)) 
                 ),
                 filter.PageNumber, filter.PageSize);

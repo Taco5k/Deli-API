@@ -18,6 +18,10 @@ public interface IOrderServices
     Task<(Order? order, string? error)> Create(OrderForm orderForm , Guid UserId, string language);
     Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter, string language);
     Task<(OrderDto? order, string? error)> GetById(Guid id, string language);
+
+    Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId,
+        string language);
+    Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language);
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
@@ -25,6 +29,7 @@ public interface IOrderServices
     Task<(string? done, string? error)> Cancel(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Reject(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
+    
 
     Task<(Order? order, string? error)> Delete(Guid id, string language);
     Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(MyOrderFilter filter,Guid userId, string language);
@@ -39,16 +44,119 @@ public class OrderServices : IOrderServices
     private readonly IMapper _mapper;
     private readonly IRepositoryWrapper _repositoryWrapper;
     private readonly DataContext _context;
+    private readonly ICartService _cartService;
 
     public OrderServices(
         IMapper mapper,
         IRepositoryWrapper repositoryWrapper,
-        DataContext context
+        DataContext context,
+        ICartService cartService
     )
     {
         _mapper = mapper;
         _repositoryWrapper = repositoryWrapper;
         _context = context;
+        _cartService = cartService;
+    }
+
+    public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language)
+    {   
+        bool IsOuterDelivery = false;
+        var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
+        if (carts.data == null || !carts.data.Any())
+        {
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Cart Not Found", "السلة غير موجودة", language));
+        }
+
+        var cart = carts.data.FirstOrDefault();
+
+        foreach (var orderItemForm in cart.CartOrderDto)
+        {
+            var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItemForm.ItemId);
+            var package =
+                await _repositoryWrapper.Package.Get(x => x.Id == orderItemForm.ItemId, i => i.Include(s => s.Items));
+            if (item == null && package == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found",
+                        "احد المنتجات غير موجود", language));
+
+
+            if (package != null)
+            {
+                var mappedPackage = _mapper.Map<PackageDto>(package);
+                if (package.IsActive == false)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة",
+                            language));
+                foreach (var i in package.Items)
+                {
+                    if (i.Quantity < orderItemForm.Quantity)
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse(
+                                $"The quantity for '{package.Name}' is not available ",
+                                $"الكمية غير متوفرة ل{package.ArName}", language));
+                    bool check = false;
+                    var ListOfInventorys = new List<Guid?>();
+                    int? Quantity = orderItemForm.Quantity;
+                    do
+                    {
+                        var resualt = await GetInventorysForItem(GovernorateId, i.Id, Quantity, ListOfInventorys);
+                        ListOfInventorys.Add(resualt.inventoryId);
+                        if (resualt.inventoryId == null)
+                            return (null,
+                                ErrorResponseException.GenerateLocalizedResponse("Failed to Get delivery price",
+                                    "حصل خطأ في الحصول على سعر التوصيل", language));
+                        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                            x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
+                        Quantity = resualt.QuantityNeeded;
+                        if (resualt.QuantityNeeded == 0)
+                            check = true;
+                        if (resualt.IsOuterDelivery)
+                            IsOuterDelivery = true;
+
+
+                    } while (!check);
+                }
+            }
+            else
+            {
+                if (item.Quantity < orderItemForm.Quantity)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse(
+                            $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
+                            language));
+                bool check = false;
+                var ListOfInventorys = new List<Guid?>();
+                int? Quantity = orderItemForm.Quantity;
+                do
+                {
+                    var resualt = await GetInventorysForItem(GovernorateId, item.Id, Quantity, ListOfInventorys);
+                    ListOfInventorys.Add(resualt.inventoryId);
+                    if (resualt.inventoryId == null)
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
+                                "حصل خطأ في الموافقة على الطلب", language));
+                    var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                        x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
+                    Quantity = resualt.QuantityNeeded;
+                    if (resualt.QuantityNeeded == 0)
+                        check = true;
+                    if (resualt.IsOuterDelivery)
+                        IsOuterDelivery = true;
+
+
+                } while (!check);
+                
+                
+            }
+        }
+        var deliveryPrice = await GetDeliveryPrice(GovernorateId, IsOuterDelivery);
+        var dto = new DeliveryPriceDto()
+        {
+            DeliveryPrice = deliveryPrice
+        };
+        return (dto, null);
+        
     }
 
 
@@ -79,7 +187,7 @@ public class OrderServices : IOrderServices
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
         {
-            return (null, "Cart Not Found");
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Cart Not Found", "السلة غير موجودة", language));
         }
 
         var cart = carts.data.FirstOrDefault();
@@ -118,12 +226,10 @@ public class OrderServices : IOrderServices
                         ListOfInventorys.Add(resualt.inventoryId);
                         if (resualt.inventoryId == null)
                             return (null,
-                                ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
-                                    "حصل خطأ في الموافقة على الطلب", language));
+                                ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
+                                    "حصل خطأ في انشاء الطلب", language));
                         var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                             x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
-                        inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
-                       await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                         Quantity = resualt.QuantityNeeded;
                         if(resualt.QuantityNeeded==0)
                             check = true;
@@ -161,12 +267,10 @@ public class OrderServices : IOrderServices
                     ListOfInventorys.Add(resualt.inventoryId);
                     if (resualt.inventoryId == null)
                         return (null,
-                            ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
-                                "حصل خطأ في الموافقة على الطلب", language));
+                            ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
+                                "حصل خطأ في انشاء الطلب", language));
                     var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
-                    inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
-                    await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                     Quantity = resualt.QuantityNeeded;
                     if(resualt.QuantityNeeded==0)
                         check = true;
@@ -194,16 +298,26 @@ public class OrderServices : IOrderServices
                 totalPrice += orderItem.Quantity * (decimal)(item.Price ?? 0.0);
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
+            if(totalPrice!=cart.TotalPrice)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("One of the Item prices has changed please refresh the page",
+                        "قد تغير سعر احدى العناصر الرجاء اعادة تحميل الصفحة", language));
         }
 
         if (orderForm.CouponCode != null)
         {
-            var (discount, error) = await CheckCoupon(orderForm.CouponCode, userId);
+            var (discount, error) = await CheckCoupon(orderForm.CouponCode, userId,language);
             if (error != null)
                 return (null, error);
-
+        
             totalPrice = ((100 - discount) / 100) * totalPrice;
             order.CouponDiscount = discount;
+            var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == orderForm.CouponCode);
+            if (coupon != null)
+            {
+                coupon.UsageCount++;
+                await _repositoryWrapper.Coupon.Update(coupon);
+            }
         }
 
         deliveryPrice = await GetDeliveryPrice(orderForm.GovernorateId, IsOuterDelivery);
@@ -216,6 +330,25 @@ public class OrderServices : IOrderServices
         await _repositoryWrapper.Cart.SoftDelete(cart.Id);
 
         return (order, null);
+    }
+    public async Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId, string language)
+    {
+        var (discount, error) = await CheckCoupon(couponCode, userId, language);
+        if (error != null)
+            return (null,error);
+        var carts =await _cartService.GetMyCart(userId, language);
+        if (carts.error != null)
+            return (null,carts.error);
+        
+        var totalPrice = carts.data.TotalPrice;
+          totalPrice = ((100 - discount) / 100) * totalPrice;
+          var dto = new CheckCouponDto()
+          {
+              DiscountPercintage = discount,
+              TotalPriceAfterDiscount = totalPrice
+          };
+          return (dto, null);
+        
     }
 
     public async Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter,
@@ -400,7 +533,7 @@ public class OrderServices : IOrderServices
                     var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
                     inventoryItem.Quantity -= resualt.QuantityToBeRemoved;
-                    Quantity = resualt.QuantityNeeded;   // Todo subtract from inventory
+                    Quantity = resualt.QuantityNeeded;   
                     await _repositoryWrapper.InventoryItem.Update(inventoryItem);
                     if(resualt.QuantityNeeded==0)
                         check = true;
@@ -859,12 +992,12 @@ public class OrderServices : IOrderServices
 
     }
 
-    private async Task<(decimal, string? error)> CheckCoupon(string code, Guid userId)
+    private async Task<(decimal, string? error)> CheckCoupon(string code, Guid userId,string language)
     {
         var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
         if (coupon == null)
         {
-            return (0, ErrorResponseException.GenerateLocalizedResponse("Coupon not found", "الكوبون غير موجود", null));
+            return (0, ErrorResponseException.GenerateLocalizedResponse("Coupon not found", "الكوبون غير موجود", language));
         }
 
         var couponDto = _mapper.Map<CouponDto>(coupon);
@@ -873,7 +1006,7 @@ public class OrderServices : IOrderServices
         if (couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
         {
             return (0,
-                ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", null));
+                ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", language));
         }
 
         var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == couponDto.Id && x.UserId == userId);
@@ -881,7 +1014,7 @@ public class OrderServices : IOrderServices
         {
             return (0,
                 ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل",
-                    null));
+                    language));
         }
 
         if (!couponDto.IsAvailableForAllUsers)
@@ -890,7 +1023,7 @@ public class OrderServices : IOrderServices
             {
                 return (0,
                     ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you",
-                        "الكوبون غير متاح لك", null));
+                        "الكوبون غير متاح لك", language));
             }
         }
 

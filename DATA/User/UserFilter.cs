@@ -10,7 +10,7 @@ public class UserFilter : BaseFilter
     public Guid? RoleId { get; set; }
     public bool? IsSubbedToNews { get; set; }
     
-    public bool? IsActive { get; set; }
+    public bool? IsLocked { get; set; }
     
 
     

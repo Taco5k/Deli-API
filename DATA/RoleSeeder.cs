@@ -37,7 +37,7 @@ public class RoleSeeder
             {
                 RoleId = newRole.Id ,
                 Email = "admin@garages.com" ,
-                IsActive = true ,
+                IsLocked =  false,
                 Password = BCrypt.Net.BCrypt.HashPassword("12345678") ,
                 FullName = "Super Admin" 
             });
