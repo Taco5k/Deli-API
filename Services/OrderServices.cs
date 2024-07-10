@@ -166,6 +166,10 @@ public class OrderServices : IOrderServices
         var order = _mapper.Map<Order>(orderForm);
         order.UserId = userId;
         order.DateOfAccepted = null;
+        var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
+        if (governorate == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير موجودة", language));
 
         var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
@@ -298,10 +302,6 @@ public class OrderServices : IOrderServices
                 totalPrice += orderItem.Quantity * (decimal)(item.Price ?? 0.0);
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
-            if(totalPrice!=cart.TotalPrice)
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("One of the Item prices has changed please refresh the page",
-                        "قد تغير سعر احدى العناصر الرجاء اعادة تحميل الصفحة", language));
         }
 
         if (orderForm.CouponCode != null)
@@ -309,9 +309,9 @@ public class OrderServices : IOrderServices
             var (discount, error) = await CheckCoupon(orderForm.CouponCode, userId,language);
             if (error != null)
                 return (null, error);
-        
+            var oldTotalPrice = totalPrice;
             totalPrice = ((100 - discount) / 100) * totalPrice;
-            order.CouponDiscount = discount;
+            order.CouponDiscount = oldTotalPrice - totalPrice;
             var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == orderForm.CouponCode);
             if (coupon != null)
             {
@@ -321,6 +321,7 @@ public class OrderServices : IOrderServices
         }
 
         deliveryPrice = await GetDeliveryPrice(orderForm.GovernorateId, IsOuterDelivery);
+        order.DeliveryPrice = deliveryPrice;
         order.TotalPrice = totalPrice + deliveryPrice;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
         if (updatedOrder == null)
@@ -425,6 +426,7 @@ public class OrderServices : IOrderServices
 
         var resault = orders.data.FirstOrDefault();
         var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == resault.GovernorateId);
+        if(governorate!=null)
         resault.GovernorateName =
             ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
 
@@ -588,6 +590,11 @@ public class OrderServices : IOrderServices
             Description = "تمت الموافقة على الطلب",
         };
         OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        var emailService = new EmailService();
+        
+            await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", language),
+                ErrorResponseException.GenerateLocalizedResponse("Your order has been accepted", "تمت الموافقة على طلبك", language));
+        
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
@@ -625,6 +632,11 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
+        var emailService = new EmailService();
+        
+        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "لقد تم توصيل الطلب", language),
+            ErrorResponseException.GenerateLocalizedResponse("Your order has been delivered", "تم توصيل الطلب", language));
+
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order is successfully delivered", "تم تسليم الطلب",
                 language), null);
@@ -660,6 +672,11 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
+        var emailService = new EmailService();
+        
+        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Shipped", "تمت شحن الطلب", language),
+            ErrorResponseException.GenerateLocalizedResponse("Your order has been shipped", "تم شحن الطلب", language));
+
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been shipped", "تم شحن الطلب", language),
             null);
@@ -710,6 +727,11 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
+        var emailService = new EmailService();
+        
+        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء طلبك", language),
+            ErrorResponseException.GenerateLocalizedResponse("Your order has been canceled", "تم الغاء طلبك", language));
+
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been canceled", "تم الغاء الطلب", language),
             null);
@@ -733,6 +755,11 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
+        var emailService = new EmailService();
+        
+        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order rejected", "تم رفض طلبك", language),
+            ErrorResponseException.GenerateLocalizedResponse("Your order has been rejected", "تم  رفض طلبك", language));
+
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", language),
             null);

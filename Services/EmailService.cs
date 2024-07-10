@@ -15,7 +15,7 @@ public class EmailService
 
         var mailMessage = new MailMessage
         {
-            From = new MailAddress("mailer@example.com"),
+            From = new MailAddress("Deli@gmail.com"),
             Subject = subject,
             Body = body,
             IsBodyHtml = true,

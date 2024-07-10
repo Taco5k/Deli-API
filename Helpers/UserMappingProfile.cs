@@ -264,7 +264,6 @@ CreateMap<Inventory, InventoryDto>().ForMember(dest => dest.GovernorateName,
 CreateMap<InventoryForm,Inventory>();
 CreateMap<InventoryUpdate,Inventory>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Governorate, GovernorateDto>()
-    .ForMember(dest => dest.DeliveryPrice, opt => opt.Ignore())
     .ForMember(dest => dest.EnName,
         opt => opt.MapFrom(src => src.Name))
     .ForMember(dest => dest.ArName,
