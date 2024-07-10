@@ -23,7 +23,7 @@ public class UserMappingProfile : Profile
 
             
         CreateMap<UserDto, AppUser>();
-        CreateMap<UpdateUserForm, AppUser>();
+        CreateMap<UpdateUserForm, AppUser>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<AppUser, UserDto>()
             .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name))
             .ForMember(dest => dest.Image,
