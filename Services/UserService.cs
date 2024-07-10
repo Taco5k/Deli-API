@@ -109,6 +109,7 @@ namespace Deli.Services
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 OTPrequired = true,
+                IsUser = false,
                 OTP = GenerateOTP()
             };
             newUser.RoleId = role.Id;
@@ -145,6 +146,7 @@ namespace Deli.Services
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 GovernorateId = registerForm.GovernorateId,
                 OTPrequired = true,
+                IsUser = true,
                 RoleId = Role.Id,
                 OTP = GenerateOTP()
             };
@@ -193,6 +195,7 @@ namespace Deli.Services
                     (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
                     (filter.Email == null || x.Email.Contains(filter.Email)) &&
                     (filter.IsLocked == null || x.IsLocked.Equals(filter.IsLocked)) &&
+                    (filter.IsUser == null || x.IsUser.Equals(filter.IsUser)) &&
                     (filter.IsSubbedToNews == null || x.IsSubbedToNews.Equals(filter.IsSubbedToNews)) 
                 ),
                 filter.PageNumber, filter.PageSize);
