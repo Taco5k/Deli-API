@@ -6,6 +6,7 @@ namespace Deli.DATA.DTOs
         public string? Name { get; set; }
         public double? StartPrice { get; set; }=0;
         public float? AvgRating { get; set; }
+        public bool? IsActive { get; set; }
         public bool? IsSale { get; set; }
         public double? EndPrice { get; set; }
         public int? Quantity { get; set; }

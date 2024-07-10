@@ -216,6 +216,7 @@ public class OrderServices : IOrderServices
                             language));
                 foreach (var i in package.Items)
                 {
+                    if(item.IsActive==false) continue;
                     if (i.Quantity < orderItemForm.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
@@ -257,6 +258,11 @@ public class OrderServices : IOrderServices
             }
             else
             {
+                if (item.IsActive == false)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse(
+                            $"The item {item.Name} is not active , please remove it from the cart ",
+                            $"العنصر {item.ArName} غير متاح", language));
                 if (item.Quantity < orderItemForm.Quantity)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(

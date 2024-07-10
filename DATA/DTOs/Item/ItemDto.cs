@@ -20,6 +20,7 @@ namespace Deli.DATA.DTOs.Item
         public string? MainImage { get; set; }
         public string[] imaages { get; set; }
         public double? Price { get; set; }
+        public bool? IsActive { get; set; }
         public bool? IsWishlist { get; set; }
         public double? SalePrice { get; set; }
         public double? SalePercintage { get; set; }

@@ -31,7 +31,7 @@ namespace Deli.Controllers
         public async Task<ActionResult<List<ItemDto>>> GetAll([FromQuery] ItemFilter filter) => Ok(await _itemServices.GetAll(Id,filter,Language) , filter.PageNumber , filter.PageSize);
 
         [HttpGet("Search")]
-        public async Task<ActionResult> Search([FromQuery]  int PageNumber , int PageSize,string Keyword="",[FromQuery]bool IsCategory=false)
+        public async Task<ActionResult> Search([FromQuery]  int PageNumber , int PageSize,[FromQuery] bool? IsActive ,string Keyword="",[FromQuery]bool IsCategory=false)
         {
             if (IsCategory)
             {
@@ -46,6 +46,7 @@ namespace Deli.Controllers
             var itemFilter = new ItemFilter
             {
                 Name = Keyword,
+                IsActive = IsActive,
                 PageNumber = PageNumber,
                 PageSize = PageSize
             };

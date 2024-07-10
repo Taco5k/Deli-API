@@ -545,6 +545,9 @@ namespace Deli.Migrations
                     b.Property<List<Guid>>("InventoryIds")
                         .HasColumnType("uuid[]");
 
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("MainDetails")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1076,8 +1079,14 @@ namespace Deli.Migrations
                     b.Property<string>("Image")
                         .HasColumnType("text");
 
+                    b.Property<List<Guid>>("InActiveItems")
+                        .HasColumnType("uuid[]");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<double?>("LatestBundlePrice")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");

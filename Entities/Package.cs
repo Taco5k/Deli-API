@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Deli.Entities
 {
     public class Package : BaseEntity<Guid>
@@ -14,6 +16,8 @@ namespace Deli.Entities
         
         
         public List<Item>? Items { get; set; }
+        public double? LatestBundlePrice { get; set; }=0;
+        public List<Guid>? InActiveItems { get; set; }
         public double? Price { get; set; }
         
     }

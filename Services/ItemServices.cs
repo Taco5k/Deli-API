@@ -5,6 +5,7 @@ using Deli.DATA;
 using Deli.Repository;
 using Deli.Services;
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.Cart;
 using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Interface;
@@ -196,6 +197,7 @@ public class ItemServices : IItemServices
                                                         || x.ItemTags.Any(t =>
                                                             t.Tag.Name.ToLower().Contains(filter.Name)) ||
                                                         x.RefNumber.ToLower().Contains(filter.Name))) &&
+                    (filter.IsActive == null || x.IsActive == filter.IsActive) &&
 
                  (filter.CategoryId == null || x.CategoryId == filter.CategoryId) && 
                  (filter.Quantity == null || x.Quantity >= filter.Quantity));
@@ -316,16 +318,75 @@ public class ItemServices : IItemServices
                 ErrorResponseException.GenerateLocalizedResponse("Item not found", "لم يتم العثور على العنصر",
                     language));
         _mapper.Map(itemUpdate, item);
-        var category = await _repositoryWrapper.Category.Get(c => c.Id == itemUpdate.CategoryId);
-        item.Category = category;
+
+        if (itemUpdate.CategoryId != null)
+        {
+            var category = await _repositoryWrapper.Category.Get(c => c.Id == itemUpdate.CategoryId);
+            if (category == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Category not found", "لم يتم العثور على الفئة",
+                        language));
+
+            item.Category = category;
+
+        }
+
         var result = await _repositoryWrapper.Item.Update(item);
         if (result == null)
             return (null,
                 error: ErrorResponseException.GenerateLocalizedResponse("Error in updating item", "خطأ في تحديث العنصر",
                     language));
+        if (itemUpdate.IsActive != null)
+        {
+            if (itemUpdate.IsActive == false)
+            {
+
+                var packages = await _repositoryWrapper.Package.GetAll(p => p.Items.Any(i => i.Id == item.Id),
+                    p => p.Include(x => x.Items));
+                    
+                if (packages.data != null)
+                {
+                    foreach (var package in packages.data)
+                    {
+                        package.Items.Remove(item);
+                        if(package.InActiveItems==null) package.InActiveItems = new List<Guid>();
+                        package.InActiveItems.Add(item.Id);
+                        package.LatestBundlePrice = package.Price;
+                        if(package.Price-item.Price>0)
+                        package.Price -= item.Price;
+                        await _repositoryWrapper.Package.Update(package);
+                    }
+                }
+            }
+            else
+            {
+                var packages = await _repositoryWrapper.Package.GetAll(p => p.InActiveItems.Any(i => i == item.Id),
+                    p => 
+                        p.Include(x => x.Items)
+                            );
+                if (packages.data != null)
+                {
+                    foreach (var package in packages.data)
+                    {
+                        package.Items.Add(item);
+                        if (package.InActiveItems == null) package.InActiveItems = new List<Guid>();
+                        package.InActiveItems.Remove(item.Id);
+                        if (package.Price != package.LatestBundlePrice)
+                        {
+                                package.Price += item.Price;
+                           
+                        }
+                        await _repositoryWrapper.Package.Update(package);
+                    }
+                }
+            }
+        
+        }
+
         return (_mapper.Map<ItemDto>(result), null);
 
-    }
+        }
+    
 
     public async Task<(Item? item, string? error)> Delete(Guid id, string language)
     {
@@ -476,6 +537,8 @@ public class ItemServices : IItemServices
         foreach (var itemId in liked.ItemsIds)
         {
             var item = await _repositoryWrapper.Item.GetById(itemId);
+            if(item==null|| item.IsActive==false) continue;
+            
             var itemDto = _mapper.Map<ItemDto>(item);
             itemDto.IsWishlist = true;
             var date = DateTime.Now;
@@ -504,6 +567,7 @@ public class ItemServices : IItemServices
         {   var now = DateTime.Now;
             var package = await _repositoryWrapper.Package.Get(p=>p.Id==packageId&&p.IsActive
                 &&p.StartDate<now &&p.EndDate>now, p=>p.Include(x=>x.Items));
+            if(package==null) continue;
             var packageDto = _mapper.Map<PackageDto>(package);
             packageDto.IsWishlist = true;
             packageDto.IsAddedToCart =
@@ -701,7 +765,7 @@ public class ItemServices : IItemServices
 
     public async Task<Respons<ItemDto>> ItemsYouMayLike(BaseFilter filter, string language)
     {
-        var allItems = await _repositoryWrapper.Item.GetAll();
+        var allItems = await _repositoryWrapper.Item.GetAll(i=>i.IsActive==true);
         var random = new Random();
         var suggestedItems = allItems.data.OrderBy(x => random.Next()).ToList();
 
