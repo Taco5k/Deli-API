@@ -58,7 +58,7 @@ public abstract class BaseController : ControllerBase
             : base.Ok(new Respons<T>
             {
                 Data = result.data,
-                PagesCount = (result.totalCount - 1) / 10 + 1,
+                PagesCount = (result.totalCount - 1) / pageSize + 1,
                 CurrentPage = pageNumber,
                 TotalCount = result.totalCount
                 
