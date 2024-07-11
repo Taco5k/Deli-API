@@ -318,12 +318,7 @@ public class OrderServices : IOrderServices
             var oldTotalPrice = totalPrice;
             totalPrice = ((100 - discount) / 100) * totalPrice;
             order.CouponDiscount = oldTotalPrice - totalPrice;
-            var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == orderForm.CouponCode);
-            if (coupon != null)
-            {
-                coupon.UsageCount++;
-                await _repositoryWrapper.Coupon.Update(coupon);
-            }
+            
         }
 
         deliveryPrice = await GetDeliveryPrice(orderForm.GovernorateId, IsOuterDelivery);
@@ -332,8 +327,20 @@ public class OrderServices : IOrderServices
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
         if (updatedOrder == null)
             return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
+                ErrorResponseException.GenerateLocalizedResponse("Error in creating order", "خطأ في انشاء الطلب الطلب",
                     language));
+      
+        var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == orderForm.CouponCode);
+        if (coupon != null)
+        {
+            await _repositoryWrapper.UsedCoupon.Add(new UsedCoupon()
+            {
+                CouponId=coupon.Id,
+                UserId=userId
+            });
+            coupon.UsageCount++;
+            await _repositoryWrapper.Coupon.Update(coupon);
+        }
         await _repositoryWrapper.Cart.SoftDelete(cart.Id);
 
         return (order, null);
