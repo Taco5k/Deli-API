@@ -560,6 +560,11 @@ public class ItemServices : IItemServices
                 itemDto.SaleEndDate = null;
                 itemDto.IsSale = false;
             }
+            itemDto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+            itemDto.MainDetails =
+                ErrorResponseException.GenerateLocalizedResponse(item.MainDetails, item.ArMainDetails, language);
+            itemDto.Description =ErrorResponseException.GenerateLocalizedResponse(item.Description, item.ArDescription, language);
+            
             items.Add(itemDto);
         }
         var packages = new List<PackageDto>();
@@ -573,6 +578,8 @@ public class ItemServices : IItemServices
             packageDto.IsAddedToCart =
                 await _repositoryWrapper.Cart.Get(c =>
                     c.UserId == userId && c.ItemOrders.Any(i => i.PackageId == packageDto.Id)) != null;
+            packageDto.Name = ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
+            packageDto.Description = ErrorResponseException.GenerateLocalizedResponse(package.Description, package.ArDescription, language);
             if (packageDto.IsAddedToCart == true)
             {
                 var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
@@ -580,7 +587,6 @@ public class ItemServices : IItemServices
                 var itemOrder = await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.PackageId == packageDto.Id);
                 packageDto.QuantityAddedToCart = itemOrder.Quantity;
             }
-            
             packages.Add(packageDto);
         }
         var count = items.Count+packages.Count;
