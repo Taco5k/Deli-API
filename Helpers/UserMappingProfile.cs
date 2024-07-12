@@ -70,8 +70,7 @@ CreateMap<Package, PackageDto>()
     ))
     .ForMember(dest => dest.Price,
         opt => opt.MapFrom(src => src.Price))
-    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image));
-CreateMap<Package, PackageDto>()
+    .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
     .ForMember(dest => dest.DiscountPercentage,
         opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0))
     .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
@@ -211,7 +210,8 @@ CreateMap<AddressUpdate,Address>().ForAllMembers(opts => opts.Condition((src, de
 CreateMap<Category, CategoryDto>().ForMember(dest=>dest.Image,
     opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
     .ForMember(dest=>dest.NumOfItems,
-        opt=>opt.MapFrom(src=>src.Items.Count))
+        opt=>opt.MapFrom(src=>src.Items!=null?
+            src.Items.Where(i=>i.Deleted==false).Count():0))
     .ForMember(dest=>dest.EnName,
         opt=>opt.MapFrom(src=>src.Name))
     .ForMember(dest=>dest.ArName,
