@@ -227,7 +227,9 @@ namespace Deli.Services
 
        public async Task<(UserDto? user, string? error)> OTPverification(string? email, string? otp, string language)
         {
+            
             var user = await _repositoryWrapper.User.Get(u =>u.Email == email);
+            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             if (user.OTP == otp)
             {
                 user.OTP = null;
