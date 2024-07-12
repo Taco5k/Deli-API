@@ -99,7 +99,7 @@ CreateMap<PackageUpdate,Package>().ForAllMembers(opts => opts.Condition((src, de
             .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
             .ForMember(dest => dest.ItemId, opt => opt.MapFrom(src =>src.IsPackage==true?src.PackageId:src.ItemId))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.Image, opt => opt.MapFrom(src =>baseUrl+(src.IsPackage==true?src.Package.Image:src.Item.imaages.FirstOrDefault())));;
+            .ForMember(dest => dest.Image, opt => opt.MapFrom(src =>baseUrl+(src.IsPackage==true?src.Package.Image:src.Item.MainImage)));;
         CreateMap<ItemOrderForm,ItemOrder>();
 CreateMap<ItemOrderUpdate,ItemOrder>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Cart, CartDto>()
@@ -199,7 +199,7 @@ CreateMap<OrderItem, OrderItemDto>()
     .ForMember(dest=>dest.ItemPrice,
         opt=>opt.MapFrom(src=>src.IsPackage==true?src.Package.Price:src.Item.Price))
     .ForMember(dist => dist.Image,
-        opt => opt.MapFrom(src => baseUrl + (src.IsPackage==true?src.Package.Image:src.Item.imaages.FirstOrDefault())));
+        opt => opt.MapFrom(src => baseUrl + (src.IsPackage==true?src.Package.Image:src.Item.MainImage)));
     
     //
 CreateMap<OrderItemForm,OrderItem>();
