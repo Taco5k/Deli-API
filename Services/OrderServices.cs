@@ -216,7 +216,7 @@ public class OrderServices : IOrderServices
                             language));
                 foreach (var i in package.Items)
                 {
-                    if(item.IsActive==false) continue;
+                    if(i.IsActive==false) continue;
                     if (i.Quantity < orderItemForm.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
