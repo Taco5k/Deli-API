@@ -750,16 +750,20 @@ public class ItemServices : IItemServices
 
     public async Task<(PriceRangeDto priceRangeDto, string? error)> GetPriceRange(string language)
     {
-        var items = await _repositoryWrapper.Item.GetAll();
-        if (items.data == null || items.totalCount == 0)
+        var itemfilter = new ItemFilter();
+        var (items, totalcount,error) = await GetAll(Guid.Empty, itemfilter, language);
+        
+        if (items == null || totalcount == 0)
         {
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("No items found", "لم يتم العثور على عناصر",
                     language));
         }
 
-        var lowestPrice = items.data.Min(i => i.Price);
-        var highestPrice = items.data.Max(i => i.Price);
+        var lowestPrice = items.Min(i => i.Price);
+        var lowestSalePrice=items.Min(i => i.SalePrice);
+        if(lowestSalePrice!=null && lowestSalePrice<lowestPrice) lowestPrice=(double)lowestSalePrice;
+        var highestPrice = items.Max(i => i.Price);
         var pricerangedto = new PriceRangeDto
         {
             LowestPrice = lowestPrice,
