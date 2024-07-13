@@ -37,6 +37,7 @@ builder.Services.AddCors(options =>
                    "http://localhost:6772",
                     "http://localhost:2295",
                     "http://db.example.internal:2295",
+                    "http://db.example.internal:9388",
                 "http://192.168.1.30:3000/")
                 .AllowAnyHeader()
                 .AllowAnyMethod();
