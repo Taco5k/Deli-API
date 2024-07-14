@@ -36,8 +36,8 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Governorate>> Delete(Guid id) =>  Ok( await _governorateServices.Delete(id,Language));
-        [HttpPut]
-        public async Task<ActionResult<DeliveryPrice>> ChangeDeliveryPrice([FromBody] DeliveryPriceForm deliveryPrice) => Ok(await _governorateServices.ChangeDeliveryPrice(deliveryPrice,Language));
+        /*[HttpPut]
+        public async Task<ActionResult<DeliveryPrice>> ChangeDeliveryPrice([FromBody] DeliveryPriceForm deliveryPrice) => Ok(await _governorateServices.ChangeDeliveryPrice(deliveryPrice,Language));*/
         
     }
 }
