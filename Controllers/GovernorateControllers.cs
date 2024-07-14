@@ -20,14 +20,14 @@ namespace Deli.Controllers
             _governorateServices = governorateServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<GovernorateDto>>> GetAll([FromQuery] GovernorateFilter filter) => Ok(await _governorateServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 
         
         [HttpPost]
         public async Task<ActionResult<Governorate>> Create([FromBody] GovernorateForm governorateForm) => Ok(await _governorateServices.Create(governorateForm,Language));
-        
+        [AllowAnonymous]
         [ HttpGet("{id}")]
         public async Task<ActionResult<GovernorateDto>> GetById(Guid id) => Ok(await _governorateServices.GetById(id,Language));
         [HttpPut("{id}")]
@@ -36,6 +36,8 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Governorate>> Delete(Guid id) =>  Ok( await _governorateServices.Delete(id,Language));
+        [HttpPut]
+        public async Task<ActionResult<DeliveryPrice>> ChangeDeliveryPrice([FromBody] DeliveryPriceForm deliveryPrice) => Ok(await _governorateServices.ChangeDeliveryPrice(deliveryPrice,Language));
         
     }
 }
