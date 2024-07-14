@@ -38,7 +38,7 @@ builder.Services.AddCors(options =>
                     "http://localhost:2295",
                     "http://db.example.internal:2295",
                     "http://db.example.internal:9388",
-                "http://192.168.1.30:3000/")
+                "http://192.168.1.30:3000")
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
@@ -84,7 +84,7 @@ IConfiguration configuration = builder.Configuration;
         });
         app.UseHttpsRedirection();
         app.UseStaticFiles();
-        app.UseCors("AllowSpecificOrigins");
+        app.UseCors("Allow SpecificOrigins");
 app.UseCors("AllowLocalhost");
        
        // app.UseMiddleware<CustomUnauthorizedMiddleware>();

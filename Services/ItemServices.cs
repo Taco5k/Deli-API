@@ -17,7 +17,7 @@ namespace Deli.Services;
 
 public interface IItemServices
 {
-Task<(Item? item, string? error)> Create(ItemForm itemForm, string language);
+Task<(Item? item, string? error)> Create(ItemForm itemForm, string language,Guid id);
 Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, string language);
 Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language);
 Task<(ItemDto? item, string? error)> Update(Guid id , ItemUpdate itemUpdate, string language);
@@ -54,8 +54,16 @@ public class ItemServices : IItemServices
     }
     
 
-    public async Task<(Item? item, string? error)> Create(ItemForm itemForm, string language)
-    {   var itemExist = await _repositoryWrapper.Item.Get(i => i.Name.ToLower().Trim() == itemForm.Name.ToLower().Trim());
+    public async Task<(Item? item, string? error)> Create(ItemForm itemForm, string language,Guid id)
+    {       var user = await _repositoryWrapper.User.Get(i => i.Id == id);
+        if (user == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم",
+                    language));
+        }
+        var  InventoryId = user.InventoryId;
+        var itemExist = await _repositoryWrapper.Item.Get(i => i.Name.ToLower().Trim() == itemForm.Name.ToLower().Trim());
         if (itemExist != null)
         {
             return (null,
@@ -86,7 +94,7 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Category not found", "لم يتم العثور على الفئة",
                     language));
-        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == itemForm.InventoryId);
+        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == InventoryId);
         if (inventory == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
@@ -388,7 +396,7 @@ public class ItemServices : IItemServices
         }
     
 
-    public async Task<(Item? item, string? error)> Delete(Guid id, string language)
+   public async Task<(Item? item, string? error)> Delete(Guid id, string language)
     {
         var item = await _repositoryWrapper.Item.Get(x => x.Id == id);
         if (item == null)

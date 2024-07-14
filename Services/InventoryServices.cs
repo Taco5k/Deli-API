@@ -19,9 +19,9 @@ Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)
 
 Task<(Inventory? inventory, string? error)> Update(Guid id , InventoryUpdate inventoryUpdate,string language);
 Task<(Inventory? inventory, string? error)> Delete(Guid id, string language);
-Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity, string language);
-Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, Guid inventoryId, int quantity, string language);
-Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, Guid inventoryId, string language);
+Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, int quantity, string language,Guid id);
+Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, int quantity, string language,Guid id);
+Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, string language,Guid id);
 
 
 }
@@ -95,9 +95,17 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting inventory", "خطأ في حذف المخزن", language));
         return (result, null);
     }
- public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, Guid inventoryId, int quantity,
-        string language)
-    {
+ public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, int quantity,
+        string language,Guid id)
+    {   
+        var user = await _repositoryWrapper.User.Get(i => i.Id == id);
+        if (user == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم",
+                    language));
+        }
+       var  inventoryId = user.InventoryId;
         var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
         if (item == null)
         {
@@ -148,9 +156,17 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         }
         return (_mapper.Map<ItemDto>(result), null);
     }
- public async Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, Guid inventoryId, int quantity,
-        string language)
+ public async Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, int quantity,
+        string language,Guid id)
     {
+        var user = await _repositoryWrapper.User.Get(i => i.Id == id);
+        if (user == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم",
+                    language));
+        }
+        var  inventoryId = user.InventoryId;
         var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
         if (item == null)
         {
@@ -186,9 +202,17 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         }
         return (_mapper.Map<ItemDto>(result), null);
     }
- public async Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, Guid inventoryId,
-        string language)
+ public async Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId,
+        string language,Guid id)
     {
+        var user = await _repositoryWrapper.User.Get(i => i.Id == id);
+        if (user == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم",
+                    language));
+        }
+        var  inventoryId = user.InventoryId;
         var item = await _repositoryWrapper.Item.Get(i => i.Id == itemId);
         if (item == null)
         {

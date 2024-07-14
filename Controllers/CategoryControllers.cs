@@ -9,7 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
-   // [ServiceFilter(typeof(AuthorizeActionFilter))]
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class CategoriesController : BaseController
     {
@@ -20,7 +20,7 @@ namespace Deli.Controllers
             _categoryServices = categoryServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<CategoryDto>>> GetAll([FromQuery] CategoryFilter filter) => Ok(await _categoryServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 

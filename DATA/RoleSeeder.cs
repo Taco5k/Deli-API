@@ -1,48 +1,74 @@
 ﻿using Deli.Entities;
 using Deli.Interface;
 using Deli.Repository;
+using Microsoft.EntityFrameworkCore;
 
 namespace Deli.DATA;
 
 public class RoleSeeder
 {
+    private readonly DataContext _context;
 
-    private readonly IRepositoryWrapper _repositoryWrapper;
-    
-
-    public async Task AddRole()
+    public RoleSeeder(DataContext context)
     {
-        var role = await _repositoryWrapper.Role.Get(x => x.Name == "Super Admin");
-        var (per , totalCount) = await _repositoryWrapper.Permission.GetAll();
-        
+        _context = context;
+    }
+
+
+    public void AddRole()
+    {
+        var role = _context.Roles
+            .Include(role1 => role1.RolePermissions)
+            .ThenInclude(permission => permission.Permission)
+            .FirstOrDefault(x => x.Name == "Super Admin");
+        var per = _context.Permissions.ToList();
+
+
         if (role == null)
         {
             Role newRole = new Role()
             {
-                Name = "Super Admin"
+                Name = "Super Admin",
+                RolePermissions = new List<RolePermission>()
             };
 
-            newRole = await _repositoryWrapper.Role.Add(newRole);
+            newRole = _context.Roles.Add(newRole).Entity;
             foreach (var permissions in per)
             {
-                
-               newRole.RolePermissions.Add(new RolePermission()
-               {
-                   Permission = permissions
-               });
+                newRole.RolePermissions.Add(new RolePermission()
+                {
+                    Permission = permissions,
+                    Role = newRole,
+                    RoleId = newRole.Id,
+                    Id = Guid.NewGuid()
+                });
             }
 
 
-            _repositoryWrapper.User.Add(new AppUser()
+            _context.Users.Add(new AppUser()
             {
-                RoleId = newRole.Id ,
-                Email = "admin@garages.com" ,
-                IsLocked =  false,
+                RoleId = newRole.Id,
+                Email = "admin@example.com",
+                IsLocked = false,
                 IsUser = false,
-                Password = BCrypt.Net.BCrypt.HashPassword("12345678") ,
-                FullName = "Super Admin" 
+                OTPrequired = false,
+                Password = BCrypt.Net.BCrypt.HashPassword("12345678"),
+                FullName = "Super Admin"
             });
+           
+            }
+        var user = _context.Roles.FirstOrDefault(u => u.Name == "User");
+        if (user == null)
+        {
+            Role userRole = new Role()
+            {
+                Name = "User",
+                RolePermissions = new List<RolePermission>()
 
+            };
+            userRole = _context.Roles.Add(userRole).Entity;
+
+            _context.SaveChanges();
         }
     }
 }

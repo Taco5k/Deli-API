@@ -120,7 +120,7 @@ public class OrderServices : IOrderServices
             }
             else
             {
-                if (item.Quantity < orderItemForm.Quantity)
+                if (item.Quantity < orderItemForm.Quantity) 
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
@@ -134,8 +134,8 @@ public class OrderServices : IOrderServices
                     ListOfInventorys.Add(resualt.inventoryId);
                     if (resualt.inventoryId == null)
                         return (null,
-                            ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
-                                "حصل خطأ في الموافقة على الطلب", language));
+                            ErrorResponseException.GenerateLocalizedResponse("Failed to get delivery price",
+                                "حصل خطأ في الحصول على سعر التوصيل", language));
                     var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
                     Quantity = resualt.QuantityNeeded;

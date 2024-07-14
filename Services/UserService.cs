@@ -137,7 +137,7 @@ namespace Deli.Services
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير متوفرة",
                         language));
-            var Role = await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
+            var Role = await _repositoryWrapper.Role.Get(r => r.Name == "User");
 
             var newUser = new AppUser
             {
@@ -168,7 +168,12 @@ namespace Deli.Services
 
     public async Task<(AppUser? user, string? error)> UpdateUser(UpdateUserForm updateUserForm, Guid id, string language)
         {
+            
             var user = await _repositoryWrapper.User.Get(u => u.Id == id);
+            var userRole= await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
+            if(userRole.Name=="User" && updateUserForm.InventoryId!=null)
+                return (null,ErrorResponseException.GenerateLocalizedResponse("Only admins can have inventories", "فقط المشرفين يمكنهم امتلاك مخازن", language));
+                
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
 
 

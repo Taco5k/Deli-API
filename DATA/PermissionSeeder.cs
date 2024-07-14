@@ -22,7 +22,7 @@ namespace Deli.DATA
             _actionDescriptorCollectionProvider = actionDescriptorCollectionProvider;
         }
 
-        public async Task SeedPermissions()
+        public void SeedPermissions()
         {
             var permistions = AllPermissions();
 
@@ -32,7 +32,7 @@ namespace Deli.DATA
             {
                 foreach (var action in permission.Actions)
                 {
-                    var permissionInDb = await _dbContext.Permissions.FirstOrDefaultAsync(p =>
+                    var permissionInDb = _dbContext.Permissions.FirstOrDefault(p =>
                         p.FullName == $"{permission.Subject.ToKebabCase()}.{action.ToKebabCase()}");
                     if (permissionInDb == null)
                     {
@@ -46,43 +46,6 @@ namespace Deli.DATA
                 }
             }
             
-
-       
-            Console.Error.Write("============================ start seed =============================");
-            var role = await _dbContext.Roles.FirstOrDefaultAsync(x => x.Name == "Super Admin");
-            var per = await _dbContext.Permissions.ToListAsync();
-
-            if (role == null)
-            {
-                
-                Console.Error.Write("============================ start Error =============================");
-                role = new Role()
-                {
-                    Name = "Super Admin" ,
-                };
-                
-                _dbContext.Roles.Add(role);
-                // foreach (var permiss in per)
-                // {
-                //     role.RolePermissions.Add(new RolePermission()
-                //     {
-                //         Permission = permiss
-                //     });
-                // }
-
-                _dbContext.Users.Add(new AppUser()
-                {
-                    RoleId = role.Id,
-                    Email = "admin@garages.com",
-                    IsLocked = false,
-                    Password = BCrypt.Net.BCrypt.HashPassword("12345678"),
-                    FullName = "Super Admin"
-                });
-                
-                Console.Error.Write("============================ end user  =============================");
-
-                
-            }
 
             _dbContext.SaveChanges();
         }

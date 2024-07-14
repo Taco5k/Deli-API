@@ -1,9 +1,10 @@
 using Deli.DATA.DTOs;
+using Deli.Helpers;
 using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
-
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 public class HomePageController : BaseController
 {
     private readonly IHomepageServices _homepageServices;

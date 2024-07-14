@@ -10,7 +10,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
-    //[ServiceFilter(typeof(AuthorizeActionFilter))]
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
   
     
     public class ItemsController : BaseController
@@ -58,14 +58,14 @@ namespace Deli.Controllers
 
         
         [HttpPost]
-        public async Task<ActionResult<Item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language));
+        public async Task<ActionResult<Item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language,Id));
 
         [HttpPost("CreateMultipleItems")]
         public async Task<ActionResult<Item>> CreateMultipleItems([FromBody] List<ItemForm> itemForms)
         {
             foreach (var itemform in itemForms)
             {
-                await _itemServices.Create(itemform,Language);
+                await _itemServices.Create(itemform,Language,Id);
             }
 
             return Ok();
@@ -76,8 +76,8 @@ namespace Deli.Controllers
         public async Task<ActionResult<Item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
 
         
-        [HttpDelete("{id}")]
-        public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
+        //[HttpDelete("{id}")]
+       // public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
         [HttpPost("AddOrRemoveItemTowihslist/{itemId}")]
         [Authorize]
         public async Task<ActionResult<Wishlist>> AddOrRemoveItemToWishlist(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToLiked(itemId,Id,Language));

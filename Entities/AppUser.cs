@@ -26,6 +26,8 @@ namespace Deli.Entities
 
         public List<Review> Reviews { get; set; }
         public int? SuccessfullOrders { get; set; }=0;
+        public Guid? InventoryId { get; set; }
+        public Inventory? Inventory { get; set; }
         
 
         public string? FacebookId { get; set; }

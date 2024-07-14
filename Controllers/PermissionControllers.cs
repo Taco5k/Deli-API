@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using TextExtensions;
 
 namespace Deli.Controllers{
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class PermissionsController : BaseController{
         private readonly IActionDescriptorCollectionProvider _actionDescriptorCollectionProvider;
         private readonly IRoleService _roleService;

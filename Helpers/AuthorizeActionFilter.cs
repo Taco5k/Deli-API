@@ -1,10 +1,12 @@
+using System;
+using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using Deli.DATA;
-using Deli.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using TextExtensions;
 
@@ -12,21 +14,25 @@ namespace Deli.Helpers
 {
     public class AuthorizeActionFilter : IAsyncActionFilter
     {
-        
         private readonly DataContext _dbContext;
 
         public AuthorizeActionFilter(DataContext dbContext)
         {
             _dbContext = dbContext;
         }
-        
+
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            var controllerActionDescriptor = context.ActionDescriptor as ControllerActionDescriptor;
-            if (controllerActionDescriptor != null)
+            var actionDescriptor = context.ActionDescriptor as ControllerActionDescriptor;
+            
+            // Check if AllowAnonymous attribute is applied
+            var allowAnonymous = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(true).OfType<AllowAnonymousAttribute>().Any()
+                                 || actionDescriptor.MethodInfo.GetCustomAttributes(true).OfType<AllowAnonymousAttribute>().Any();
+
+            if (!allowAnonymous)
             {
-                string controllerName = controllerActionDescriptor.ControllerName;
-                string actionName = GetCrudType(controllerActionDescriptor);
+                string controllerName = actionDescriptor.ControllerName;
+                string actionName = GetCrudType(actionDescriptor);
 
                 string requiredPermission = $"{controllerName.ToKebabCase()}.{actionName.ToKebabCase()}";
 
@@ -41,31 +47,30 @@ namespace Deli.Helpers
 
             await next();
         }
-        
+
         private async Task<bool> UserHasPermission(ClaimsPrincipal user, string permission)
         {
-               var userIdStr = user.FindFirstValue(ClaimTypes.NameIdentifier);
-               var role  = user.FindFirstValue(ClaimTypes.Role);
-               
-               if (!Guid.TryParse(userIdStr, out var userId))
-               {
-                   return false;
-               }
+            var userIdStr = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = user.FindFirstValue(ClaimTypes.Role);
 
-               var hasPermission = await _dbContext.Roles.Where(r => r.Name == role)
-               .AsNoTracking()
-               .Join(_dbContext.RolePermissions, r => r.Id, rp => rp.RoleId, (r, rp) => rp)
-               .Join(_dbContext.Permissions, rp => rp.PermissionId, p => p.Id, (rp, p) => p)
-               .AnyAsync(p => p.FullName == permission);
+            if (!Guid.TryParse(userIdStr, out var userId))
+            {
+                return false;
+            }
 
-               return hasPermission;
+            var hasPermission = await _dbContext.Roles
+                .Where(r => r.Name == role)
+                .AsNoTracking()
+                .Join(_dbContext.RolePermissions, r => r.Id, rp => rp.RoleId, (r, rp) => rp)
+                .Join(_dbContext.Permissions, rp => rp.PermissionId, p => p.Id, (rp, p) => p)
+                .AnyAsync(p => p.FullName == permission);
+
+            return hasPermission;
         }
-        
+
         private string GetCrudType(ControllerActionDescriptor descriptor)
         {
             return descriptor.ActionName.ToKebabCase();
-         
         }
-        
     }
 }

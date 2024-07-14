@@ -9,7 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
-    //[ServiceFilter(typeof(AuthorizeActionFilter))]
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class InventorysController : BaseController
     {
@@ -40,10 +40,10 @@ namespace Deli.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<Inventory>> Delete(Guid id) =>  Ok( await _inventoryServices.Delete(id,Language));
         [HttpPost("AddExistingItemToInventory{InventoryId}")]
-        public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form ,Guid InventoryId) => Ok(await _inventoryServices.AddItemToInventory(form.ItemId,InventoryId,form.Quantity,Language));
+        public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form) => Ok(await _inventoryServices.AddItemToInventory(form.ItemId,form.Quantity,Language,Id));
         [HttpPut("ChangeItemQuantityInsideInventory{InventoryId}")]
-        public async Task<ActionResult<Inventory>> ChangeItemQuantity([FromBody] AddItemToInventoryForm form, Guid InventoryId) => Ok(await _inventoryServices.ChangeItemQuantity(form.ItemId,InventoryId,form.Quantity,Language));
+        public async Task<ActionResult<Inventory>> ChangeItemQuantity([FromBody] AddItemToInventoryForm form) => Ok(await _inventoryServices.ChangeItemQuantity(form.ItemId,form.Quantity,Language,Id));
         [HttpDelete("RemoveItemFromInventory{InventoryId}")]
-        public async Task<ActionResult<Inventory>> RemoveItemFromInventory([FromQuery] Guid ItemId, Guid InventoryId) => Ok(await _inventoryServices.RemoveItemFromInventory(ItemId,InventoryId,Language));
+        public async Task<ActionResult<Inventory>> RemoveItemFromInventory([FromQuery] Guid ItemId) => Ok(await _inventoryServices.RemoveItemFromInventory(ItemId,Language,Id));
     }
 }

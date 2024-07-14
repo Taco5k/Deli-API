@@ -11,7 +11,7 @@ namespace Deli.Controllers
 {
     [ApiController]
     [Route("[controller]")]   
-   // [ServiceFilter(typeof(AuthorizeActionFilter))]
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class AppsettingsController : BaseController
     {
@@ -29,7 +29,7 @@ namespace Deli.Controllers
         { 
             return Ok(await _appSettingServices.Update(id, appsettingUpdate,Language)); 
         }  
-       
+        [AllowAnonymous]
         [HttpGet("GetMyAppSetting")]
         public async Task<ActionResult> GetMyAppSetting() => Ok(await _appSettingServices.GetMyAppSetting());
         
