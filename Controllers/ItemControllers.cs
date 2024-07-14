@@ -94,9 +94,10 @@ namespace Deli.Controllers
         public async Task<ActionResult<Item>> EndSale(Guid itemid) => Ok(await _itemServices.EndSale(itemid,Language));
         [HttpDelete("DeleteScheduledSale{id}")]
         public async Task<ActionResult<Item>> DeleteScheduledSale(Guid id) => Ok(await _itemServices.DeleteScheduledSale(id,Language));
-        
+        [AllowAnonymous]
         [HttpGet("GetAllReviews")]
         public async Task<ActionResult<List<ReviewDto>>> GetAllReviews([FromQuery] ReviewFilter filter) => Ok(await _reviewServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+        [AllowAnonymous]
         [HttpGet("GetReview{id}")]
         public async Task<ActionResult<ReviewDto>> GetReviewById(Guid id) => Ok(await _reviewServices.GetById(id,Language));
 
@@ -115,9 +116,10 @@ namespace Deli.Controllers
         
         [HttpGet("GetAllSoldItems")]
         public async Task<ActionResult<List<ItemDto>>>GetAllSoldItems([FromQuery] OrderStatisticsFilter filter) => Ok(await _itemServices.GetAllSoldItems(filter,Language));
+        [AllowAnonymous]
         [HttpGet("GetPriceRange")]
         public async Task<ActionResult> GetPriceRange() => Ok(await _itemServices.GetPriceRange(Language));
-     
+        [AllowAnonymous]
         [HttpGet("ItemsYouMayLike")]
         public async Task<ActionResult<List<ItemDto>>> ItemsYouMayLike([FromQuery]BaseFilter filter) => Ok(await _itemServices.ItemsYouMayLike(filter,Language));
     }
