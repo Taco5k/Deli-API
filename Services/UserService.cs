@@ -110,6 +110,7 @@ namespace Deli.Services
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 OTPrequired = true,
                 IsUser = false,
+                InventoryId = registerForm.InventoryId,
                 OTP = GenerateOTP()
             };
             newUser.RoleId = role.Id;
