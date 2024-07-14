@@ -108,7 +108,7 @@ namespace Deli.Services
                 Email = registerForm.Email,
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
-                OTPrequired = true,
+                OTPrequired = false,
                 IsUser = false,
                 InventoryId = registerForm.InventoryId,
                 OTP = GenerateOTP()
