@@ -26,10 +26,10 @@ namespace Deli.Controllers
             _categoryServices = categoryServices;
             
         }
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<ItemDto>>> GetAll([FromQuery] ItemFilter filter) => Ok(await _itemServices.GetAll(Id,filter,Language) , filter.PageNumber , filter.PageSize);
-
+        [AllowAnonymous]
         [HttpGet("Search")]
         public async Task<ActionResult> Search([FromQuery]  int PageNumber , int PageSize,[FromQuery] bool? IsActive ,string Keyword="",[FromQuery]bool IsCategory=false)
         {
@@ -52,7 +52,7 @@ namespace Deli.Controllers
             };
             return Ok(await _itemServices.GetAll(Id,itemFilter,Language),itemFilter.PageNumber,itemFilter.PageSize);
         }
-
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<ItemDto>> GetById(Guid id) => Ok(await _itemServices.GetById(Id,id,Language));
 

@@ -20,10 +20,10 @@ namespace Deli.Controllers
             _newsServices = newsServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<NewsDto>>> GetAll([FromQuery] NewsFilter filter) => Ok(await _newsServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
-
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<Entities.News>> GetById(Guid id) => Ok(await _newsServices.GetById(id,Language));
         
