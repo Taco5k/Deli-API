@@ -8,6 +8,7 @@ namespace Deli.DATA.DTOs
         public float? AvgRating { get; set; }
         public bool? IsActive { get; set; }
         public bool? IsSale { get; set; }
+        public bool? GetMostSold { get; set; }
         public double? EndPrice { get; set; }
         public int? Quantity { get; set; }
         public Guid? InventoryId { get; set; }

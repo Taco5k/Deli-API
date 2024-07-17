@@ -205,10 +205,14 @@ public class ItemServices : IItemServices
                                                         || x.ItemTags.Any(t =>
                                                             t.Tag.Name.ToLower().Contains(filter.Name)) ||
                                                         x.RefNumber.ToLower().Contains(filter.Name))) &&
-                    (filter.IsActive == null || x.IsActive == filter.IsActive) &&
+                 (filter.IsActive == null || x.IsActive == filter.IsActive) &&
 
-                 (filter.CategoryId == null || x.CategoryId == filter.CategoryId) && 
+                 (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
                  (filter.Quantity == null || x.Quantity >= filter.Quantity));
+        if(filter.GetMostSold==true)
+            item=item.Take(20).OrderByDescending(i=>i.TimesSold).ToList();
+            
+                
 
         var result = new List<ItemDto>();
         foreach (var itemDto in item)

@@ -15,7 +15,7 @@ namespace Deli.Services
         Task<(CartDto? data,String? error)> GetMyCart(Guid userId,string language);
         Task<(string? message, string? error)> AddToCart(Guid userId, CartForm cartForm, string language);
 
-        Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity, string language);
+        Task<(CartUpdate? cartUpdate, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity, string language);
         Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity, string language);
     }
     
@@ -188,7 +188,7 @@ namespace Deli.Services
             return (ErrorResponseException.GenerateLocalizedResponse("Items added to cart","تمت اضافة المنتجات الى السلة",language), null);
         }
 
-        public async Task<(string? message, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity,
+        public async Task<(CartUpdate? cartUpdate, string? error)> DeleteFromCart(Guid userId, Guid cartId, int quantity,
             string language)
         {
             var cart = await _repositoryWrapper.Cart.Get(x => x.UserId == userId, i => i.Include(x => x.ItemOrders));
@@ -248,10 +248,23 @@ namespace Deli.Services
                     await _repositoryWrapper.ItemOrder.Delete(cartProduct.Id);
                 }
             }
+            var (cartdto ,_error) = await GetMyCart(userId, language);
+            if (_error != null)
+            {
+                return (null, _error);
+            }
 
-            return (
-                ErrorResponseException.GenerateLocalizedResponse("Product is removed from the cart",
-                    "تم حف المنتج من السلة", language), null);
+
+            var resault = new CartUpdate
+            {
+                Message = ErrorResponseException.GenerateLocalizedResponse("Product is removed from the cart",
+                    "تم حف المنتج من السلة", language),
+                Price = cartdto.TotalPrice
+            };
+            
+            return (resault,null);
+
+           
         }
 
         public async Task<(CartUpdate? cartUpdate, string? error)> UpdateQuantity(Guid userId, Guid itemId, int quantity,string language)
