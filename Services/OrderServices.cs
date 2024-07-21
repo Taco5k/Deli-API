@@ -60,7 +60,7 @@ public class OrderServices : IOrderServices
     }
 
     public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language)
-    {   
+    {
         bool IsOuterDelivery = false;
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
@@ -187,7 +187,7 @@ public class OrderServices : IOrderServices
                     language));
 
         decimal totalPrice = 0;
-        int deliveryPrice = 0;
+        decimal deliveryPrice = 0;
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
         {
@@ -1126,11 +1126,11 @@ public class OrderServices : IOrderServices
 
     }
 
-    private async Task<int> GetDeliveryPrice(Guid? GovernorateId, bool IsOuterDelivery)
+    private async Task<decimal> GetDeliveryPrice(Guid? GovernorateId, bool IsOuterDelivery)
     {
-        var deliveryPrice = 0;
-        if (IsOuterDelivery) deliveryPrice = 10;
-        else deliveryPrice = 5;
+        var appsetting = await _repositoryWrapper.Appsettings.GetAll();
+        var defaultAppSetting = appsetting.data.FirstOrDefault() ?? throw new Exception("App settings not found.");
+        var deliveryPrice = IsOuterDelivery ? defaultAppSetting.OtherGovernorateDeliveryPrice : defaultAppSetting.SameGovernorateDeliveryPrice;
         return deliveryPrice;
     }
 }
