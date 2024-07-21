@@ -8,5 +8,7 @@ namespace Deli.Entities
         public string? Linkedinlink { get; set; }= "";
         public string DeliPhoneNumber { get; set; }= "";
         public string DeliEmail { get; set; }= "";
+        public decimal OtherGovernorateDeliveryPrice { get; set; } = 8000;
+        public decimal SameGovernorateDeliveryPrice { get; set; } = 5000;
     }
 }
