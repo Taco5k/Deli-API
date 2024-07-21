@@ -99,6 +99,9 @@ namespace Deli.Migrations
                     b.Property<string>("Image")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("InventoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool?>("IsActive")
                         .HasColumnType("boolean");
 
@@ -136,6 +139,8 @@ namespace Deli.Migrations
 
                     b.HasIndex("GovernorateId");
 
+                    b.HasIndex("InventoryId");
+
                     b.HasIndex("RoleId");
 
                     b.ToTable("Users");
@@ -169,6 +174,12 @@ namespace Deli.Migrations
 
                     b.Property<string>("Linkedinlink")
                         .HasColumnType("text");
+
+                    b.Property<decimal>("OtherGovernorateDeliveryPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("SameGovernorateDeliveryPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Twitterlink")
                         .HasColumnType("text");
@@ -879,8 +890,8 @@ namespace Deli.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 
-                    b.Property<int?>("DeliveryPrice")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("DeliveryPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Email")
                         .HasColumnType("text");
@@ -1459,11 +1470,17 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("GovernorateId");
 
+                    b.HasOne("Deli.Entities.Inventory", "Inventory")
+                        .WithMany()
+                        .HasForeignKey("InventoryId");
+
                     b.HasOne("Deli.Entities.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId");
 
                     b.Navigation("Governorate");
+
+                    b.Navigation("Inventory");
 
                     b.Navigation("Role");
                 });
