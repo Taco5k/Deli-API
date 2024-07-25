@@ -19,7 +19,7 @@ Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Gui
 Task<(Package? package, string? error)> Update(Guid id , PackageUpdate packageUpdate, string language );
 Task<(Package? package, string? error)> Delete(Guid id, string language );
 Task<(Package? package, string? error)> DeActivate(Guid id, string language );
-Task<(Package? package, string? error)> ReActivate(Guid id, string language,DateTime startDate, DateTime endDate);
+Task<(Package? package, string? error)> ReActivate(Guid id, string language,DateTime? startDate, DateTime? endDate);
 
 }
 
@@ -210,8 +210,7 @@ public class PackageServices : IPackageServices
         return (updatedPackage, null);
     }
 
-    public async Task<(Package? package, string? error)> ReActivate(Guid id, string language, DateTime startDate,
-        DateTime endDate)
+    public async Task<(Package? package, string? error)> ReActivate(Guid id, string language, DateTime? startDate, DateTime? endDate)
     {
         var package = await _repositoryWrapper.Package.Get(i => i.Id == id, i => i.Include(x => x.Items));
         foreach (var item in package.Items)
@@ -222,8 +221,8 @@ public class PackageServices : IPackageServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Package Not Found", "الحزمة غير موجودة", language));
         package.IsActive = true;
-        package.StartDate = startDate;
-        package.EndDate = endDate;
+        package.StartDate = startDate ?? package.StartDate;
+        package.EndDate = endDate ?? package.EndDate;
         var updatedPackage = await _repositoryWrapper.Package.Update(package);
         if (updatedPackage == null)
             return (null,

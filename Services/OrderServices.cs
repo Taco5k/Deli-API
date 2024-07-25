@@ -1134,5 +1134,3 @@ public class OrderServices : IOrderServices
         return deliveryPrice;
     }
 }
-
-
