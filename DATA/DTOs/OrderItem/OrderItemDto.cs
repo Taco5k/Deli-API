@@ -1,9 +1,8 @@
 namespace Deli.DATA.DTOs
 {
 
-    public class OrderItemDto
+    public class OrderItemDto : BaseDto<Guid>
     {
-        public Guid Id { get; set; }
         public Guid ItemId { get; set; }
         public int Quantity { get; set; }
         

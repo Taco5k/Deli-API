@@ -5,7 +5,6 @@ using Deli.DATA.DTOs.Cart;
 using Deli.DATA.DTOs.Item;
 using Deli.DATA.DTOs.roles;
 using Deli.DATA.DTOs.User;
-using Deli.DATA.User;
 using Deli.Entities;
 using OneSignalApi.Model;
 using Notification = Deli.Entities.Notification;
@@ -185,7 +184,7 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
     .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
-        .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
+    .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
         
     
 CreateMap<OrderForm,Order>();
