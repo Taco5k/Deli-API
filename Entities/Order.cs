@@ -51,8 +51,5 @@ namespace Deli.Entities
         Delivered = 4, 
         Canceled = 5,   
         Rejected = 6, 
-        
-        
-        
     }
 }
