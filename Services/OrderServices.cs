@@ -369,11 +369,11 @@ public class OrderServices : IOrderServices
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
             (
-                //(filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
-                //(filter.StartDate == null || (x.OrderDate > filter.StartDate && x.OrderDate < filter.EndDate)) &&
-                //(filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
-                //(filter.Note == null || x.Note.Contains(filter.Note)) &&
-                //(filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
+                (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
+                (filter.StartDate == null || (x.OrderDate > filter.StartDate && x.OrderDate < filter.EndDate)) &&
+                (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
+                (filter.Note == null || x.Note.Contains(filter.Note)) &&
+                (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
                 (filter.Rating == null || x.Rating >= filter.Rating)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
