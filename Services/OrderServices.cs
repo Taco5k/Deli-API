@@ -209,55 +209,7 @@ public class OrderServices : IOrderServices
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found",
                         "احد المنتجات غير موجود", language));
-
             
-            if (package != null)
-            {
-                (bool packageIsValid, string errMsg) = await _repositoryWrapper.Package.IsPackageValidForOrderCreation(package.Id, language, cartOrderDto.Quantity);
-                if (!packageIsValid)
-                    return (null, errMsg);
-                foreach (var i in package.Items)
-                {
-                    if(!i.IsActive) continue;
-                    if (i.Quantity < cartOrderDto.Quantity)
-                        return (null,
-                            ErrorResponseException.GenerateLocalizedResponse(
-                                $"The quantity for '{package.Name}' is not available ",
-                                $"الكمية غير متوفرة ل{package.ArName}", language));
-                    bool check = false;
-                    var inventories = new List<Guid?>();
-                    int? Quantity = cartOrderDto.Quantity;
-                    do
-                    {
-                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,inventories);
-                        inventories.Add(resualt.inventoryId);
-                        if (resualt.inventoryId == null)
-                            return (null,
-                                ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
-                                    "حصل خطأ في انشاء الطلب", language));
-                        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
-                            x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
-                        Quantity = resualt.QuantityNeeded;
-                        if(resualt.QuantityNeeded==0)
-                            check = true;
-                        if (resualt.IsOuterDelivery)
-                            IsOuterDelivery = true;
-                        
-                        
-                    } while (!check);
-                }
-
-               
-
-                var orderItem = new OrderItem();
-                orderItem.PackageId = package.Id;
-                orderItem.Quantity = cartOrderDto.Quantity;
-                orderItem.OrderId = order.Id;
-                orderItem.ItemPrice = package.Price;
-                orderItem.IsPackage = true;
-                totalPrice += orderItem.Quantity * (decimal)(package.Price ?? 0.0);
-                await _repositoryWrapper.OrderItem.Add(orderItem);
-            }
             else
             {
                 if (item.IsActive == false)
