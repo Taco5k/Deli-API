@@ -113,7 +113,7 @@ app.Use(async (context, next) =>
     {
         var dbContext = context.RequestServices.GetRequiredService<DataContext>();
         var userId = Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier));
-        var user = await dbContext.Users.Where(e => !e.Deleted && e.Id == userId).FirstOrDefaultAsync();
+        var user = await dbContext.Users.AsNoTracking().Where(e => !e.Deleted && e.Id == userId).FirstOrDefaultAsync();
 
         if (user == null)
         {

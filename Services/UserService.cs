@@ -179,7 +179,7 @@ namespace Deli.Services
 
 
             user = _mapper.Map(updateUserForm, user);
-            await _repositoryWrapper.User.UpdateUser(user);
+            await _repositoryWrapper.User.Update(user);
             var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Updated", Data = user };
             await _usersHubContext.Clients.All.SendAsync("event", userEvent);
 
