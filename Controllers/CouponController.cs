@@ -8,7 +8,8 @@ using Deli.Entities;
 using Deli.Services;
 
 namespace Deli.Controllers
-{[ServiceFilter(typeof(AuthorizeActionFilter))]
+{
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class CouponsController : BaseController
     {
         private readonly ICouponServices _couponServices;

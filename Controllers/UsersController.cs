@@ -41,6 +41,7 @@ public class UsersController : BaseController{
     public async Task<ActionResult> AddAddressToUser( Guid addressId) =>
         Ok(await _userService.AddAddressToUser(Id, addressId,Language));
  
+    [Authorize]
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
     

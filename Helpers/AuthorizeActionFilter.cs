@@ -51,7 +51,8 @@ namespace Deli.Helpers
         private async Task<bool> UserHasPermission(ClaimsPrincipal user, string permission)
         {
             var userIdStr = user.FindFirstValue(ClaimTypes.NameIdentifier);
-            var role = user.FindFirstValue(ClaimTypes.Role);
+            //var role = user.FindFirstValue(ClaimTypes.Role);
+            var roleId = Guid.Parse(user.FindFirstValue("DynamicRoleId"));
 
             if (!Guid.TryParse(userIdStr, out var userId))
             {
@@ -59,7 +60,7 @@ namespace Deli.Helpers
             }
 
             var hasPermission = await _dbContext.Roles
-                .Where(r => r.Name == role)
+                .Where(r => r.Id == roleId)
                 .AsNoTracking()
                 .Join(_dbContext.RolePermissions, r => r.Id, rp => rp.RoleId, (r, rp) => rp)
                 .Join(_dbContext.Permissions, rp => rp.PermissionId, p => p.Id, (rp, p) => p)
