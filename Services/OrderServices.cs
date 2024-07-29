@@ -35,6 +35,7 @@ public interface IOrderServices
     Task<FinancialReport> CreateFinancialReport();
     //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
 
+    Task<(Order? order, string? error)> CreateOrderByCashier(OrderForm form , Guid UserId, string language);
 }
 
 public class OrderServices : IOrderServices
@@ -975,6 +976,20 @@ public class OrderServices : IOrderServices
         };
 
         return report;
+    }
+
+    public async Task<(Order? order, string? error)> CreateOrderByCashier(OrderForm form, Guid UserId, string language)
+    {
+        if (form.GovernorateId != null && form.GovernorateId != Guid.Empty)
+        {
+            var gov = await _repositoryWrapper.Governorate.Get(e => e.Id == form.GovernorateId);
+            if (gov == null)
+                return (null, ErrorResponseException.GenerateLocalizedResponse("Gov not found", "المحافظة غير موجودة", language));
+        }
+
+        var order = _mapper.Map<Order>(form);
+        //TODO
+        throw new NotImplementedException();
     }
     /*   public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)
        {

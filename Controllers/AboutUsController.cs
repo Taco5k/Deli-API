@@ -1,7 +1,5 @@
 using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Threading.Tasks;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Helpers;

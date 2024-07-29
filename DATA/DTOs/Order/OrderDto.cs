@@ -44,5 +44,8 @@ namespace Deli.DATA.DTOs
         public long OrderNumber { get; set; }
 
         public string? orderstatus { get; set; }
+
+        public Guid? CashierId { get; set; }
+        public string? CashierFullName { get; set; }
     }
 }

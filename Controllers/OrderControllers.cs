@@ -72,6 +72,11 @@ namespace Deli.Controllers
             
         [HttpGet("CreateFinancialReport")]
         public async Task<ActionResult<string>> CreateFinancialReport([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.CreateFinancialReport());
-        
+
+        [HttpPost("create-order-by-cashier")]
+        public async Task<ActionResult<OrderDto>> CreateOrderByCashier([FromBody] OrderForm form)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

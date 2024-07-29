@@ -872,6 +872,9 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CashierId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal?>("CouponDiscount")
                         .HasColumnType("numeric");
 
@@ -948,6 +951,8 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CashierId");
 
                     b.HasIndex("UserId");
 
@@ -1579,9 +1584,15 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
+                    b.HasOne("Deli.Entities.AppUser", "Cashier")
+                        .WithMany()
+                        .HasForeignKey("CashierId");
+
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId");
+
+                    b.Navigation("Cashier");
 
                     b.Navigation("User");
                 });

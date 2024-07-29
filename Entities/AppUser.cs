@@ -33,6 +33,9 @@ namespace Deli.Entities
         public string? FacebookId { get; set; }
         public string? FacebookAccessToken { get; set; }
     }
-    
-    
+
+    public enum StaticRole // TODO
+    {
+        
+    }
 }

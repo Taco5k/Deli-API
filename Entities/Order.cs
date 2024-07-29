@@ -42,6 +42,9 @@ namespace Deli.Entities
         public List<Guid>? InventoryIds { get; set; }
         public List<Inventory>? Inventories { get; set; }
         public long OrderNumber { get; set; }
+
+        public AppUser? Cashier { get; set; }
+        public Guid? CashierId { get; set; }
     }
     public enum OrderStatus
     {
