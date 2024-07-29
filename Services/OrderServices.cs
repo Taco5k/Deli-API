@@ -469,7 +469,7 @@ public class OrderServices : IOrderServices
 
 
 
-        var itemsToUpdate = new List<item>();
+        var itemsToUpdate = new List<Item>();
         var packagesToUpdate = new List<Package>();
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 

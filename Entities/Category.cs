@@ -9,7 +9,7 @@ namespace Deli.Entities
         
         public string? Image { get; set; }
         
-        public List<item>? Items { get; set; }
+        public List<Item>? Items { get; set; }
         public int? NumOfItems { get; set; }
     }
 }

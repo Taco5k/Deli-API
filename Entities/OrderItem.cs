@@ -8,7 +8,7 @@ namespace Deli.Entities
         public Guid? PackageId { get; set; }
         public Package? Package { get; set; }
       
-        public item? Item { get; set; }
+        public Item? Item { get; set; }
         public bool IsPackage { get; set; }=false;
         public double? ItemPrice { get; set; }
         public int Quantity { get; set; }

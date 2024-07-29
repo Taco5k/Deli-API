@@ -213,7 +213,8 @@ namespace Deli.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Carts");
                 });
@@ -560,7 +561,7 @@ namespace Deli.Migrations
                     b.Property<List<Guid>>("InventoryIds")
                         .HasColumnType("uuid[]");
 
-                    b.Property<bool?>("IsActive")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<string>("MainDetails")
@@ -1430,21 +1431,6 @@ namespace Deli.Migrations
                     b.ToTable("Wishlists");
                 });
 
-            modelBuilder.Entity("InventoryItem", b =>
-                {
-                    b.Property<Guid>("InventorysId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ItemsId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("InventorysId", "ItemsId");
-
-                    b.HasIndex("ItemsId");
-
-                    b.ToTable("InventoryItem");
-                });
-
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.Property<Guid>("ItemsId")
@@ -1503,8 +1489,8 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Cart", b =>
                 {
                     b.HasOne("Deli.Entities.AppUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
+                        .WithOne("Cart")
+                        .HasForeignKey("Deli.Entities.Cart", "UserId");
 
                     b.Navigation("User");
                 });
@@ -1692,21 +1678,6 @@ namespace Deli.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("InventoryItem", b =>
-                {
-                    b.HasOne("Deli.Entities.Inventory", null)
-                        .WithMany()
-                        .HasForeignKey("InventorysId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Deli.Entities.Item", null)
-                        .WithMany()
-                        .HasForeignKey("ItemsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.HasOne("Deli.Entities.Item", null)
@@ -1725,6 +1696,9 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
                     b.Navigation("Addresses");
+
+                    b.Navigation("Cart")
+                        .IsRequired();
 
                     b.Navigation("Reviews");
                 });

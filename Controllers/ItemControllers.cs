@@ -58,10 +58,10 @@ namespace Deli.Controllers
 
         
         [HttpPost]
-        public async Task<ActionResult<item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language,Id));
+        public async Task<ActionResult<Item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language,Id));
 
         [HttpPost("CreateMultipleItems")]
-        public async Task<ActionResult<item>> CreateMultipleItems([FromBody] List<ItemForm> itemForms)
+        public async Task<ActionResult<Item>> CreateMultipleItems([FromBody] List<ItemForm> itemForms)
         {
             foreach (var itemform in itemForms)
             {
@@ -73,7 +73,7 @@ namespace Deli.Controllers
 
         
         [HttpPut("{id}")]
-        public async Task<ActionResult<item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
+        public async Task<ActionResult<Item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
 
         
         //[HttpDelete("{id}")]
@@ -88,12 +88,12 @@ namespace Deli.Controllers
         
         [HttpPost("AddSaleToItem")]
         [Authorize]
-        public async Task<ActionResult<item>> AddSaleToItem([FromBody] SaleForm saleForm) => Ok(await _itemServices.AddSaleToItem(saleForm.ItemId , saleForm.SalePrice , saleForm.StartDate , saleForm.EndDate,Language));
+        public async Task<ActionResult<Item>> AddSaleToItem([FromBody] SaleForm saleForm) => Ok(await _itemServices.AddSaleToItem(saleForm.ItemId , saleForm.SalePrice , saleForm.StartDate , saleForm.EndDate,Language));
       
         [HttpPut("EndCurrentSale{itemid}")]
-        public async Task<ActionResult<item>> EndSale(Guid itemid) => Ok(await _itemServices.EndSale(itemid,Language));
+        public async Task<ActionResult<Item>> EndSale(Guid itemid) => Ok(await _itemServices.EndSale(itemid,Language));
         [HttpDelete("DeleteScheduledSale{id}")]
-        public async Task<ActionResult<item>> DeleteScheduledSale(Guid id) => Ok(await _itemServices.DeleteScheduledSale(id,Language));
+        public async Task<ActionResult<Item>> DeleteScheduledSale(Guid id) => Ok(await _itemServices.DeleteScheduledSale(id,Language));
         [AllowAnonymous]
         [HttpGet("GetAllReviews")]
         public async Task<ActionResult<List<ReviewDto>>> GetAllReviews([FromQuery] ReviewFilter filter) => Ok(await _reviewServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);

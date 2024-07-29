@@ -7,7 +7,7 @@ namespace Deli.Entities
         public string? Comment { get; set; }
         public int? Rating { get; set; }
         public Guid? ItemId { get; set; }
-        public item? Item { get; set; }
+        public Item? Item { get; set; }
        [ForeignKey(nameof(UserId))]
         public Guid? UserId { get; set; }
         public AppUser? User { get; set; }

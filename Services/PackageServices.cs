@@ -37,7 +37,7 @@ public class PackageServices : IPackageServices
     public async Task<(Package? package, string? error)> Create(PackageForm packageForm, string language)
     {
         var package = _mapper.Map<Package>(packageForm);
-        package.Items = new List<item>();
+        package.Items = new List<Item>();
 
         foreach (var itemId in packageForm.ItemIds)
         {

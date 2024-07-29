@@ -8,7 +8,7 @@ namespace Deli.Entities
         [ForeignKey((nameof(CartId)))]
         public Cart? Cart { get; set; }
         public Guid? ItemId { get; set; }
-        public item? Item { get; set; }
+        public Item? Item { get; set; }
         public Package? Package { get; set; }
         public Guid? PackageId { get; set; }
         public bool? IsPackage { get; set; }=false;

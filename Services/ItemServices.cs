@@ -17,11 +17,11 @@ namespace Deli.Services;
 
 public interface IItemServices
 {
-Task<(item? item, string? error)> Create(ItemForm itemForm, string language,Guid id);
+Task<(Item? item, string? error)> Create(ItemForm itemForm, string language,Guid id);
 Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, string language);
 Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language);
 Task<(ItemDto? item, string? error)> Update(Guid id , ItemUpdate itemUpdate, string language);
-Task<(item? item, string? error)> Delete(Guid id, string language);
+Task<(Item? item, string? error)> Delete(Guid id, string language);
 Task<(Wishlist? wishlist, string? error)> AddOrRemoveItemToWishlist(Guid itemId,Guid userId, string language);
 Task<(ICollection<ItemDto>? items,int? count, string? error)> GetMyWishlist(Guid userId, string language);
 Task<(Liked? liked, string? error)> AddOrRemoveItemToLiked(Guid itemId, Guid userId, string language);
@@ -54,7 +54,7 @@ public class ItemServices : IItemServices
     }
     
 
-    public async Task<(item? item, string? error)> Create(ItemForm itemForm, string language,Guid id)
+    public async Task<(Item? item, string? error)> Create(ItemForm itemForm, string language,Guid id)
     {       var user = await _repositoryWrapper.User.Get(i => i.Id == id);
         if (user == null)
         {
@@ -70,7 +70,7 @@ public class ItemServices : IItemServices
                 ErrorResponseException.GenerateLocalizedResponse("Item already exists", "العنصر موجود بالفعل",
                     language));
         }
-        var item = _mapper.Map<item>(itemForm);
+        var item = _mapper.Map<Item>(itemForm);
         var hashtags = Regex.Matches(itemForm.Description, @"(?<=#)\w+")
             .Select(m => m.Value)
             .Distinct()
@@ -400,7 +400,7 @@ public class ItemServices : IItemServices
         }
     
 
-   public async Task<(item? item, string? error)> Delete(Guid id, string language)
+   public async Task<(Item? item, string? error)> Delete(Guid id, string language)
     {
         var item = await _repositoryWrapper.Item.Get(x => x.Id == id);
         if (item == null)
