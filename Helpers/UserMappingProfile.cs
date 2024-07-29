@@ -227,7 +227,7 @@ CreateMap<Category, CategoryDto>().ForMember(dest=>dest.Image,
     
 CreateMap<CategoryForm,Category>();
 CreateMap<CategoryUpdate,Category>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Item, ItemDto>()
+CreateMap<item, ItemDto>()
     .ForMember(dest => dest.MainImage, opt => opt.MapFrom(src => Utils.Util.Url + src.MainImage))
     .ForMember(dist => dist.imaages,
         opt => opt.MapFrom(src =>
@@ -252,8 +252,8 @@ CreateMap<Item, ItemDto>()
     //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
     
     
-CreateMap<ItemForm,Item>();
-CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<ItemForm,item>();
+CreateMap<ItemUpdate,item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Inventory, InventoryDto>().ForMember(dest => dest.GovernorateName,
     opt => opt.MapFrom(src => src.Governorate.Name))
     .ForMember(dest => dest.EnName,

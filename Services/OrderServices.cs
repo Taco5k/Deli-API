@@ -201,39 +201,36 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Cart not found", "السلة غير موجودة", language));
         
-        foreach (var orderItemForm in cart.CartOrderDto)
+        foreach (var cartOrderDto in cart.CartOrderDto)
         {
-            var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItemForm.ItemId);
-            var package =
-                await _repositoryWrapper.Package.Get(x => x.Id == orderItemForm.ItemId, i => i.Include(s => s.Items));
+            var item = await _repositoryWrapper.Item.Get(x => x.Id == cartOrderDto.ItemId);
+            var package = await _repositoryWrapper.Package.Get(x => x.Id == cartOrderDto.ItemId, i => i.Include(s => s.Items));
             if (item == null && package == null)
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found",
                         "احد المنتجات غير موجود", language));
 
-
+            
             if (package != null)
             {
-                var mappedPackage = _mapper.Map<PackageDto>(package);
-                if (package.IsActive == false)
-                    return (null,
-                        ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة",
-                            language));
+                (bool packageIsValid, string errMsg) = await _repositoryWrapper.Package.IsPackageValidForOrderCreation(package.Id, language, cartOrderDto.Quantity);
+                if (!packageIsValid)
+                    return (null, errMsg);
                 foreach (var i in package.Items)
                 {
-                    if(i.IsActive==false) continue;
-                    if (i.Quantity < orderItemForm.Quantity)
+                    if(!i.IsActive) continue;
+                    if (i.Quantity < cartOrderDto.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
                     bool check = false;
-                    var ListOfInventorys = new List<Guid?>();
-                    int? Quantity = orderItemForm.Quantity;
+                    var inventories = new List<Guid?>();
+                    int? Quantity = cartOrderDto.Quantity;
                     do
                     {
-                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,ListOfInventorys);
-                        ListOfInventorys.Add(resualt.inventoryId);
+                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,inventories);
+                        inventories.Add(resualt.inventoryId);
                         if (resualt.inventoryId == null)
                             return (null,
                                 ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
@@ -254,7 +251,7 @@ public class OrderServices : IOrderServices
 
                 var orderItem = new OrderItem();
                 orderItem.PackageId = package.Id;
-                orderItem.Quantity = orderItemForm.Quantity;
+                orderItem.Quantity = cartOrderDto.Quantity;
                 orderItem.OrderId = order.Id;
                 orderItem.ItemPrice = package.Price;
                 orderItem.IsPackage = true;
@@ -268,14 +265,14 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The item {item.Name} is not active , please remove it from the cart ",
                             $"العنصر {item.ArName} غير متاح", language));
-                if (item.Quantity < orderItemForm.Quantity)
+                if (item.Quantity < cartOrderDto.Quantity)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
                 bool check = false;
                 var ListOfInventorys = new List<Guid?>();
-                int? Quantity = orderItemForm.Quantity;
+                int? Quantity = cartOrderDto.Quantity;
                 do
                 {
                     var resualt = await GetInventorysForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
@@ -305,7 +302,7 @@ public class OrderServices : IOrderServices
 
                 var orderItem = new OrderItem();
                 orderItem.ItemId = item.Id;
-                orderItem.Quantity = orderItemForm.Quantity;
+                orderItem.Quantity = cartOrderDto.Quantity;
                 orderItem.OrderId = order.Id;
                 orderItem.ItemPrice = item.Price;
 
@@ -472,7 +469,7 @@ public class OrderServices : IOrderServices
 
 
 
-        var itemsToUpdate = new List<Item>();
+        var itemsToUpdate = new List<item>();
         var packagesToUpdate = new List<Package>();
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 

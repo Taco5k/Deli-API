@@ -1,6 +1,6 @@
 namespace Deli.Entities
 {
-    public class Item : BaseEntity<Guid>
+    public class item : BaseEntity<Guid>
     {
         public string? Name { get; set; }
         public string? ArName { get; set; }
@@ -14,7 +14,7 @@ namespace Deli.Entities
         public string? MainImage { get; set; }
         public string[] imaages { get; set; }
         public double? Price { get; set; }
-        public bool? IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = true;
         public double? SalePrice { get; set; }
         public double? SalePercintage { get; set; }
         public float? AvgRating { get; set; }

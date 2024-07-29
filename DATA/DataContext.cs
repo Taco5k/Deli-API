@@ -45,7 +45,7 @@ public DbSet<OrderItem> OrderItems { get; set; }
 public DbSet<Order> Orders { get; set; }
 public DbSet<Address> Addresss { get; set; }
 public DbSet<Category> Categorys { get; set; }
-public DbSet<Item> Items { get; set; }
+public DbSet<item> Items { get; set; }
 public DbSet<Inventory> Inventorys { get; set; }
 public DbSet<Governorate> Governorates { get; set; }
 public DbSet<Message> Messages { get; set; }

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Deli.Repository
 {
 
-    public class ItemRepository : GenericRepository<Item , Guid> , IItemRepository
+    public class ItemRepository : GenericRepository<item , Guid> , IItemRepository
     {
         public ItemRepository(DataContext context, IMapper mapper) : base(context, mapper)
         {

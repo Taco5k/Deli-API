@@ -15,7 +15,7 @@ namespace Deli.Entities
         public int? TimesSold { get; set; }=0;
         
         
-        public List<Item>? Items { get; set; }
+        public List<item>? Items { get; set; }
         public double? LatestBundlePrice { get; set; }=0;
         public List<Guid>? InActiveItems { get; set; }
         public double? Price { get; set; }

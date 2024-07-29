@@ -6,7 +6,7 @@ namespace Deli.Entities
         public string? ArName { get; set; }
         public Guid? GovernorateId { get; set; }
         public Governorate? Governorate { get; set; }
-        public List<Item>? Items { get; set; }
+        public List<item>? Items { get; set; }
         //public List<InventoryItem>? InventoryItems { get; set; }
 
     }
