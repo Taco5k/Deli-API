@@ -39,7 +39,8 @@ public interface IOrderServices
     Task<FinancialReport> CreateFinancialReport();
     //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
 
-    Task<(Order? order, string? error)> CreateOrderByCashier(OrderForm form , Guid userId, string language);
+    Task<(Order? order, string? error)> CreateOrderByCashier(CashierOrderForm form, Guid userId, string language);
+    Task<(Order? order, string? error)> UpdateOrderByCashier(CashierOrderForm form, Guid userId, string language);
 }
 
 public class OrderServices : IOrderServices
@@ -210,6 +211,55 @@ public class OrderServices : IOrderServices
                     ErrorResponseException.GenerateLocalizedResponse("One of the Items is not found",
                         "احد المنتجات غير موجود", language));
             
+            if (package != null)
+            {
+                var mappedPackage = _mapper.Map<PackageDto>(package);
+                if (package.IsActive == false)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة",
+                            language));
+                foreach (var i in package.Items)
+                {
+                    if(i.IsActive==false) continue;
+                    if (i.Quantity < cartOrderDto.Quantity)
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse(
+                                $"The quantity for '{package.Name}' is not available ",
+                                $"الكمية غير متوفرة ل{package.ArName}", language));
+                    bool check = false;
+                    var ListOfInventorys = new List<Guid?>();
+                    int? Quantity = cartOrderDto.Quantity;
+                    do
+                    {
+                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,ListOfInventorys);
+                        ListOfInventorys.Add(resualt.inventoryId);
+                        if (resualt.inventoryId == null)
+                            return (null,
+                                ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
+                                    "حصل خطأ في انشاء الطلب", language));
+                        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                            x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
+                        Quantity = resualt.QuantityNeeded;
+                        if(resualt.QuantityNeeded==0)
+                            check = true;
+                        if (resualt.IsOuterDelivery)
+                            IsOuterDelivery = true;
+                        
+                        
+                    } while (!check);
+                }
+
+               
+
+                var orderItem = new OrderItem();
+                orderItem.PackageId = package.Id;
+                orderItem.Quantity = cartOrderDto.Quantity;
+                orderItem.OrderId = order.Id;
+                orderItem.ItemPrice = package.Price;
+                orderItem.IsPackage = true;
+                totalPrice += orderItem.Quantity * (decimal)(package.Price ?? 0.0);
+                await _repositoryWrapper.OrderItem.Add(orderItem);
+            } 
             else
             {
                 if (item.IsActive == false)
@@ -933,16 +983,8 @@ public class OrderServices : IOrderServices
         return report;
     }
 
-    public async Task<(Order? order, string? error)> CreateOrderByCashier(OrderForm form, Guid userId, string language)
+    public async Task<(Order? order, string? error)> CreateOrderByCashier(CashierOrderForm form, Guid userId, string language)
     {
-        
-        if (form.GovernorateId != null && form.GovernorateId != Guid.Empty)
-        {
-            var gov = await _repositoryWrapper.Governorate.Get(e => e.Id == form.GovernorateId);
-            if (gov == null)
-                return (null, ErrorResponseException.GenerateLocalizedResponse("Gov not found", "المحافظة غير موجودة", language));
-        }
-
         var user = await _repositoryWrapper.User.Get(e => e.Id == userId);
         if (user == null)
             return (null,
@@ -955,6 +997,21 @@ public class OrderServices : IOrderServices
 
         decimal totalPrice = 0;
 
+        foreach (var id in form.ItemsIds)
+        {
+            var item = await _context.Items.FirstOrDefaultAsync(e => e.Id == id && !e.Deleted);
+            var package = await _context.Packages.FirstOrDefaultAsync(e => e.Id == id && !e.Deleted);
+            if (item == null && package == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse(
+                        "Item or package not found",
+                        "احد المنتجات غير موجودة", language));
+            if (package != null)
+            {
+                
+            }
+        }
+
         var addedOrder = await _repositoryWrapper.Order.Add(order);
         if (addedOrder == null)
             return (null,
@@ -962,6 +1019,11 @@ public class OrderServices : IOrderServices
                     language));
 
         //TODO
+        throw new NotImplementedException();
+    }
+
+    public async Task<(Order? order, string? error)> UpdateOrderByCashier(CashierOrderForm form, Guid userId, string language)
+    {
         throw new NotImplementedException();
     }
     /*   public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)

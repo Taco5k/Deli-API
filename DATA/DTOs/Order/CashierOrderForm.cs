@@ -19,6 +19,9 @@ public class CashierOrderForm
     [Required]
     public string? LastName { get; set; }
 
+    [MinLength(1)]
+    public List<Guid> ItemsIds { get; set; }
+
     public string? Note { get; set; }
     public string? Phone { get; set; }
 }

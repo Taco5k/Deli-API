@@ -77,8 +77,9 @@ namespace Deli.Controllers
         [HttpGet("CreateFinancialReport")]
         public async Task<ActionResult<string>> CreateFinancialReport([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.CreateFinancialReport());
 
-        [HttpPost("create-order-by-cashier")]
-        public async Task<ActionResult<OrderDto>> CreateOrderByCashier([FromBody] OrderForm form) =>
+        [Authorize(Roles = "superadmin,admin")]
+        [HttpPost("CreateByCashier")]
+        public async Task<ActionResult<OrderDto>> CreateByCashier([FromBody] CashierOrderForm form) =>
             Ok(await _orderServices.CreateOrderByCashier(form, Id, Language));
     }
 }
