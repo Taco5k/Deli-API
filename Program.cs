@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Security.Claims;
+using Deli.DATA;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,7 @@ using Serilog;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using Deli.Extensions;
 using Deli.Helpers;
+using Microsoft.EntityFrameworkCore;
 using ConfigurationProvider = Deli.Helpers.ConfigurationProvider;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -102,7 +104,42 @@ app.UseCors("AllowLocalhost");
        // app.UseMiddleware<CustomUnauthorizedMiddleware>();
         //app.UseMiddleware<CustomPayloadTooLargeMiddleware>();
         app.UseRouting();
-        app.UseAuthentication();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity.IsAuthenticated)
+    {
+        var dbContext = context.RequestServices.GetRequiredService<DataContext>();
+        var userId = Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier));
+        var user = await dbContext.Users.Where(e => !e.Deleted && e.Id == userId).FirstOrDefaultAsync();
+
+        if (user == null)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsync("Unauthorized");
+            return;
+        }
+
+        if (user.IsLocked)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsync("Account is locked");
+            return;
+        }
+
+        if (user.OTPrequired == true)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsync("Please verify your OTP");
+            return;
+        }
+    }
+    await next.Invoke();
+});
+        
+
         app.UseAuthorization();
         app.UseStaticFiles();
         app.MapControllers();
