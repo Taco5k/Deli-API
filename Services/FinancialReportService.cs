@@ -84,8 +84,8 @@ namespace Deli.Services
                 {
                     foreach (var transaction in transactions)
                     {
-                        totalSales += transaction.Quantity * (decimal)item.Price.GetValueOrDefault();
-                        totalProfit += transaction.Quantity * ((decimal)item.Price.GetValueOrDefault() - (decimal)item.Price.GetValueOrDefault());
+                        totalSales += transaction.Quantity * (decimal)item.Price;
+                        totalProfit += transaction.Quantity * ((decimal)item.Price - (decimal)item.Price);
                     }
                 }
             }

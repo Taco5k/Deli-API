@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.CashierOrderLog;
 using Deli.Entities;
 using Deli.Helpers;
 using Deli.Services;
@@ -79,7 +80,7 @@ namespace Deli.Controllers
 
         [Authorize(Roles = "superadmin,admin")]
         [HttpPost("CreateByCashier")]
-        public async Task<ActionResult<OrderDto>> CreateByCashier([FromBody] CashierOrderForm form) =>
+        public async Task<ActionResult<OrderDto>> CreateByCashier([FromBody] CashierOrderFormDto form) =>
             Ok(await _orderServices.CreateOrderByCashier(form, Id, Language));
     }
 }

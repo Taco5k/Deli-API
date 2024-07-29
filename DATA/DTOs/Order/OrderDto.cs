@@ -47,5 +47,7 @@ namespace Deli.DATA.DTOs
 
         public Guid? CashierId { get; set; }
         public string? CashierFullName { get; set; }
+        public decimal? CashierTotalPaidPrice { get; set; }
+        //public bool?  { get; set; }
     }
 }

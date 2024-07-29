@@ -13,7 +13,7 @@ namespace Deli.Entities
         public Dictionary<string, string> AdditionalInfo{ get; set; }
         public string? MainImage { get; set; }
         public string[] imaages { get; set; }
-        public double? Price { get; set; }
+        public double Price { get; set; }
         public bool IsActive { get; set; } = true;
         public double? SalePrice { get; set; }
         public double? SalePercintage { get; set; }

@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using Deli.DATA;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.Cart;
+using Deli.DATA.DTOs.CashierOrderLog;
 using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Helpers.OneSignal;
@@ -39,8 +40,7 @@ public interface IOrderServices
     Task<FinancialReport> CreateFinancialReport();
     //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
 
-    Task<(Order? order, string? error)> CreateOrderByCashier(CashierOrderForm form, Guid userId, string language);
-    Task<(Order? order, string? error)> UpdateOrderByCashier(CashierOrderForm form, Guid userId, string language);
+    Task<(OrderDto? order, string? error)> CreateOrderByCashier(CashierOrderFormDto form, Guid userId, string language);
 }
 
 public class OrderServices : IOrderServices
@@ -309,7 +309,7 @@ public class OrderServices : IOrderServices
                 orderItem.ItemPrice = item.Price;
 
 
-                totalPrice += orderItem.Quantity * (decimal)(item.Price ?? 0.0);
+                totalPrice += orderItem.Quantity * (decimal)(item.Price);
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
         }
@@ -963,9 +963,9 @@ public class OrderServices : IOrderServices
             {
                 foreach (var transaction in transactions)
                 {
-                    totalSales += transaction.Quantity * (decimal)item.Price.GetValueOrDefault();
+                    totalSales += transaction.Quantity * (decimal)item.Price;
                     totalProfit += transaction.Quantity *
-                                   ((decimal)item.Price.GetValueOrDefault() - (decimal)item.Price.GetValueOrDefault());
+                                   ((decimal)item.Price - (decimal)item.Price);
                 }
             }
         }
@@ -983,12 +983,18 @@ public class OrderServices : IOrderServices
         return report;
     }
 
-    public async Task<(Order? order, string? error)> CreateOrderByCashier(CashierOrderForm form, Guid userId, string language)
+    public async Task<(OrderDto? order, string? error)> CreateOrderByCashier(CashierOrderFormDto form, Guid userId, string language)
     {
         var user = await _repositoryWrapper.User.Get(e => e.Id == userId);
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+
+        var inventory = await _context.Inventorys.Where(e => e.Id == user.InventoryId).FirstOrDefaultAsync();
+        if (inventory == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You don't have an inventory", "أنت لا تمتلك مخزن",
+                    language));
 
         var order = _mapper.Map<Order>(form);
         order.CashierId = userId;
@@ -997,35 +1003,96 @@ public class OrderServices : IOrderServices
 
         decimal totalPrice = 0;
 
-        foreach (var id in form.ItemsIds)
+        foreach (var itemForm in form.items)
         {
-            var item = await _context.Items.FirstOrDefaultAsync(e => e.Id == id && !e.Deleted);
-            var package = await _context.Packages.FirstOrDefaultAsync(e => e.Id == id && !e.Deleted);
+            var item = await _context.Items.FirstOrDefaultAsync(e => e.Id == itemForm.ItemId);
+            var package = await _context.Packages.FirstOrDefaultAsync(e => e.Id == itemForm.ItemId);
+            
             if (item == null && package == null)
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse(
                         "Item or package not found",
                         "احد المنتجات غير موجودة", language));
-            if (package != null)
+
+            if (item != null)
             {
+                if (!item.IsActive)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse(
+                            $"The item {item.Name} is not active , please remove it from the cart ",
+                            $"العنصر {item.ArName} غير متاح", language));
+                if (item.Quantity < itemForm.Quantity)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse(
+                            $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
+                            language));
                 
+                totalPrice += (decimal)item.Price*itemForm.Quantity;
+                item.Quantity -= itemForm.Quantity;
+                _context.Items.Update(item);
+                order.OrderItem.Add(new OrderItem()
+                {
+                    OrderId = order.Id,
+                    ItemId = item.Id,
+                    Quantity = itemForm.Quantity,
+                });
+            }
+            else
+            {
+                if (!package.IsActive)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة",
+                            language));
+                foreach (var packageItem in package.Items)
+                {
+                    if (!packageItem.IsActive) continue;
+                    if (packageItem.Quantity < itemForm.Quantity)
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse(
+                                $"The quantity for '{package.Name}' is not available ",
+                                $"الكمية غير متوفرة ل{package.ArName}", language));
+                    
+                    totalPrice += itemForm.Quantity * (decimal)packageItem.Price;
+                    packageItem.Quantity -= itemForm.Quantity;
+                    _context.Update(packageItem);
+                }
+                order.OrderItem.Add(new OrderItem()
+                {
+                    PackageId = itemForm.ItemId
+                });
             }
         }
 
-        var addedOrder = await _repositoryWrapper.Order.Add(order);
-        if (addedOrder == null)
+        if (form.PaidPrice > order.TotalPrice)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Paid price is more than total price", "المبلغ المدفوع أكثر من المبلغ الكلي", language));
+        order.CashierOrderLogs.Add(new CashierOrderLog()
+        {
+            OrderId = order.Id,
+            Date = DateTime.UtcNow,
+            TotalPaidPrice = form.PaidPrice
+        });
+        order.IsCashierOrderCompleted = totalPrice == form.PaidPrice;
+        order.CashierTotalPaidPrice = form.PaidPrice;
+
+        try
+        {
+            await _context.Orders.AddAsync(order);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception e)
+        {
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Order", "خطأ في انشاء الطلب",
                     language));
+        }
 
+        var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
+        return (orderDto, null);
         //TODO
         throw new NotImplementedException();
     }
 
-    public async Task<(Order? order, string? error)> UpdateOrderByCashier(CashierOrderForm form, Guid userId, string language)
-    {
-        throw new NotImplementedException();
-    }
     /*   public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)
        {
            var (carts, totalCount) = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
