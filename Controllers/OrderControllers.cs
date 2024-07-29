@@ -4,6 +4,7 @@ using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Helpers;
 using Deli.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Deli.Controllers
 {
@@ -21,18 +22,16 @@ namespace Deli.Controllers
         
         [HttpGet]
         public async Task<ActionResult<List<OrderDto>>> GetAll([FromQuery] OrderFilter filter) => Ok(await _orderServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
-
         
         [HttpGet("{id}")]
         public async Task<ActionResult<OrderDto>> GetById(Guid id) => Ok(await _orderServices.GetById(id,Language));
+        
         [HttpPost]
         public async Task<ActionResult<Order>> Create([FromBody] OrderForm orderForm) => Ok(await _orderServices.Create(orderForm,Id,Language));
 
         
        /* [HttpPut("{id}")]
         public async Task<ActionResult<Order>> Update([FromBody] OrderUpdate orderUpdate, Guid id) => Ok(await _orderServices.Update(id , orderUpdate,Language));*/
-
-        
         [HttpDelete("{id}")]
         public async Task<ActionResult<Order>> Delete(Guid id) =>  Ok( await _orderServices.Delete(id,Language));
         [HttpPut("ChangeStatus/{id}")]

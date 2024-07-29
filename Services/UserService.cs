@@ -77,7 +77,7 @@ namespace Deli.Services
 
             var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
             var TokenDto = _mapper.Map<UserDto>(user);
-            userDto.Token = _tokenService.CreateToken(userDto, role);
+            userDto.Token = _tokenService.CreateToken(user);
             return (userDto, null);
         }
 
@@ -243,7 +243,7 @@ namespace Deli.Services
                 user = await _repositoryWrapper.User.Update(user, user.Id);
                 var userdto = _mapper.Map<UserDto>(user);
                 var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
-                userdto.Token = _tokenService.CreateToken(userdto, role);
+                userdto.Token = _tokenService.CreateToken(user);
                 return (userdto, null);
             }
 
@@ -329,7 +329,7 @@ namespace Deli.Services
             }
 
             var userDto = _mapper.Map<UserDto>(user);
-            userDto.Token = _tokenService.CreateToken(userDto, user.Role);
+            userDto.Token = _tokenService.CreateToken(user);
             return (userDto, null);
         }
     }

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Deli.DATA.DTOs.User;
 using Deli.Entities;
+using Deli.Extensions;
 using Deli.Interface;
 using Microsoft.IdentityModel.Tokens;
 
@@ -17,21 +18,18 @@ public class TokenService : ITokenService
         _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["TokenKey"]));
     }
 
-    public string CreateToken(UserDto user, Role role)
+    //public string CreateToken(UserDto user, Role role)
+    public string CreateToken(AppUser user)
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.NameId, user.Id.ToString()),
-            // add role Claim
-            new("id", user.Id.ToString()),
-            new(ClaimTypes.Role, role.Name),
-            new("Role", role.Name)
-
-            // new Claim(JwtRegisteredClaimNames., user.Email.ToString()),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Role, user.StaticRole.ToString())
         };
+        if (user.RoleId != null && user.RoleId != Guid.Empty)
+            claims.Add(new Claim("DynamicRoleId", user.RoleId.ToString()));
 
         var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
-
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),

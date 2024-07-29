@@ -91,6 +91,7 @@ namespace Deli.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("FullName")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid?>("GovernorateId")
@@ -102,13 +103,13 @@ namespace Deli.Migrations
                     b.Property<Guid?>("InventoryId")
                         .HasColumnType("uuid");
 
-                    b.Property<bool?>("IsActive")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<bool?>("IsLocked")
+                    b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
 
-                    b.Property<bool?>("IsSubbedToNews")
+                    b.Property<bool>("IsSubbedToNews")
                         .HasColumnType("boolean");
 
                     b.Property<bool?>("IsUser")
@@ -117,10 +118,11 @@ namespace Deli.Migrations
                     b.Property<string>("OTP")
                         .HasColumnType("text");
 
-                    b.Property<bool?>("OTPrequired")
+                    b.Property<bool>("OTPrequired")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Password")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
@@ -136,6 +138,8 @@ namespace Deli.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AddressId");
 
                     b.HasIndex("GovernorateId");
 
@@ -1471,6 +1475,10 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
+                    b.HasOne("Deli.Entities.Address", "Address")
+                        .WithMany()
+                        .HasForeignKey("AddressId");
+
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
                         .WithMany()
                         .HasForeignKey("GovernorateId");
@@ -1482,6 +1490,8 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId");
+
+                    b.Navigation("Address");
 
                     b.Navigation("Governorate");
 

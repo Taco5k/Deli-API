@@ -14,11 +14,14 @@ namespace Deli.Services;
 public interface IOrderServices
 {
     Task<(Order? order, string? error)> Create(OrderForm orderForm , Guid UserId, string language);
+    
     Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter, string language);
+    
     Task<(OrderDto? order, string? error)> GetById(Guid id, string language);
 
     Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId,
         string language);
+    
     Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language);
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
@@ -980,6 +983,7 @@ public class OrderServices : IOrderServices
 
     public async Task<(Order? order, string? error)> CreateOrderByCashier(OrderForm form, Guid userId, string language)
     {
+        
         if (form.GovernorateId != null && form.GovernorateId != Guid.Empty)
         {
             var gov = await _repositoryWrapper.Governorate.Get(e => e.Id == form.GovernorateId);
@@ -994,6 +998,17 @@ public class OrderServices : IOrderServices
 
         var order = _mapper.Map<Order>(form);
         order.CashierId = userId;
+        order.OrderStatus = OrderStatus.Accepted;
+        order.OrderNumber = GenerateOrderNumber();
+
+        decimal totalPrice = 0;
+
+        var addedOrder = await _repositoryWrapper.Order.Add(order);
+        if (addedOrder == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Order", "خطأ في انشاء الطلب",
+                    language));
+
         //TODO
         throw new NotImplementedException();
     }

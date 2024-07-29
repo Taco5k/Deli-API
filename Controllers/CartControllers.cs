@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Deli.Controllers
 {
     [ServiceFilter(typeof(AuthorizeActionFilter))]
-
     public class CartController : BaseController
     {
         private readonly ICartService _service;
