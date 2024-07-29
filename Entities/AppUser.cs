@@ -15,6 +15,8 @@ namespace Deli.Entities
         public Address? Address { get; set; }
         public Guid? AddressId { get; set; }
         public ICollection<Address>? Addresses { get; set; }
+
+        public Cart Cart { get; set; }
         
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }

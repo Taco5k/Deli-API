@@ -8,6 +8,10 @@ namespace Deli.DATA.DTOs
 
     public class OrderForm
     {
+        [JsonIgnore]
+        [BindNever]
+        public Guid? UserId { get; set; }
+        
         public DateTime? OrderDate { get; set; } = DateTime.UtcNow;
         public string? Note { get; set; }
         //[Required] public List<OrderItemForm> ItemId { get; set; }
@@ -23,7 +27,7 @@ namespace Deli.DATA.DTOs
         [Required]
         public double? Longitude { get; set; }
         [Required]
-        public Guid? GovernorateId { get; set; }
+        public Guid GovernorateId { get; set; }
         //public string? GovernorateName{ get; set; }
         [Required]
         public string? Email { get; set; }

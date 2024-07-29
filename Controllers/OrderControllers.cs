@@ -25,10 +25,14 @@ namespace Deli.Controllers
         
         [HttpGet("{id}")]
         public async Task<ActionResult<OrderDto>> GetById(Guid id) => Ok(await _orderServices.GetById(id,Language));
-        
+
         [Authorize(Roles = "user")]
         [HttpPost]
-        public async Task<ActionResult<Order>> Create([FromBody] OrderForm orderForm) => Ok(await _orderServices.Create(orderForm,Id,Language));
+        public async Task<ActionResult<Order>> Create([FromBody] OrderForm form)
+        {
+            form.UserId = Id;
+            return Ok(await _orderServices.Create(form,Language));  
+        } 
 
         
        /* [HttpPut("{id}")]

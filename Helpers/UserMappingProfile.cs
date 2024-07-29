@@ -185,9 +185,10 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
     .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
-        
-    
-CreateMap<OrderForm,Order>();
+
+
+CreateMap<OrderForm, Order>()
+    .ForMember(e => e.OrderStatus, opt => opt.MapFrom(src => OrderStatus.Pending));
 CreateMap<OrderUpdate,Order>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<OrderItem, OrderItemDto>()
     .ForMember(dest=>dest.Id,opt=>opt.MapFrom(src=>src.Id))

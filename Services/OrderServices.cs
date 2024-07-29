@@ -1,4 +1,5 @@
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Deli.DATA;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.Cart;
@@ -13,7 +14,7 @@ namespace Deli.Services;
 
 public interface IOrderServices
 {
-    Task<(Order? order, string? error)> Create(OrderForm orderForm , Guid UserId, string language);
+    Task<(Order? order, string? error)> Create(OrderForm form, string language);
     
     Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter, string language);
     
@@ -162,41 +163,43 @@ public class OrderServices : IOrderServices
     }
 
 
-    public async Task<(Order? order, string? error)> Create(OrderForm orderForm, Guid userId, string language)
+    public async Task<(Order? order, string? error)> Create(OrderForm form, string language)
     {
-        bool IsOuterDelivery = false;
-        var order = _mapper.Map<Order>(orderForm);
-        order.UserId = userId;
-        order.DateOfAccepted = null;
-        var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
-        if (governorate == null)
+        if (await _context.Governorates.AnyAsync(e => e.Id == form.GovernorateId && !e.Deleted))
             return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير موجودة", language));
-
-        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+                ErrorResponseException.GenerateLocalizedResponse("Gov not found", "المحافظة غير موجودة", language));
+        
+        var user = await _context.Users.FirstOrDefaultAsync(e => e.Id == form.UserId && !e.Deleted);
         if (user == null)
             return (null,
-                ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
-        if (user.IsLocked == true)
-            return (null, ErrorResponseException.GenerateLocalizedResponse("User is locked", "الحساب متوقف", language));
-        order.OrderStatus = OrderStatus.Pending;
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجودة", language));
+        
+        bool IsOuterDelivery = false;
+        
+        var order = _mapper.Map<Order>(form);
         order.OrderNumber = GenerateOrderNumber();
 
-        var addedOrder = await _repositoryWrapper.Order.Add(order);
-        if (addedOrder == null)
+        try
+        {
+            await _context.Orders.AddAsync(order);
+        }
+        catch (Exception e)
+        {
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Order", "خطأ في انشاء الطلب",
                     language));
+        }
 
         decimal totalPrice = 0;
         decimal deliveryPrice = 0;
-        var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
-        if (carts.data == null || !carts.data.Any())
-        {
-            return (null, ErrorResponseException.GenerateLocalizedResponse("Cart Not Found", "السلة غير موجودة", language));
-        }
 
-        var cart = carts.data.FirstOrDefault();
+        var cart = await _context.Carts
+            .Where(e => e.UserId == user.Id)
+            .ProjectTo<CartDto>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
+        if (cart == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Cart not found", "السلة غير موجودة", language));
         
         foreach (var orderItemForm in cart.CartOrderDto)
         {
@@ -252,7 +255,7 @@ public class OrderServices : IOrderServices
                 var orderItem = new OrderItem();
                 orderItem.PackageId = package.Id;
                 orderItem.Quantity = orderItemForm.Quantity;
-                orderItem.OrderId = addedOrder.Id;
+                orderItem.OrderId = order.Id;
                 orderItem.ItemPrice = package.Price;
                 orderItem.IsPackage = true;
                 totalPrice += orderItem.Quantity * (decimal)(package.Price ?? 0.0);
@@ -292,7 +295,7 @@ public class OrderServices : IOrderServices
                         
                 } while (!check);
                 
-                var date = orderForm.OrderDate;
+                var date = form.OrderDate;
                 var sale = await _repositoryWrapper.Sale.Get(s =>
                     s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
                 if (sale != null)
@@ -303,7 +306,7 @@ public class OrderServices : IOrderServices
                 var orderItem = new OrderItem();
                 orderItem.ItemId = item.Id;
                 orderItem.Quantity = orderItemForm.Quantity;
-                orderItem.OrderId = addedOrder.Id;
+                orderItem.OrderId = order.Id;
                 orderItem.ItemPrice = item.Price;
 
 
@@ -312,9 +315,9 @@ public class OrderServices : IOrderServices
             }
         }
 
-        if (orderForm.CouponCode != null)
+        if (form.CouponCode != null)
         {
-            var (discount, error) = await CheckCoupon(orderForm.CouponCode, userId,language);
+            var (discount, error) = await CheckCoupon(form.CouponCode, user.Id,language);
             if (error != null)
                 return (null, error);
             var oldTotalPrice = totalPrice;
@@ -323,7 +326,7 @@ public class OrderServices : IOrderServices
             
         }
 
-        deliveryPrice = await GetDeliveryPrice(orderForm.GovernorateId, IsOuterDelivery);
+        deliveryPrice = await GetDeliveryPrice(form.GovernorateId, IsOuterDelivery);
         order.DeliveryPrice = deliveryPrice;
         order.TotalPrice = totalPrice + deliveryPrice;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
@@ -332,13 +335,13 @@ public class OrderServices : IOrderServices
                 ErrorResponseException.GenerateLocalizedResponse("Error in creating order", "خطأ في انشاء الطلب الطلب",
                     language));
       
-        var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == orderForm.CouponCode);
+        var coupon= await _repositoryWrapper.Coupon.Get(x => x.Code == form.CouponCode);
         if (coupon != null)
         {
             await _repositoryWrapper.UsedCoupon.Add(new UsedCoupon()
             {
                 CouponId=coupon.Id,
-                UserId=userId
+                UserId=user.Id
             });
             coupon.UsageCount++;
             await _repositoryWrapper.Coupon.Update(coupon);
