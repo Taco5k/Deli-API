@@ -8,7 +8,7 @@ namespace Deli.Controllers;
 [Route("api/[controller]")]
 public abstract class BaseController : ControllerBase
 {
-    protected Guid Id => Guid.TryParse(GetClaim("Id"), out var id) ? id : Guid.Empty;
+    protected Guid Id => Guid.TryParse(GetClaim(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     protected string Language =>  Request.Headers["Accept-Language"].ToString();
 
     protected string Role => GetClaim("Role");
