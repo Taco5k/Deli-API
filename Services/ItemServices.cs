@@ -641,7 +641,7 @@ public class ItemServices : IItemServices
             SalePrice = salePrice,
             StartDate = startDate,
             EndDate = endDate,
-            SalePercintage = (item.Price - salePrice) / item.Price * 100,
+            SalePercintage = (item.Price.GetValueOrDefault() - salePrice) / item.Price.GetValueOrDefault() * 100,
         };
 
         await _repositoryWrapper.Sale.Add(sale);
