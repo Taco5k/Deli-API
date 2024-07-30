@@ -219,6 +219,34 @@ namespace Deli.Migrations
                     b.ToTable("Carts");
                 });
 
+            modelBuilder.Entity("Deli.Entities.CashierOrderLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TotalPaidPrice")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("CashierOrderLogs");
+                });
+
             modelBuilder.Entity("Deli.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -880,6 +908,9 @@ namespace Deli.Migrations
                     b.Property<Guid?>("CashierId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("CashierTotalPaidPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal?>("CouponDiscount")
                         .HasColumnType("numeric");
 
@@ -915,6 +946,12 @@ namespace Deli.Migrations
 
                     b.Property<List<Guid>>("InventoryIds")
                         .HasColumnType("uuid[]");
+
+                    b.Property<bool>("IsCashierOrder")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("IsCashierOrderCompleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
                         .HasColumnType("text");
@@ -1289,7 +1326,7 @@ namespace Deli.Migrations
                     b.Property<double>("SalePercintage")
                         .HasColumnType("double precision");
 
-                    b.Property<double?>("SalePrice")
+                    b.Property<double>("SalePrice")
                         .HasColumnType("double precision");
 
                     b.Property<DateTime?>("StartDate")
@@ -1493,6 +1530,17 @@ namespace Deli.Migrations
                         .HasForeignKey("Deli.Entities.Cart", "UserId");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Deli.Entities.CashierOrderLog", b =>
+                {
+                    b.HasOne("Deli.Entities.Order", "Order")
+                        .WithMany("CashierOrderLogs")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Deli.Entities.Inventory", b =>
@@ -1732,6 +1780,8 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
+                    b.Navigation("CashierOrderLogs");
+
                     b.Navigation("Inventories");
 
                     b.Navigation("OrderItem");
