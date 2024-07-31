@@ -65,13 +65,14 @@ public class PackageServices : IPackageServices
     public async Task<(List<PackageDto> packages, int? totalCount, string? error)> GetAll(PackageFilter filter,
         string language, Guid? userId)
     {
-        var now = DateTime.Now;
+        var now = DateTime.UtcNow;
+        filter.ShowActiveOnly = true; //TODO fix query float division by zero problem
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
-            filter.ShowActiveOnly== null ||
+            filter.ShowActiveOnly == null ||
             (src.IsActive && 
             now >= src.StartDate && 
             now <= src.EndDate && 
-            !(src.Items.Any(item => item.Quantity < 1))),
+            !(src.Items.Any(item => item.Quantity <= 0))), // Adjusted condition to handle zero and negative quantities
             filter.PageNumber, filter.PageSize);
         foreach (var package in packages.data)
         {       
