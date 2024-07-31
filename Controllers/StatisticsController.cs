@@ -16,24 +16,55 @@ public class StatisticsController : BaseController
 
     [ProducesResponseType(typeof(StatisticsDto), 200)]
     [HttpGet]
-    public async Task<IActionResult> Get()
+    [ProducesResponseType(typeof(StatisticsDto), 200)]
+    [HttpGet]
+    public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     {
         var dto = new StatisticsDto();
-        
+
         var now = DateTime.UtcNow;
-        var todayStart = now.Date;
-        var weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
-        var monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
-        var monthEnd = monthStart.AddMonths(1).AddTicks(-1);
-    
+        DateTime todayStart;
+        DateTime weekStart;
+        DateTime monthStart;
+        DateTime monthEnd;
+
+        if (filter.NumDay.HasValue)
+        {
+            todayStart = new DateTime(now.Year, now.Month, filter.NumDay.Value).Date;
+            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
+            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
+            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
+        }
+        else if (filter.NumWeek.HasValue)
+        {
+            todayStart = now.Date;
+            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek + (filter.NumWeek.Value - 1) * 7);
+            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
+            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
+        }
+        else if (filter.NumMonth.HasValue)
+        {
+            todayStart = new DateTime(now.Year, filter.NumMonth.Value, 1);
+            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
+            monthStart = todayStart;
+            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
+        }
+        else
+        {
+            todayStart = now.Date;
+            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
+            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
+            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
+        }
+
         dto.NumNewUsers = await _dataContext.Users
             .Where(u => u.CreationDate >= weekStart)
             .CountAsync();
-    
+
         dto.NumTodayOrders = await _dataContext.Orders
             .Where(o => o.OrderDate >= todayStart)
             .CountAsync();
-    
+
         dto.NumOrderTypePending = await _dataContext.Orders
             .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Pending)
             .CountAsync();
@@ -52,23 +83,25 @@ public class StatisticsController : BaseController
         dto.NumOrderTypeRejected = await _dataContext.Orders
             .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Rejected)
             .CountAsync();
-        
+
         dto.ThisDayOrdersGraph = Enumerable.Range(0, 24)
             .Select(hour => _dataContext.Orders
                 .Count(o => o.OrderDate >= todayStart.AddHours(hour) && o.OrderDate < todayStart.AddHours(hour + 1)))
             .ToList();
         dto.ThisWeekOrdersGraph = Enumerable.Range(0, 7)
             .Select(dayOffset => _dataContext.Orders
-                .Count(o => o.OrderDate >= weekStart.AddDays(dayOffset) && o.OrderDate < weekStart.AddDays(dayOffset + 1)))
+                .Count(o => o.OrderDate >= weekStart.AddDays(dayOffset) &&
+                            o.OrderDate < weekStart.AddDays(dayOffset + 1)))
             .ToList();
         dto.ThisMonthOrdersGraph = Enumerable.Range(1, DateTime.DaysInMonth(todayStart.Year, todayStart.Month))
             .Select(day => _dataContext.Orders
                 .Count(o => o.OrderDate >= monthStart.AddDays(day - 1) && o.OrderDate < monthStart.AddDays(day)))
             .ToList();
-    
-        return Ok(dto);    
+
+        return Ok(dto);
     }
 }
+
 
 public class StatisticsDto
 {
@@ -86,4 +119,11 @@ public class StatisticsDto
     public List<int> ThisDayOrdersGraph { get; set; }
     public List<int> ThisWeekOrdersGraph { get; set; }
     public List<int> ThisMonthOrdersGraph { get; set; }
+}
+
+public class StatisticsFilter
+{
+    public int? NumMonth { get; set; }
+    public int? NumWeek { get; set; }
+    public int? NumDay { get; set; }
 }
