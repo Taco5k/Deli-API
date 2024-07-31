@@ -14,5 +14,6 @@ namespace Deli.DATA.DTOs
  
         public Guid? AddressId { get; set; }
         public long? OrderNumber { get; set; }
+        public bool? IsCashierOrder { get; set; }
     }
 }

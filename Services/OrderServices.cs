@@ -380,6 +380,7 @@ public class OrderServices : IOrderServices
                 (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
                 (filter.Note == null || x.Note.Contains(filter.Note)) &&
                 (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
+                (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
                 (filter.Rating == null || x.Rating >= filter.Rating)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
