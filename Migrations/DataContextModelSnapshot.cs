@@ -813,11 +813,9 @@ namespace Deli.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Image")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<List<string>>("Images")
-                        .IsRequired()
                         .HasColumnType("text[]");
 
                     b.Property<string>("Title")
