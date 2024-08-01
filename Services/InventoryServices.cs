@@ -44,6 +44,8 @@ public InventoryServices(
 public async Task<(Inventory? inventory, string? error)> Create(InventoryForm inventoryForm, string language)
 {
     var inventory = _mapper.Map<Inventory>(inventoryForm);
+    var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == inventory.GovernorateId);
+    if (governorate == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "لم يتم العثور على المحافظة", language));
     var result = await _repositoryWrapper.Inventory.Add(inventory);
     if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Inventory", "خطأ في انشاء المخزن", language));
     return (result, null);

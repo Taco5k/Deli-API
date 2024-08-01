@@ -57,6 +57,7 @@ services.AddScoped<IAddressServices, AddressServices>();
 services.AddScoped<ICategoryServices, CategoryServices>();
 services.AddScoped<IItemServices, ItemServices>();
 services.AddScoped<IInventoryServices, InventoryServices>();
+services.AddScoped<ModelValidation>();
 services.AddScoped<IGovernorateServices, GovernorateServices>();
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();

@@ -1,9 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Deli.Entities
 {
     public class FeedBack : BaseEntity<Guid>
     {
         public string? Fullname{ get; set; }
-        
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         

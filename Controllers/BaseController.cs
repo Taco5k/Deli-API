@@ -6,8 +6,10 @@ namespace Deli.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ServiceFilter(typeof(ModelValidation))]
 public abstract class BaseController : ControllerBase
 {
+    
     protected Guid Id => Guid.TryParse(GetClaim(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     protected string Language =>  Request.Headers["Accept-Language"].ToString();
 

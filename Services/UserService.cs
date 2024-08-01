@@ -256,9 +256,7 @@ namespace Deli.Services
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             var checknewsSubscribedUser = await _repositoryWrapper.NewsSubscribedUser.Get(u => u.UserId == userId);
             if (checknewsSubscribedUser != null) return (null, ErrorResponseException.GenerateLocalizedResponse("User already subscribed", "المستخدم مشترك بالفعل", language));
-            checknewsSubscribedUser = await _repositoryWrapper.NewsSubscribedUser.Get(u => u.Email == email);
-            if (checknewsSubscribedUser != null) return (null, ErrorResponseException.GenerateLocalizedResponse("Email already subscribed", "البريد الالكتروني مشترك بالفعل", language));
-            var newsSubscribedUser = new NewsSubscribedUser
+            checknewsSubscribedUser = await _repositoryWrapper.NewsSubscribedUser.Get(u => u.Email == email);            var newsSubscribedUser = new NewsSubscribedUser
             {
                 UserId = userId,
                 Email = email
