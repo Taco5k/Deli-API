@@ -11,6 +11,6 @@ namespace Deli.DATA.DTOs
         public string? Description { get; set; }
         public string? ArDescription { get; set; }
         public string? Image { get; set; }
-        public List<string?> Images {get; set;}
+        public List<string>? Images {get; set;}
     }
 }
