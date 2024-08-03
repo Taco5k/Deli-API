@@ -1375,6 +1375,47 @@ namespace Deli.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Transfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("FromInventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ToInventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromInventoryId");
+
+                    b.HasIndex("ToInventoryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Transfers");
+                });
+
             modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1703,6 +1744,54 @@ namespace Deli.Migrations
                         .HasForeignKey("ItemId1");
 
                     b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Transfer", b =>
+                {
+                    b.HasOne("Deli.Entities.Inventory", "FromInventory")
+                        .WithMany()
+                        .HasForeignKey("FromInventoryId");
+
+                    b.HasOne("Deli.Entities.Inventory", "ToInventory")
+                        .WithMany()
+                        .HasForeignKey("ToInventoryId");
+
+                    b.HasOne("Deli.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.OwnsMany("Deli.DATA.DTOs.OrderItemForm", "ItemOrders", b1 =>
+                        {
+                            b1.Property<Guid>("TransferId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<Guid>("ItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("TransferId", "Id");
+
+                            b1.ToTable("OrderItemForm");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransferId");
+                        });
+
+                    b.Navigation("FromInventory");
+
+                    b.Navigation("ItemOrders");
+
+                    b.Navigation("ToInventory");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>

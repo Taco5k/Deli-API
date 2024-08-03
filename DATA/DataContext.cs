@@ -15,6 +15,7 @@ public class DataContext : DbContext
 
 
     // here to add
+public DbSet<Transfer> Transfers { get; set; }
     public DbSet<InventoryItem> InventoryItems { get; set; }
     public DbSet<UsedCoupon> UsedCoupons { get; set; }
     public DbSet<Coupon> Coupons { get; set; }
@@ -56,9 +57,11 @@ public class DataContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<RolePermission>().HasKey(rp => new { rp.RoleId, rp.PermissionId });
+        modelBuilder.Entity<Transfer>().OwnsMany(t => t.ItemOrders);
 
         // new DbInitializer(modelBuilder).Seed();
     }
+   
     public virtual async Task<int> SaveChangesAsync(Guid? userId = null)
     {
         // await OnBeforeSaveChanges(userId);

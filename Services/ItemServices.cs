@@ -198,6 +198,11 @@ public class ItemServices : IItemServices
     public async Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId, ItemFilter filter,
         string language)
     {
+        var user = await _repositoryWrapper.User.Get(i => i.Id == userId);
+        if(user!=null && user.StaticRole==StaticRole.ADMIN){
+            filter.InventoryId=user.InventoryId;
+        }
+        
         filter.Name = filter.Name?.ToLower();
         var (item, totalCount) = await _repositoryWrapper.Item.GetAll<ItemDto>(
             x => (string.IsNullOrEmpty(filter.Name) || (x.Name.ToLower().Contains(filter.Name) ||

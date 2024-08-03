@@ -1,0 +1,334 @@
+
+using AutoMapper;
+using Deli.Repository;
+using Deli.Services;
+using Deli.DATA.DTOs;
+using Deli.Entities;
+using Deli.Interface;
+
+namespace Deli.Services;
+
+
+public interface ITransferServices
+{
+Task<(Transfer? transfer, string? error)> Create(TransferForm transferForm, Guid userId,string lang);
+Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter);
+Task<(TransferDto? transfer, string? error)> GetById(Guid id,string lang);
+Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id , TransferAcceptForm transferUpdate,string lang);
+Task<(TransferDto? transfer, string? error)> RejectTransfer(Guid id , string lang);
+Task<(TransferDto? transfer, string? error)> CancelTransfer(Guid id , string lang, Guid userId);
+Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id , string lang, Guid userId); // Only FromInventory Manager can deliver the transfer
+Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id , string lang, Guid userId); // Only ToInventory Manager can complete the transfer
+
+}
+
+public class TransferServices : ITransferServices
+{
+    private readonly IMapper _mapper;
+    private readonly IRepositoryWrapper _repositoryWrapper;
+
+    public TransferServices(
+        IMapper mapper,
+        IRepositoryWrapper repositoryWrapper
+    )
+    {
+        _mapper = mapper;
+        _repositoryWrapper = repositoryWrapper;
+    }
+
+
+    public async Task<(Transfer? transfer, string? error)> Create(TransferForm transferForm, Guid userId, string lang)
+    {
+        var user = await _repositoryWrapper.User.GetById(userId);
+        if (user == null)
+        {
+            return (null, "User not found");
+        }
+
+        if (user.InventoryId == null || await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId) == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("UserInventoryNotFound", "المستخدم ليس لديه مخزن",
+                    lang));
+        }
+
+        foreach (var item in transferForm.ItemOrders)
+        {
+            var itemEntity = await _repositoryWrapper.Item.Get(i => i.Id == item.ItemId);
+            if (itemEntity == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("ItemNotFound", "العنصر غير موجود", lang));
+            }
+
+        }
+
+
+        var transfer = _mapper.Map<Transfer>(transferForm);
+        transfer.UserId = userId;
+        transfer.ToInventoryId = user.InventoryId;
+        transfer.Status = TransferStatus.Pending;
+        var result = await _repositoryWrapper.Transfer.Add(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to Create Transfer Request",
+                    "حصل خطا في انشاء طلب المناقلة", lang));
+        }
+
+        return (result, null);
+
+    }
+
+    public async Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter)
+    {
+        var result = await _repositoryWrapper.Transfer.GetAll<TransferDto>(t =>
+            (filter.Status == null || t.Status == filter.Status) &&
+            (filter.Priority == null || t.Priority == filter.Priority) &&
+            (filter.ToInventoryId == null || t.ToInventoryId == filter.ToInventoryId) &&
+            (filter.FromInventoryId == null || t.FromInventoryId == filter.FromInventoryId) &&
+            (filter.UserId == null || t.UserId == filter.UserId), filter.PageNumber, filter.PageSize);
+        return (result.data, result.totalCount, null);
+    }
+
+    public async Task<(TransferDto? transfer, string? error)> GetById(Guid id, string lang)
+    {
+        var result = await _repositoryWrapper.Transfer.Get<TransferDto>(t => t.Id == id);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        return (result, null);
+    }
+
+    public async Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id,
+        TransferAcceptForm transferUpdate, string lang)
+    {
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        if (transfer == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        if (transfer.Status != TransferStatus.Pending)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not pending",
+                    "المناقلة ليست في حالة الانتظار", lang));
+        }
+
+        transfer.ItemOrders = transferUpdate.ItemOrders;
+        transfer.FromInventoryId = transferUpdate.FromInventoryId;
+
+        transfer.Status = TransferStatus.Approved;
+        var result = await _repositoryWrapper.Transfer.Update(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                    "حصل خطا في تحديث المناقلة", lang));
+        }
+
+        var resultDto = _mapper.Map<TransferDto>(result);
+        //Todo: Send Notification
+        return (resultDto, null);
+    }
+
+    public async Task<(TransferDto? transfer, string? error)> RejectTransfer(Guid id, string lang)
+    {
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        if (transfer == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        if (transfer.Status != TransferStatus.Pending)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not pending",
+                    "المناقلة ليست في حالة الانتظار", lang));
+        }
+
+        transfer.Status = TransferStatus.Rejected;
+        var result = await _repositoryWrapper.Transfer.Update(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                    "حصل خطا في تحديث المناقلة", lang));
+        }
+
+        var resultDto = _mapper.Map<TransferDto>(result);
+        return (resultDto, null);
+    }
+
+    public async Task<(TransferDto? transfer, string? error)> CancelTransfer(Guid id, string lang, Guid userId)
+    {
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        if (transfer == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        if (transfer.Status != TransferStatus.Pending)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer is not in pending state",
+                    "المناقلة ليست في حالة الانتظار", lang));
+        }
+
+        if (transfer.UserId != userId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this transfer",
+                    "غير مصرح لك بالغاء هذه المناقلة", lang));
+
+
+
+        transfer.Status = TransferStatus.Cancelled;
+        var result = await _repositoryWrapper.Transfer.Update(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                    "حصل خطا في تحديث المناقلة", lang));
+        }
+
+        var resultDto = _mapper.Map<TransferDto>(result);
+        return (resultDto, null);
+    }
+
+    public async Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id, string lang,Guid userId)
+    {
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        if (transfer == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        if (transfer.Status != TransferStatus.Approved)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer is not in approved state",
+                    "المناقلة ليست في حالة الموافقة", lang));
+        }
+
+        var user = await _repositoryWrapper.User.Get(u => u.Id == userId);
+        if (user == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found",
+                    "المستخدم غير موجود", lang));
+        if (transfer.ToInventoryId != user.InventoryId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not authorized to deliver this transfer",
+                    "غير مصرح لك بتسليم هذه المناقلة", lang));
+
+        transfer.Status = TransferStatus.Delivering;
+        foreach (var itemOrder in transfer.ItemOrders)
+        {
+            var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
+            if (item == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
+            }
+
+            var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i =>
+                i.InventoryId == transfer.FromInventoryId && i.ItemId == itemOrder.ItemId);
+            if (inventoryItem == null || inventoryItem.Quantity < itemOrder.Quantity)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Requested quantity not available in inventory",
+                        "الكمية المطلوبة غير متوفرة في المخزن", lang));
+            }
+
+            inventoryItem.Quantity -= itemOrder.Quantity;
+            var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
+        }
+
+        var result = await _repositoryWrapper.Transfer.Update(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                    "حصل خطا في تحديث المناقلة", lang));
+        }
+
+        var resultDto = _mapper.Map<TransferDto>(result);
+        return (resultDto, null);
+    }
+    public async Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id, string lang,Guid userId)
+    {
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        if (transfer == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
+        }
+
+        if (transfer.Status != TransferStatus.Delivering)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Transfer is not in delivering state",
+                    "المناقلة ليست في حالة التسليم", lang));
+        }
+
+        var user = await _repositoryWrapper.User.Get(u => u.Id == userId);
+        if (user == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found",
+                    "المستخدم غير موجود", lang));
+        if (transfer.ToInventoryId != user.InventoryId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not authorized to complete this transfer",
+                    "غير مصرح لك باكمال هذه المناقلة", lang));
+
+        transfer.Status = TransferStatus.Completed;
+        foreach (var itemOrder in transfer.ItemOrders)
+        {
+            var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
+            if (item == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
+            }
+
+            var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i =>
+                i.InventoryId == transfer.ToInventoryId && i.ItemId == itemOrder.ItemId);
+            if (inventoryItem == null) // Add item to inventory if not exist
+            {
+                inventoryItem = new InventoryItem
+                {
+                    InventoryId = (Guid)transfer.ToInventoryId,
+                    ItemId = itemOrder.ItemId,
+                    Quantity = itemOrder.Quantity
+                };
+                var resultInventoryItem = await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+            }
+            else
+            {
+                inventoryItem.Quantity += itemOrder.Quantity;
+                var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
+            }
+        }
+
+        transfer.Status = TransferStatus.Completed;
+            var result = await _repositoryWrapper.Transfer.Update(transfer);
+            if (result == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                        "حصل خطا في تحديث المناقلة", lang));
+            }
+
+            return (_mapper.Map<TransferDto>(result), null);
+        }
+
+
+
+    }
