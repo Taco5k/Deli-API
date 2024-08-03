@@ -223,7 +223,7 @@ public class TransferServices : ITransferServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found",
                     "المستخدم غير موجود", lang));
-        if (transfer.ToInventoryId != user.InventoryId)
+        if (transfer.FromInventoryId != user.InventoryId)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("You are not authorized to deliver this transfer",
                     "غير مصرح لك بتسليم هذه المناقلة", lang));

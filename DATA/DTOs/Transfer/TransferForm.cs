@@ -6,7 +6,7 @@ namespace Deli.DATA.DTOs
     public class TransferForm 
     {
        public List<OrderItemForm> ItemOrders { get; set; }
-        Priority Priority { get; set; }
+        public Priority Priority { get; set; }
         public string? Note { get; set; }
     }
 }
