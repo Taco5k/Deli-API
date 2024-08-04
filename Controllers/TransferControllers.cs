@@ -1,0 +1,57 @@
+using Deli.Helpers;
+using Deli.Properties;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using Deli.DATA.DTOs;
+using Deli.Entities;
+using Deli.Services;
+
+namespace Deli.Controllers
+{
+    public class TransfersController : BaseController
+    {
+        private readonly ITransferServices _transferServices;
+
+        public TransfersController(ITransferServices transferServices)
+        {
+            _transferServices = transferServices;
+        }
+
+
+        [HttpGet]
+        public async Task<ActionResult<List<TransferDto>>> GetAll([FromQuery] TransferFilter filter) =>
+            Ok(await _transferServices.GetAll(filter), filter.PageNumber, filter.PageSize);
+
+
+        [HttpPost("CreateTransferRequest")]
+        public async Task<ActionResult<Transfer>> Create([FromBody] TransferForm transferForm) =>
+            Ok(await _transferServices.Create(transferForm, Id, Language));
+
+        [HttpPut("ChangeStatus{id}")]
+        public async Task<ActionResult<Transfer>> ChangeStatus([FromBody] TransferAcceptForm? form,
+            TransferStatus status, Guid id)
+        {
+            switch (status)
+            {
+                case TransferStatus.Approved:
+                    return Ok(await _transferServices.ApproveTransfer(id, form, Language));
+                case TransferStatus.Rejected:
+                    return Ok(await _transferServices.RejectTransfer(id, Language));
+                case TransferStatus.Cancelled:
+                    return Ok(await _transferServices.CancelTransfer(id, Language, Id));
+                case TransferStatus.Delivering:
+                    return Ok(await _transferServices.DeliverTransfer(id, Language, Id));
+                case TransferStatus.Completed:
+                    return Ok(await _transferServices.CompleteTransfer(id, Language, Id));
+                default:
+                    return BadRequest(new { error = "Invalid state" });
+            }
+        }
+    }
+
+
+
+
+}
+

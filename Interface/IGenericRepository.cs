@@ -42,6 +42,7 @@ public interface IGenericRepository<T, TId>
 
     Task<T> Get(Expression<Func<T, bool>> predicate, Func<IQueryable<T>, IIncludableQueryable<T, object>> include,
         bool deleted = false);
-    
-    
+
+    Task <T> Detach(T entity);
+
 }

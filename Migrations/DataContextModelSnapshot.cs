@@ -1020,7 +1020,7 @@ namespace Deli.Migrations
                     b.Property<double?>("ItemPrice")
                         .HasColumnType("double precision");
 
-                    b.Property<Guid>("OrderId")
+                    b.Property<Guid?>("OrderId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("PackageId")
@@ -1375,6 +1375,47 @@ namespace Deli.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Transfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("FromInventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ToInventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromInventoryId");
+
+                    b.HasIndex("ToInventoryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Transfers");
+                });
+
             modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1647,9 +1688,7 @@ namespace Deli.Migrations
 
                     b.HasOne("Deli.Entities.Order", "Order")
                         .WithMany("OrderItem")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OrderId");
 
                     b.HasOne("Deli.Entities.Package", "Package")
                         .WithMany()
@@ -1703,6 +1742,60 @@ namespace Deli.Migrations
                         .HasForeignKey("ItemId1");
 
                     b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Transfer", b =>
+                {
+                    b.HasOne("Deli.Entities.Inventory", "FromInventory")
+                        .WithMany()
+                        .HasForeignKey("FromInventoryId");
+
+                    b.HasOne("Deli.Entities.Inventory", "ToInventory")
+                        .WithMany()
+                        .HasForeignKey("ToInventoryId");
+
+                    b.HasOne("Deli.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.OwnsMany("Deli.Entities.ItemTransfer", "ItemOrders", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime?>("CreationDate")
+                                .HasColumnType("timestamp without time zone");
+
+                            b1.Property<bool>("Deleted")
+                                .HasColumnType("boolean");
+
+                            b1.Property<Guid?>("ItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int?>("Quantity")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid?>("TransferId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TransferId");
+
+                            b1.ToTable("ItemTransfer");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransferId");
+                        });
+
+                    b.Navigation("FromInventory");
+
+                    b.Navigation("ItemOrders");
+
+                    b.Navigation("ToInventory");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Deli.Entities.UsedCoupon", b =>

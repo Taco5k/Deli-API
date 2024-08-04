@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private ITransferRepository _Transfer;
+
+public ITransferRepository Transfer {
+    get {
+        if(_Transfer == null) {
+            _Transfer = new TransferRepository(_context, _mapper);
+        }
+        return _Transfer;
+    }
+}
 private IInventoryItemRepository _InventoryItem;
 
 public IInventoryItemRepository InventoryItem {

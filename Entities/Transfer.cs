@@ -1,0 +1,40 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Deli.DATA.DTOs;
+using OneSignalApi.Model;
+
+namespace Deli.Entities
+{
+    public class Transfer : BaseEntity<Guid>
+    {   
+       
+     
+       public Priority Priority { get; set; }
+        public string? Note { get; set; }
+        public Guid? ToInventoryId { get; set; }
+        public Inventory? ToInventory { get; set; }
+        public Guid? FromInventoryId { get; set; }
+        public Inventory? FromInventory { get; set; }
+        public Guid? UserId { get; set; }
+        public AppUser? User { get; set; }
+        public TransferStatus Status { get; set; }
+        public List<ItemTransfer>? ItemOrders { get; set; }
+        
+
+    }
+    public enum Priority
+    {
+        Low,
+        Medium,
+        High
+    }
+    public enum TransferStatus
+    {
+        Pending,
+        Approved,
+        Delivering,
+        Completed,
+        Rejected,
+        Cancelled,
+      
+    }
+}
