@@ -245,4 +245,13 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
     {
         return await Get(null, include, deleted);
     }
+    public async Task<T> Detach(T entity)
+    {
+        var entry = _dbContext.Entry(entity);
+        if (entry != null)
+        {
+            entry.State = EntityState.Detached;
+        }
+        return entity;
+    }
 }

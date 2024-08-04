@@ -1020,7 +1020,7 @@ namespace Deli.Migrations
                     b.Property<double?>("ItemPrice")
                         .HasColumnType("double precision");
 
-                    b.Property<Guid>("OrderId")
+                    b.Property<Guid?>("OrderId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("PackageId")
@@ -1688,9 +1688,7 @@ namespace Deli.Migrations
 
                     b.HasOne("Deli.Entities.Order", "Order")
                         .WithMany("OrderItem")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OrderId");
 
                     b.HasOne("Deli.Entities.Package", "Package")
                         .WithMany()
@@ -1760,26 +1758,32 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("UserId");
 
-                    b.OwnsMany("Deli.DATA.DTOs.OrderItemForm", "ItemOrders", b1 =>
+                    b.OwnsMany("Deli.Entities.ItemTransfer", "ItemOrders", b1 =>
                         {
-                            b1.Property<Guid>("TransferId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Id")
+                            b1.Property<Guid>("Id")
                                 .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<Guid>("ItemId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<int>("Quantity")
+                            b1.Property<DateTime?>("CreationDate")
+                                .HasColumnType("timestamp without time zone");
+
+                            b1.Property<bool>("Deleted")
+                                .HasColumnType("boolean");
+
+                            b1.Property<Guid?>("ItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int?>("Quantity")
                                 .HasColumnType("integer");
 
-                            b1.HasKey("TransferId", "Id");
+                            b1.Property<Guid?>("TransferId")
+                                .HasColumnType("uuid");
 
-                            b1.ToTable("OrderItemForm");
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TransferId");
+
+                            b1.ToTable("ItemTransfer");
 
                             b1.WithOwner()
                                 .HasForeignKey("TransferId");

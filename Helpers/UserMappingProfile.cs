@@ -35,6 +35,8 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+         CreateMap<ItemTransfer, OrderItemForm>();
+        CreateMap<OrderItemForm, ItemTransfer>();
 CreateMap<Transfer, TransferDto>();
 CreateMap<TransferForm,Transfer>();
 CreateMap<TransferAcceptForm,Transfer>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

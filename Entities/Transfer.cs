@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Deli.DATA.DTOs;
 using OneSignalApi.Model;
 
@@ -5,8 +6,8 @@ namespace Deli.Entities
 {
     public class Transfer : BaseEntity<Guid>
     {   
-        
-        public List<OrderItemForm> ItemOrders { get; set; }
+       
+     
        public Priority Priority { get; set; }
         public string? Note { get; set; }
         public Guid? ToInventoryId { get; set; }
@@ -16,6 +17,7 @@ namespace Deli.Entities
         public Guid? UserId { get; set; }
         public AppUser? User { get; set; }
         public TransferStatus Status { get; set; }
+        public List<ItemTransfer>? ItemOrders { get; set; }
         
 
     }

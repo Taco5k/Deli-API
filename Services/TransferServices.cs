@@ -5,13 +5,14 @@ using Deli.Services;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Interface;
+using Microsoft.EntityFrameworkCore;
 
 namespace Deli.Services;
 
 
 public interface ITransferServices
 {
-Task<(Transfer? transfer, string? error)> Create(TransferForm transferForm, Guid userId,string lang);
+Task<(TransferDto? transfer, string? error)> Create(TransferForm transferForm, Guid userId,string lang);
 Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter);
 Task<(TransferDto? transfer, string? error)> GetById(Guid id,string lang);
 Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id , TransferAcceptForm transferUpdate,string lang);
@@ -37,7 +38,7 @@ public class TransferServices : ITransferServices
     }
 
 
-    public async Task<(Transfer? transfer, string? error)> Create(TransferForm transferForm, Guid userId, string lang)
+    public async Task<(TransferDto? transfer, string? error)> Create(TransferForm transferForm, Guid userId, string lang)
     {
         var user = await _repositoryWrapper.User.GetById(userId);
         if (user == null)
@@ -76,7 +77,7 @@ public class TransferServices : ITransferServices
                     "حصل خطا في انشاء طلب المناقلة", lang));
         }
 
-        return (result, null);
+        return (_mapper.Map<TransferDto>(result), null);
 
     }
 
@@ -106,7 +107,7 @@ public class TransferServices : ITransferServices
     public async Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id,
         TransferAcceptForm transferUpdate, string lang)
     {
-        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id,i=>i.Include(i=>i.ItemOrders));
         if (transfer == null)
         {
             return (null,
@@ -119,9 +120,14 @@ public class TransferServices : ITransferServices
                 ErrorResponseException.GenerateLocalizedResponse("Transfer not pending",
                     "المناقلة ليست في حالة الانتظار", lang));
         }
-
-        transfer.ItemOrders = transferUpdate.ItemOrders;
+        if(transferUpdate==null||transferUpdate.FromInventoryId==null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("FromInventoryId is required",
+                    "معرف المخزن  مطلوب", lang));
+        if(transferUpdate.ItemOrders!=null)
+        transfer.ItemOrders = _mapper.Map<List<ItemTransfer>>(transferUpdate.ItemOrders);
         transfer.FromInventoryId = transferUpdate.FromInventoryId;
+        
 
         transfer.Status = TransferStatus.Approved;
         var result = await _repositoryWrapper.Transfer.Update(transfer);
@@ -231,12 +237,14 @@ public class TransferServices : ITransferServices
         transfer.Status = TransferStatus.Delivering;
         foreach (var itemOrder in transfer.ItemOrders)
         {
-            var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
-            if (item == null)
-            {
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
-            }
+          //  var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
+            
+         //   if (item == null)
+         //   {
+         //       return (null,
+          //          ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
+          //  }
+            
 
             var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i =>
                 i.InventoryId == transfer.FromInventoryId && i.ItemId == itemOrder.ItemId);
@@ -249,6 +257,10 @@ public class TransferServices : ITransferServices
 
             inventoryItem.Quantity -= itemOrder.Quantity;
             var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
+            if(resultInventoryItem==null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Failed to update Inventory Item",
+                        "حصل خطا في تحديث العنصر في المخزن", lang));
         }
 
         var result = await _repositoryWrapper.Transfer.Update(transfer);
@@ -305,7 +317,7 @@ public class TransferServices : ITransferServices
                 inventoryItem = new InventoryItem
                 {
                     InventoryId = (Guid)transfer.ToInventoryId,
-                    ItemId = itemOrder.ItemId,
+                    ItemId = (Guid)itemOrder.ItemId,
                     Quantity = itemOrder.Quantity
                 };
                 var resultInventoryItem = await _repositoryWrapper.InventoryItem.Add(inventoryItem);

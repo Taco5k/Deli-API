@@ -5,7 +5,7 @@ namespace Deli.DATA.DTOs
 
     public class TransferDto : BaseDto<Guid>
     {
-        List<OrderItemForm> ItemOrders { get; set; }
+        public List<OrderItemForm> ItemOrders { get; set; }
         public Priority Priority { get; set; }
         public string? Note { get; set; }
         public Guid? ToInventoryId { get; set; }
