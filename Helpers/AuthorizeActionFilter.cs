@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using TextExtensions;
+using Tweetinvi.Core.Models;
 
 namespace Deli.Helpers
 {
@@ -23,6 +24,13 @@ namespace Deli.Helpers
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
+            var user = context.HttpContext.User;
+            if (!user.Identity.IsAuthenticated)
+            {
+                await next(); 
+                return;
+            }
+            
             var actionDescriptor = context.ActionDescriptor as ControllerActionDescriptor;
             
             // Check if AllowAnonymous attribute is applied
