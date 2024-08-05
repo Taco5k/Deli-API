@@ -22,37 +22,62 @@ namespace Deli.Helpers
             _dbContext = dbContext;
         }
 
-        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+       public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            var user = context.HttpContext.User;
-            if (!user.Identity.IsAuthenticated)
+            if (!context.HttpContext.User.Identity.IsAuthenticated)
             {
-                await next(); 
+                // User is not authenticated; proceed with the action
+                await next();
                 return;
             }
-            
+
             var actionDescriptor = context.ActionDescriptor as ControllerActionDescriptor;
-            
-            // Check if AllowAnonymous attribute is applied
-            var allowAnonymous = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(true).OfType<AllowAnonymousAttribute>().Any()
-                                 || actionDescriptor.MethodInfo.GetCustomAttributes(true).OfType<AllowAnonymousAttribute>().Any();
 
-            if (!allowAnonymous)
+            if (actionDescriptor == null)
             {
-                string controllerName = actionDescriptor.ControllerName;
-                string actionName = GetCrudType(actionDescriptor);
-
-                string requiredPermission = $"{controllerName.ToKebabCase()}.{actionName.ToKebabCase()}";
-
-                bool hasPermission = await UserHasPermission(context.HttpContext.User, requiredPermission);
-
-                if (!hasPermission)
-                {
-                    context.Result = new ForbidResult();
-                    return;
-                }
+                // Action descriptor is null; proceed with the action
+                await next();
+                return;
             }
 
+            // Check if AllowAnonymous attribute is applied
+            var allowAnonymous = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(true)
+                                     .OfType<AllowAnonymousAttribute>()
+                                     .Any()
+                                 || actionDescriptor.MethodInfo.GetCustomAttributes(true)
+                                     .OfType<AllowAnonymousAttribute>()
+                                     .Any();
+
+            if (allowAnonymous)
+            {
+                // Allow access if the AllowAnonymous attribute is applied
+                await next();
+                return;
+            }
+
+            // If user is not admin, skip permission checks
+            if (!context.HttpContext.User.IsInRole("admin"))
+            {
+                await next();
+                return;
+            }
+
+            // Extract controller and action names
+            string controllerName = actionDescriptor.ControllerName;
+            string actionName = GetCrudType(actionDescriptor);
+
+            string requiredPermission = $"{controllerName.ToKebabCase()}.{actionName.ToKebabCase()}";
+
+            bool hasPermission = await UserHasPermission(context.HttpContext.User, requiredPermission);
+
+            if (!hasPermission)
+            {
+                // User does not have permission; return a ForbidResult
+                context.Result = new ForbidResult();
+                return;
+            }
+
+            // User has permission; proceed with the action
             await next();
         }
 

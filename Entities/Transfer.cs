@@ -18,6 +18,8 @@ namespace Deli.Entities
         public AppUser? User { get; set; }
         public TransferStatus Status { get; set; }
         public List<ItemTransfer>? ItemOrders { get; set; }
+        public Guid? DeliveryGuyId { get; set; }
+        public DeliveryGuy? DeliveryGuy { get; set; }
         
 
     }

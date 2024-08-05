@@ -29,7 +29,7 @@ public interface IOrderServices
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language);
-    Task<(string? done, string? error)> Cancel(Guid id, Guid userId, string language);
+    Task<(string? done, string? error)>  Cancel(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Reject(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
     

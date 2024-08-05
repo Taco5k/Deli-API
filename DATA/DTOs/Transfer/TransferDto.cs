@@ -12,5 +12,6 @@ namespace Deli.DATA.DTOs
         public Guid? FromInventoryId { get; set; }
         public Guid? UserId { get; set; }
         public TransferStatus Status { get; set; }
+        public Guid? DeliveryGuyId { get; set; }
     }
 }

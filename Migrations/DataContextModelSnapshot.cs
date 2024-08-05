@@ -356,6 +356,32 @@ namespace Deli.Migrations
                     b.ToTable("DeliDifferences");
                 });
 
+            modelBuilder.Entity("Deli.Entities.DeliveryGuy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliveryGuys");
+                });
+
             modelBuilder.Entity("Deli.Entities.DiscoverDeli", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1387,6 +1413,9 @@ namespace Deli.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("DeliveryGuyId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("FromInventoryId")
                         .HasColumnType("uuid");
 
@@ -1406,6 +1435,8 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeliveryGuyId");
 
                     b.HasIndex("FromInventoryId");
 
@@ -1746,6 +1777,10 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Transfer", b =>
                 {
+                    b.HasOne("Deli.Entities.DeliveryGuy", "DeliveryGuy")
+                        .WithMany("Transfer")
+                        .HasForeignKey("DeliveryGuyId");
+
                     b.HasOne("Deli.Entities.Inventory", "FromInventory")
                         .WithMany()
                         .HasForeignKey("FromInventoryId");
@@ -1788,6 +1823,8 @@ namespace Deli.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("TransferId");
                         });
+
+                    b.Navigation("DeliveryGuy");
 
                     b.Navigation("FromInventory");
 
@@ -1855,6 +1892,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Coupon", b =>
                 {
                     b.Navigation("UsedCoupons");
+                });
+
+            modelBuilder.Entity("Deli.Entities.DeliveryGuy", b =>
+                {
+                    b.Navigation("Transfer");
                 });
 
             modelBuilder.Entity("Deli.Entities.Governorate", b =>

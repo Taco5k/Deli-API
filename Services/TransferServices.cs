@@ -18,8 +18,9 @@ Task<(TransferDto? transfer, string? error)> GetById(Guid id,string lang);
 Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id , TransferAcceptForm transferUpdate,string lang);
 Task<(TransferDto? transfer, string? error)> RejectTransfer(Guid id , string lang);
 Task<(TransferDto? transfer, string? error)> CancelTransfer(Guid id , string lang, Guid userId);
-Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id , string lang, Guid userId); // Only FromInventory Manager can deliver the transfer
+Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id , string lang, Guid userId,Guid DeliveryGuyId); // Only FromInventory Manager can deliver the transfer
 Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id , string lang, Guid userId); // Only ToInventory Manager can complete the transfer
+
 
 }
 
@@ -38,7 +39,8 @@ public class TransferServices : ITransferServices
     }
 
 
-    public async Task<(TransferDto? transfer, string? error)> Create(TransferForm transferForm, Guid userId, string lang)
+    public async Task<(TransferDto? transfer, string? error)> Create(TransferForm transferForm, Guid userId,
+        string lang)
     {
         var user = await _repositoryWrapper.User.GetById(userId);
         if (user == null)
@@ -88,7 +90,12 @@ public class TransferServices : ITransferServices
             (filter.Priority == null || t.Priority == filter.Priority) &&
             (filter.ToInventoryId == null || t.ToInventoryId == filter.ToInventoryId) &&
             (filter.FromInventoryId == null || t.FromInventoryId == filter.FromInventoryId) &&
-            (filter.UserId == null || t.UserId == filter.UserId), filter.PageNumber, filter.PageSize);
+            (filter.UserId == null || t.UserId == filter.UserId)&&
+            (filter.DeliveryGuyId == null || t.DeliveryGuyId == filter.DeliveryGuyId),
+            
+            
+            filter.PageNumber, filter.PageSize);
+           
         return (result.data, result.totalCount, null);
     }
 
@@ -107,7 +114,7 @@ public class TransferServices : ITransferServices
     public async Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id,
         TransferAcceptForm transferUpdate, string lang)
     {
-        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id,i=>i.Include(i=>i.ItemOrders));
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id, i => i.Include(i => i.ItemOrders));
         if (transfer == null)
         {
             return (null,
@@ -120,14 +127,15 @@ public class TransferServices : ITransferServices
                 ErrorResponseException.GenerateLocalizedResponse("Transfer not pending",
                     "المناقلة ليست في حالة الانتظار", lang));
         }
-        if(transferUpdate==null||transferUpdate.FromInventoryId==null)
+
+        if (transferUpdate == null || transferUpdate.FromInventoryId == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("FromInventoryId is required",
                     "معرف المخزن  مطلوب", lang));
-        if(transferUpdate.ItemOrders!=null)
-        transfer.ItemOrders = _mapper.Map<List<ItemTransfer>>(transferUpdate.ItemOrders);
+        if (transferUpdate.ItemOrders != null)
+            transfer.ItemOrders = _mapper.Map<List<ItemTransfer>>(transferUpdate.ItemOrders);
         transfer.FromInventoryId = transferUpdate.FromInventoryId;
-        
+
 
         transfer.Status = TransferStatus.Approved;
         var result = await _repositoryWrapper.Transfer.Update(transfer);
@@ -208,7 +216,8 @@ public class TransferServices : ITransferServices
         return (resultDto, null);
     }
 
-    public async Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id, string lang,Guid userId)
+    public async Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id, string lang, Guid userId,
+        Guid DeliveryGuyId)
     {
         var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
         if (transfer == null)
@@ -233,18 +242,24 @@ public class TransferServices : ITransferServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("You are not authorized to deliver this transfer",
                     "غير مصرح لك بتسليم هذه المناقلة", lang));
+        var deliveryGuy = await _repositoryWrapper.DeliveryGuy.Get(d => d.Id == DeliveryGuyId);
+        if (deliveryGuy == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("DeliveryGuy not found",
+                    "المندوب غير موجود", lang));
 
         transfer.Status = TransferStatus.Delivering;
+        transfer.DeliveryGuyId = DeliveryGuyId;
         foreach (var itemOrder in transfer.ItemOrders)
         {
-          //  var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
-            
-         //   if (item == null)
-         //   {
-         //       return (null,
-          //          ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
-          //  }
-            
+            //  var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);
+
+            //   if (item == null)
+            //   {
+            //       return (null,
+            //          ErrorResponseException.GenerateLocalizedResponse("Item not found", "العنصر غير موجود", lang));
+            //  }
+
 
             var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i =>
                 i.InventoryId == transfer.FromInventoryId && i.ItemId == itemOrder.ItemId);
@@ -257,7 +272,7 @@ public class TransferServices : ITransferServices
 
             inventoryItem.Quantity -= itemOrder.Quantity;
             var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
-            if(resultInventoryItem==null)
+            if (resultInventoryItem == null)
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("Failed to update Inventory Item",
                         "حصل خطا في تحديث العنصر في المخزن", lang));
@@ -274,7 +289,8 @@ public class TransferServices : ITransferServices
         var resultDto = _mapper.Map<TransferDto>(result);
         return (resultDto, null);
     }
-    public async Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id, string lang,Guid userId)
+
+    public async Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id, string lang, Guid userId)
     {
         var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
         if (transfer == null)
@@ -330,17 +346,15 @@ public class TransferServices : ITransferServices
         }
 
         transfer.Status = TransferStatus.Completed;
-            var result = await _repositoryWrapper.Transfer.Update(transfer);
-            if (result == null)
-            {
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
-                        "حصل خطا في تحديث المناقلة", lang));
-            }
-
-            return (_mapper.Map<TransferDto>(result), null);
+        var result = await _repositoryWrapper.Transfer.Update(transfer);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                    "حصل خطا في تحديث المناقلة", lang));
         }
 
-
-
+        return (_mapper.Map<TransferDto>(result), null);
     }
+}
+    

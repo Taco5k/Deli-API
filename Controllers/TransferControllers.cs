@@ -32,8 +32,18 @@ namespace Deli.Controllers
         public async Task<ActionResult<Transfer>> ChangeStatus([FromBody] TransferAcceptForm? form,
             TransferStatus status, Guid id)
         {
-            switch (status)
+            if (form != null)
             {
+                if ((form.ItemOrders != null || form.FromInventoryId != null) && status != TransferStatus.Approved)
+                    return
+                        BadRequest(new
+                            { error = "ItemOrders and FromInventoryId should be empty unless the status is approved" });
+                if (form.DeliveryGuyId != null && status != TransferStatus.Delivering)
+                    return BadRequest(new { error = "DeliveryGuyId should be empty unless the status is delivering" });
+            }
+
+            switch (status)
+            {             
                 case TransferStatus.Approved:
                     return Ok(await _transferServices.ApproveTransfer(id, form, Language));
                 case TransferStatus.Rejected:
@@ -41,7 +51,7 @@ namespace Deli.Controllers
                 case TransferStatus.Cancelled:
                     return Ok(await _transferServices.CancelTransfer(id, Language, Id));
                 case TransferStatus.Delivering:
-                    return Ok(await _transferServices.DeliverTransfer(id, Language, Id));
+                    return Ok(await _transferServices.DeliverTransfer(id, Language,Id,(Guid)form.DeliveryGuyId ));
                 case TransferStatus.Completed:
                     return Ok(await _transferServices.CompleteTransfer(id, Language, Id));
                 default:

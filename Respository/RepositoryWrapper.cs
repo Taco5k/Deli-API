@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IDeliveryGuyRepository _DeliveryGuy;
+
+public IDeliveryGuyRepository DeliveryGuy {
+    get {
+        if(_DeliveryGuy == null) {
+            _DeliveryGuy = new DeliveryGuyRepository(_context, _mapper);
+        }
+        return _DeliveryGuy;
+    }
+}
 private ITransferRepository _Transfer;
 
 public ITransferRepository Transfer {
