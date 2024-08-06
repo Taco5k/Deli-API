@@ -36,7 +36,7 @@ namespace Deli.Controllers
         public async Task<ActionResult<MileStone>> CreateMileStone(MileStoneForm milestoneForm) => Ok(await _aboutUsServices.Create(milestoneForm,Language));
         [AllowAnonymous]
         [HttpGet("GetAllMileStones")]
-        public async Task<ActionResult<List<MileStoneDto>>> GetAllMileStones([FromQuery] MileStoneFilter filter) => Ok(await _aboutUsServices.GetAll(filter,Language));
+        public async Task<ActionResult<List<MileStoneDto>>> GetAllMileStones([FromQuery] MileStoneFilter filter) => Ok(await _aboutUsServices.GetAll(filter,Language),filter.PageNumber,filter.PageSize);
 
         [HttpPut("UpdateMileStone/{id}")]
         public async Task<ActionResult<MileStone>> UpdateMileStone(Guid id, MileStoneUpdate milestoneUpdate) => Ok(await _aboutUsServices.Update(id, milestoneUpdate,Language));
