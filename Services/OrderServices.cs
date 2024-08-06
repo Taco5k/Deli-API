@@ -65,7 +65,7 @@ public class OrderServices : IOrderServices
 
     public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language)
     {
-        bool IsOuterDelivery = false;
+        bool ShowLateWarning = false;
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
         {
@@ -104,7 +104,7 @@ public class OrderServices : IOrderServices
                     int? Quantity = orderItemForm.Quantity;
                     do
                     {
-                        var resualt = await GetInventorysForItem(GovernorateId, i.Id, Quantity, ListOfInventorys);
+                        var resualt = await GetInventoryForItem(GovernorateId, i.Id, Quantity, ListOfInventorys);
                         ListOfInventorys.Add(resualt.inventoryId);
                         if (resualt.inventoryId == null)
                             return (null,
@@ -116,7 +116,7 @@ public class OrderServices : IOrderServices
                         if (resualt.QuantityNeeded == 0)
                             check = true;
                         if (resualt.IsOuterDelivery)
-                            IsOuterDelivery = true;
+                            ShowLateWarning = true;
 
 
                     } while (!check);
@@ -134,7 +134,7 @@ public class OrderServices : IOrderServices
                 int? Quantity = orderItemForm.Quantity;
                 do
                 {
-                    var resualt = await GetInventorysForItem(GovernorateId, item.Id, Quantity, ListOfInventorys);
+                    var resualt = await GetInventoryForItem(GovernorateId, item.Id, Quantity, ListOfInventorys);
                     ListOfInventorys.Add(resualt.inventoryId);
                     if (resualt.inventoryId == null)
                         return (null,
@@ -146,7 +146,7 @@ public class OrderServices : IOrderServices
                     if (resualt.QuantityNeeded == 0)
                         check = true;
                     if (resualt.IsOuterDelivery)
-                        IsOuterDelivery = true;
+                        ShowLateWarning= true;
 
 
                 } while (!check);
@@ -154,10 +154,12 @@ public class OrderServices : IOrderServices
                 
             }
         }
-        var deliveryPrice = await GetDeliveryPrice(GovernorateId, IsOuterDelivery);
+        var deliveryPrice = await GetDeliveryPrice(GovernorateId);
         var dto = new DeliveryPriceDto()
         {
-            DeliveryPrice = deliveryPrice
+            DeliveryPrice = deliveryPrice,
+            ShowWarning = ShowLateWarning
+            
         };
         return (dto, null);
         
@@ -166,7 +168,7 @@ public class OrderServices : IOrderServices
 
     public async Task<(Order? order, string? error)> Create(OrderForm form, string language)
     {
-        if (await _context.Governorates.AnyAsync(e => e.Id == form.GovernorateId && !e.Deleted))
+        if (!await _context.Governorates.AnyAsync(e => e.Id == form.GovernorateId && !e.Deleted))
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Gov not found", "المحافظة غير موجودة", language));
         
@@ -175,7 +177,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجودة", language));
         
-        bool IsOuterDelivery = false;
+        bool ShowLateWarning = false;
         
         var order = _mapper.Map<Order>(form);
         order.OrderNumber = GenerateOrderNumber();
@@ -226,27 +228,13 @@ public class OrderServices : IOrderServices
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
-                    bool check = false;
-                    var ListOfInventorys = new List<Guid?>();
                     int? Quantity = cartOrderDto.Quantity;
-                    do
-                    {
-                        var resualt = await GetInventorysForItem(order.GovernorateId, i.Id, Quantity,ListOfInventorys);
-                        ListOfInventorys.Add(resualt.inventoryId);
-                        if (resualt.inventoryId == null)
-                            return (null,
-                                ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
-                                    "حصل خطأ في انشاء الطلب", language));
-                        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
-                            x.InventoryId == resualt.inventoryId && x.ItemId == i.Id);
-                        Quantity = resualt.QuantityNeeded;
-                        if(resualt.QuantityNeeded==0)
-                            check = true;
-                        if (resualt.IsOuterDelivery)
-                            IsOuterDelivery = true;
-                        
-                        
-                    } while (!check);
+                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(order.GovernorateId, i.Id, Quantity);
+                    if (inventoryId == null)
+                        return (null,
+                            ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
+                                "حصل خطأ في انشاء الطلب", language));
+                    
                 }
 
                
@@ -277,19 +265,17 @@ public class OrderServices : IOrderServices
                 int? Quantity = cartOrderDto.Quantity;
                 do
                 {
-                    var resualt = await GetInventorysForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
+                    var resualt = await GetInventoryForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
                     ListOfInventorys.Add(resualt.inventoryId);
                     if (resualt.inventoryId == null)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
                                 "حصل خطأ في انشاء الطلب", language));
-                    var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
-                        x.InventoryId == resualt.inventoryId && x.ItemId == item.Id);
                     Quantity = resualt.QuantityNeeded;
                     if(resualt.QuantityNeeded==0)
                         check = true;
                     if (resualt.IsOuterDelivery)
-                        IsOuterDelivery = true;
+                        ShowLateWarning = true;
                         
                         
                 } while (!check);
@@ -325,7 +311,7 @@ public class OrderServices : IOrderServices
             
         }
 
-        deliveryPrice = await GetDeliveryPrice(form.GovernorateId, IsOuterDelivery);
+        deliveryPrice = await GetDeliveryPrice(form.GovernorateId);
         order.DeliveryPrice = deliveryPrice;
         order.TotalPrice = totalPrice + deliveryPrice;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
@@ -359,13 +345,13 @@ public class OrderServices : IOrderServices
             return (null,carts.error);
         
         var totalPrice = carts.data.TotalPrice;
-          totalPrice = ((100 - discount) / 100) * totalPrice;
-          var dto = new CheckCouponDto()
+        totalPrice = ((100 - discount) / 100) * totalPrice;
+        var dto = new CheckCouponDto()
           {
               DiscountPercintage = discount,
               TotalPriceAfterDiscount = totalPrice
           };
-          return (dto, null);
+        return (dto, null);
         
     }
 
@@ -544,7 +530,7 @@ public class OrderServices : IOrderServices
                 int? Quantity = orderCar.Quantity;
                 do
                 {
-                    var resualt = await GetInventorysForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
+                    var resualt = await GetInventoryForItem(order.GovernorateId, item.Id, Quantity,ListOfInventorys);
                     if (resualt.inventoryId == null)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse("Failed to Accept Order",
@@ -1187,63 +1173,30 @@ public class OrderServices : IOrderServices
         return (couponDto.Discount, null);
     }
 
-    private async Task<(Guid? inventoryId,int? QuantityToBeRemoved, int? QuantityNeeded, bool IsOuterDelivery)> GetInventorysForItem(
+    private async Task<(Guid? inventoryId, bool IsOuterDelivery)> GetInventoryForItem(
         Guid? GovernorateId, Guid ItemId,
-        int? Quantity, List<Guid?> ListOfInventorys)
+        int? Quantity)
     {
-        int? q = Quantity;
-        if(ListOfInventorys==null)
-            ListOfInventorys = new List<Guid?>();
-        var inventoryItems =
-            await _repositoryWrapper.InventoryItem.GetAll(x => x.GovernorateId == GovernorateId && x.ItemId == ItemId && !ListOfInventorys.Contains(x.InventoryId));
-
-        if (inventoryItems.totalCount !=0 )
-        {
-            var sortedInventoryItems = inventoryItems.data.OrderBy(x => x.Quantity).ToList();
-            while (Quantity > 0)
-            {
-                foreach (var inventoryItem in sortedInventoryItems)
-                {
-                        _context.Entry(inventoryItem).State = EntityState.Detached;
-                    if (inventoryItem.Quantity >= Quantity)
-                    {
-                        return (inventoryItem.InventoryId,Quantity, 0, false);
-                    }
-
-                    q -= inventoryItem.Quantity;
-                    return (inventoryItem.InventoryId,inventoryItem.Quantity, q, false);
-                }
-
-            }
-        }
-
-        inventoryItems = await _repositoryWrapper.InventoryItem.GetAll(x => x.ItemId == ItemId && !ListOfInventorys.Contains(x.InventoryId));
-        if (inventoryItems.totalCount!=0)
-        {
-            var sortedInventoryItems = inventoryItems.data.OrderBy(x => x.Quantity).ToList();
-            while (Quantity > 0)
-            {
-                foreach (var inventoryItem in sortedInventoryItems)
-                {     _context.Entry(inventoryItem).State = EntityState.Detached;
-                    if (inventoryItem.Quantity >= Quantity)
-                    {
-                        return (inventoryItem.InventoryId,Quantity,  0, true);
-                    }
-
-                    q -= inventoryItem.Quantity;
-                    return (inventoryItem.InventoryId,inventoryItem.Quantity, q, true);
-                }
-
-            }
-        }
-
-        return (null,0, Quantity, true);
-
+        bool IsOuterDelivery = false;
+       var Inventory=await _repositoryWrapper.Inventory.Get(x => x.GovernorateId == GovernorateId);
+       if (Inventory == null)
+       {
+           IsOuterDelivery = true;
+           Inventory = await _context.Inventorys.FirstOrDefaultAsync(); //Todo get closest inventory
+       }
+       var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+           x.GovernorateId == GovernorateId && x.ItemId == ItemId);
+       
+       if(inventoryItem==null||inventoryItem.Quantity<Quantity)
+          IsOuterDelivery = true;
+       
+       return (Inventory.Id, IsOuterDelivery);
 
     }
 
-    private async Task<decimal> GetDeliveryPrice(Guid? GovernorateId, bool IsOuterDelivery)
+    private async Task<decimal> GetDeliveryPrice(Guid? GovernorateId)
     {
+        bool IsOuterDelivery = (await _repositoryWrapper.Inventory.Get(x => x.GovernorateId == GovernorateId)) == null;
         var appsetting = await _repositoryWrapper.Appsettings.GetAll();
         var defaultAppSetting = appsetting.data.FirstOrDefault() ?? throw new Exception("App settings not found.");
         var deliveryPrice = IsOuterDelivery ? defaultAppSetting.OtherGovernorateDeliveryPrice : defaultAppSetting.SameGovernorateDeliveryPrice;
