@@ -215,6 +215,7 @@ public class ItemServices : IItemServices
                  (filter.IsActive == null || x.IsActive == filter.IsActive) &&
 
                  (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
+                 (filter.CategoryIds == null || filter.CategoryIds.Contains((Guid)x.CategoryId)) &&
                  (filter.Quantity == null || x.Quantity >= filter.Quantity));
         if(filter.GetMostSold==true)
             item=item.Take(20).OrderByDescending(i=>i.TimesSold).ToList();
