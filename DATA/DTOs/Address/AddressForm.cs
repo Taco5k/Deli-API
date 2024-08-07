@@ -1,13 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Deli.DATA.DTOs
 {
 
     public class AddressForm 
     {
         public string? Name { get; set; }
-        public string? FullAddress { get; set; }
-        public double? Latitude { get; set; }
-        public double? Longitude { get; set; }
-        public Guid? GovernorateId { get; set; }
+        [Required]
+        public string FullAddress { get; set; }
+        [Required]
+        public double Latitude { get; set; }
+        [Required]
+        public double Longitude { get; set; }
+        [Required]
+       
+        public Guid GovernorateId { get; set; }
 
     }
 }

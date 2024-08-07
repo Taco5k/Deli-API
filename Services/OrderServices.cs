@@ -24,7 +24,7 @@ public interface IOrderServices
     Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId,
         string language);
     
-    Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language);
+    Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language);
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
@@ -63,8 +63,13 @@ public class OrderServices : IOrderServices
         _cartService = cartService;
     }
 
-    public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? GovernorateId,string language)
+    public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language)
     {
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == AddressId);
+        if (address == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Address not found", "العنوان غير موجود", language));
+        var GovernorateId = address.GovernorateId;
         bool ShowLateWarning = false;
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
@@ -136,7 +141,12 @@ public class OrderServices : IOrderServices
 
     public async Task<(Order? order, string? error)> Create(OrderForm form, string language)
     {
-        if (!await _context.Governorates.AnyAsync(e => e.Id == form.GovernorateId && !e.Deleted))
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == form.AddressId);
+        if (address == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Address not found", "العنوان غير موجود", language));
+        var governorateId = address.GovernorateId;
+        if (!await _context.Governorates.AnyAsync(e => e.Id == governorateId && !e.Deleted))
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Gov not found", "المحافظة غير موجودة", language));
         
@@ -197,7 +207,7 @@ public class OrderServices : IOrderServices
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
                     int? Quantity = cartOrderDto.Quantity;
-                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(order.GovernorateId, i.Id, Quantity);
+                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(governorateId, i.Id, Quantity);
                     if (inventoryId == null)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
@@ -229,7 +239,7 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
-                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(order.GovernorateId, item.Id, cartOrderDto.Quantity);
+                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(governorateId, item.Id, cartOrderDto.Quantity);
                 if (inventoryId == null)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
@@ -267,7 +277,7 @@ public class OrderServices : IOrderServices
             
         }
 
-        deliveryPrice = await GetDeliveryPrice(form.GovernorateId);
+        deliveryPrice = await GetDeliveryPrice(governorateId);
         order.DeliveryPrice = deliveryPrice;
         order.TotalPrice = totalPrice + deliveryPrice;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
@@ -323,6 +333,7 @@ public class OrderServices : IOrderServices
                 (filter.Note == null || x.Note.Contains(filter.Note)) &&
                 (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
                 (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
+                (filter.AddressId == null || x.AddressId == filter.AddressId) &&
                 (filter.Rating == null || x.Rating >= filter.Rating)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
@@ -746,6 +757,7 @@ public class OrderServices : IOrderServices
             (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
             (filter.Note == null || x.Note.Contains(filter.Note)) &&
             (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
+            (filter.AddressId == null || x.AddressId == filter.AddressId) &&
             (filter.Rating == null || x.Rating >= filter.Rating));
         foreach (var order in orders.data)
         {

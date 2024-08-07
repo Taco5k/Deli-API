@@ -6,6 +6,8 @@ namespace Deli.Entities
     public class Order : BaseEntity<Guid>
     {
         public Guid? UserId { get; set; }
+        public Guid? AddressId { get; set; }
+        public Address? Address { get; set; }
         
         public AppUser? User { get; set; }
         
@@ -14,10 +16,7 @@ namespace Deli.Entities
         public DateTime? OrderDate { get; set; }
         
         public OrderStatus? OrderStatus { get; set; }
-
-        public decimal? Latitude { get; set; }
         
-        public decimal? Longitude { get; set; }
         
         public string? Note { get; set; }
         public DateTime? DateOfAccepted { get; set; }
@@ -34,8 +33,6 @@ namespace Deli.Entities
         
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
-        public string? StreetAddress { get; set; }
-        public Guid? GovernorateId { get; set; }
         public string? GovernorateName{ get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }

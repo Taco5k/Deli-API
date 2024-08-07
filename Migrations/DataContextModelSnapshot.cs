@@ -916,6 +916,9 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AddressId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("CashierId")
                         .HasColumnType("uuid");
 
@@ -949,9 +952,6 @@ namespace Deli.Migrations
                     b.Property<string>("FirstName")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("GovernorateId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("GovernorateName")
                         .HasColumnType("text");
 
@@ -966,12 +966,6 @@ namespace Deli.Migrations
 
                     b.Property<string>("LastName")
                         .HasColumnType("text");
-
-                    b.Property<decimal?>("Latitude")
-                        .HasColumnType("numeric");
-
-                    b.Property<decimal?>("Longitude")
-                        .HasColumnType("numeric");
 
                     b.Property<string>("Note")
                         .HasColumnType("text");
@@ -994,9 +988,6 @@ namespace Deli.Migrations
                     b.Property<double?>("Rating")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("StreetAddress")
-                        .HasColumnType("text");
-
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("numeric");
 
@@ -1004,6 +995,8 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AddressId");
 
                     b.HasIndex("CashierId");
 
@@ -1679,6 +1672,10 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
+                    b.HasOne("Deli.Entities.Address", "Address")
+                        .WithMany()
+                        .HasForeignKey("AddressId");
+
                     b.HasOne("Deli.Entities.AppUser", "Cashier")
                         .WithMany()
                         .HasForeignKey("CashierId");
@@ -1690,6 +1687,8 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId");
+
+                    b.Navigation("Address");
 
                     b.Navigation("Cashier");
 

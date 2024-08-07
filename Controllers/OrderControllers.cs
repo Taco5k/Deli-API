@@ -64,8 +64,8 @@ namespace Deli.Controllers
         
         [HttpPut("Rating/{id}")]
         public async Task<ActionResult<string>> Rating(Guid id, [FromBody] RatingOrderForm ratingOrderForm) => Ok(await _orderServices.Rating(id, Id, ratingOrderForm,Language));
-        [HttpGet("GetDeliveryPrice{GovernorateId}")]
-        public async Task<ActionResult<decimal>> GetDeliveryPrice(Guid GovernorateId) => Ok(await _orderServices.CalculateDeliveryPrice(Id,GovernorateId,Language));
+        [HttpGet("GetDeliveryPrice{AddressId}")]
+        public async Task<ActionResult<decimal>> GetDeliveryPrice(Guid AddressId) => Ok(await _orderServices.CalculateDeliveryPrice(Id,AddressId,Language));
         [HttpGet("CheckCoupon{CouponCode}")]
         public async Task<ActionResult> CheckCoupon(string CouponCode) => Ok(await _orderServices.CheckCouponBeforeOrder(CouponCode,Id,Language));
         [HttpGet("MyOrders")]

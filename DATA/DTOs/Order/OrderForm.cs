@@ -19,15 +19,9 @@ namespace Deli.DATA.DTOs
         public string? FirstName { get; set; }
         [Required]
         public string? LastName { get; set; }
-        [Required]
-        public string? StreetAddress { get; set; }
-        [Required]
         
-        public double? Latitude { get; set; }
         [Required]
-        public double? Longitude { get; set; }
-        [Required]
-        public Guid GovernorateId { get; set; }
+        public Guid? AddressId { get; set; }
         //public string? GovernorateName{ get; set; }
         [Required]
         public string? Email { get; set; }
