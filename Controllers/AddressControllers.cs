@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Services;
-/*
+
 namespace Deli.Controllers
 {
     public class AddresssController : BaseController
@@ -24,16 +24,20 @@ namespace Deli.Controllers
 
         
         [HttpPost]
-        public async Task<ActionResult<Address>> Create([FromBody] AddressForm addressForm) => Ok(await _addressServices.Create(addressForm,Language));
+        public async Task<ActionResult<Address>> Create([FromBody] AddressForm addressForm) => Ok(await _addressServices.Create(addressForm,Language,Id));
 
         
         [HttpPut("{id}")]
-        public async Task<ActionResult<Address>> Update([FromBody] AddressUpdate addressUpdate, Guid id) => Ok(await _addressServices.Update(id , addressUpdate,Language));
+        public async Task<ActionResult<Address>> Update([FromBody] AddressUpdate addressUpdate, Guid id) => Ok(await _addressServices.Update(id , addressUpdate,Language,Id));
 
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Address>> Delete(Guid id) =>  Ok( await _addressServices.Delete(id,Language));
+        [HttpGet("{id}")]
+        public async Task<ActionResult<AddressDto>> Get(Guid id) => Ok(await _addressServices.Get(id,Language));
+        [HttpGet("GetMyAddresses")]
+        public async Task<ActionResult<List<AddressDto>>> GetMyAddresses([FromQuery] AddressFilter filter) => Ok(await _addressServices.GetMyAddresses(filter,Id,Language), filter.PageNumber, filter.PageSize);
+        
         
     }
 }
-*/

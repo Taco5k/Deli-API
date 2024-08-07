@@ -11,10 +11,12 @@ namespace Deli.Services;
 
 public interface IAddressServices
 {
-Task<(Address? address, string? error)> Create(AddressForm addressForm, string language);
+Task<(Address? address, string? error)> Create(AddressForm addressForm, string language,Guid userId);
 Task<(List<AddressDto> addresss, int? totalCount, string? error)> GetAll(AddressFilter filter, string language);
-Task<(Address? address, string? error)> Update(Guid id , AddressUpdate addressUpdate, string language);
+Task<(Address? address, string? error)> Update(Guid id , AddressUpdate addressUpdate, string language,Guid userId);
 Task<(Address? address, string? error)> Delete(Guid id, string language);
+Task<(Address? address, string? error)> Get(Guid id, string language);
+Task<(List<AddressDto>? addresss,int count, string? error)> GetMyAddresses(AddressFilter filter,Guid userId,string language);
 }
 
 public class AddressServices : IAddressServices
@@ -32,10 +34,14 @@ public AddressServices(
 }
    
    
-public async Task<(Address? address, string? error)> Create(AddressForm addressForm, string language )
+public async Task<(Address? address, string? error)> Create(AddressForm addressForm, string language ,Guid userId)
 {
     var address = _mapper.Map<Address>(addressForm);
+    var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+    if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+    address.UserId = userId;
     var result = await _repositoryWrapper.Address.Add(address);
+    
     if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in creating Address", "خطأ في إنشاء العنوان", language));
     return (result, null);
 }
@@ -51,11 +57,22 @@ public async Task<(List<AddressDto> addresss, int? totalCount, string? error)> G
         
         return (address, totalCount, null);
     }
-
-public async Task<(Address? address, string? error)> Update(Guid id ,AddressUpdate addressUpdate, string language)
+public async Task<(Address? address, string? error)> Get(Guid id, string language)
     {
         var address = await _repositoryWrapper.Address.Get(x => x.Id == id);
         if (address == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Address not found", "لم يتم العثور على العنوان", language));
+        return (address, null);
+    }
+
+public async Task<(Address? address, string? error)> Update(Guid id ,AddressUpdate addressUpdate, string language,Guid userId)
+    {
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == id);
+        if (address == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Address not found", "لم يتم العثور على العنوان", language));
+        if (userId != address.UserId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not authorized to update this address",
+                    "غير مصرح لك بتحديث هذا العنوان", language));
+        
         _mapper.Map(addressUpdate, address);
         var result = await _repositoryWrapper.Address.Update(address);
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in updating Address", "خطأ في تحديث العنوان", language));
@@ -70,5 +87,15 @@ public async Task<(Address? address, string? error)> Delete(Guid id, string lang
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting Address", "خطأ في حذف العنوان", language));
         return (result, null);
     }
+public async Task<(List<AddressDto> addresss,int count, string? error)> GetMyAddresses(AddressFilter filter, Guid userId,string language)
+    {
+        var (addresss,totalCount) = await _repositoryWrapper.Address.GetAll<AddressDto>(
+            x => (string.IsNullOrEmpty(filter.Name)) || (x.Name.Contains(filter.Name)) &&
+            (x.UserId == userId),filter.PageNumber,filter.PageSize);
+        if (addresss == null) return (null,0, ErrorResponseException.GenerateLocalizedResponse("Error in getting Addresses", "خطأ في الحصول على العناوين", language));
+        
+        return (addresss,totalCount, null);
+    }
+
 
 }

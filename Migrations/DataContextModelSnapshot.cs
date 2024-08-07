@@ -30,9 +30,6 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("AppUserId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -45,10 +42,7 @@ namespace Deli.Migrations
                     b.Property<Guid?>("GovernorateId")
                         .HasColumnType("uuid");
 
-                    b.Property<bool?>("IsMain")
-                        .HasColumnType("boolean");
-
-                    b.Property<double?>("Latidute")
+                    b.Property<double?>("Latitude")
                         .HasColumnType("double precision");
 
                     b.Property<double?>("Longitude")
@@ -57,11 +51,14 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("AppUserId");
-
                     b.HasIndex("GovernorateId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Addresss");
                 });
@@ -70,9 +67,6 @@ namespace Deli.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("CreationDate")
@@ -138,8 +132,6 @@ namespace Deli.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("AddressId");
 
                     b.HasIndex("GovernorateId");
 
@@ -1552,23 +1544,21 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Address", b =>
                 {
-                    b.HasOne("Deli.Entities.AppUser", null)
-                        .WithMany("Addresses")
-                        .HasForeignKey("AppUserId");
-
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
                         .WithMany()
                         .HasForeignKey("GovernorateId");
 
+                    b.HasOne("Deli.Entities.AppUser", "User")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId");
+
                     b.Navigation("Governorate");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
-                    b.HasOne("Deli.Entities.Address", "Address")
-                        .WithMany()
-                        .HasForeignKey("AddressId");
-
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
                         .WithMany()
                         .HasForeignKey("GovernorateId");
@@ -1580,8 +1570,6 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId");
-
-                    b.Navigation("Address");
 
                     b.Navigation("Governorate");
 

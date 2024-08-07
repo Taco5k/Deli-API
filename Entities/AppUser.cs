@@ -11,10 +11,8 @@ namespace Deli.Entities
         
         public Governorate? Governorate { get; set; }
         public Guid? GovernorateId { get; set; }
-
-        public Address? Address { get; set; }
-        public Guid? AddressId { get; set; }
-        public ICollection<Address>? Addresses { get; set; }
+        
+        public List<Address>? Addresses { get; set; }
 
         public Cart Cart { get; set; }
         

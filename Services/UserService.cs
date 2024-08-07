@@ -225,7 +225,7 @@ namespace Deli.Services
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             var address = await _repositoryWrapper.Address.Get(a => a.Id == addressId);
             if (address == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Address not found", "العنوان غير متوفر", language));
-            user.AddressId = addressId;
+            address.UserId = userId;
             await _repositoryWrapper.User.Update(user, user.Id);
             return (_mapper.Map<UserDto>(user), null);
         }
