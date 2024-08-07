@@ -532,14 +532,9 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("OrderId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("GovernorateId");
-
-                    b.HasIndex("OrderId");
 
                     b.ToTable("Inventorys");
                 });
@@ -968,8 +963,8 @@ namespace Deli.Migrations
                     b.Property<string>("GovernorateName")
                         .HasColumnType("text");
 
-                    b.Property<List<Guid>>("InventoryIds")
-                        .HasColumnType("uuid[]");
+                    b.Property<Guid?>("InventoryId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsCashierOrder")
                         .HasColumnType("boolean");
@@ -1019,6 +1014,8 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CashierId");
+
+                    b.HasIndex("InventoryId");
 
                     b.HasIndex("UserId");
 
@@ -1619,10 +1616,6 @@ namespace Deli.Migrations
                         .WithMany("Inventories")
                         .HasForeignKey("GovernorateId");
 
-                    b.HasOne("Deli.Entities.Order", null)
-                        .WithMany("Inventories")
-                        .HasForeignKey("OrderId");
-
                     b.Navigation("Governorate");
                 });
 
@@ -1702,11 +1695,17 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("CashierId");
 
+                    b.HasOne("Deli.Entities.Inventory", "Inventory")
+                        .WithMany()
+                        .HasForeignKey("InventoryId");
+
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId");
 
                     b.Navigation("Cashier");
+
+                    b.Navigation("Inventory");
 
                     b.Navigation("User");
                 });
@@ -1914,8 +1913,6 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
                     b.Navigation("CashierOrderLogs");
-
-                    b.Navigation("Inventories");
 
                     b.Navigation("OrderItem");
                 });
