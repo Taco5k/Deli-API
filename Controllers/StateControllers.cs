@@ -1,0 +1,38 @@
+using Deli.Helpers;
+using Deli.Properties;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using Deli.DATA.DTOs;
+using Deli.Entities;
+using Deli.Services;
+
+namespace Deli.Controllers
+{
+    public class StatesController : BaseController
+    {
+        private readonly IStateServices _stateServices;
+
+        public StatesController(IStateServices stateServices)
+        {
+            _stateServices = stateServices;
+        }
+
+        
+        [HttpGet]
+        public async Task<ActionResult<List<StateDto>>> GetAll([FromQuery] StateFilter filter) => Ok(await _stateServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+
+        
+        [HttpPost]
+        public async Task<ActionResult<State>> Create([FromBody] StateForm stateForm) => Ok(await _stateServices.Create(stateForm,Language));
+
+        
+        [HttpPut("{id}")]
+        public async Task<ActionResult<State>> Update([FromBody] StateUpdate stateUpdate, Guid id) => Ok(await _stateServices.Update(id , stateUpdate,Language));
+
+        
+        [HttpDelete("{id}")]
+        public async Task<ActionResult<State>> Delete(Guid id) =>  Ok( await _stateServices.Delete(id,Language));
+        
+    }
+}

@@ -15,6 +15,7 @@ namespace Deli.DATA.DTOs
         [Required]
        
         public Guid GovernorateId { get; set; }
+        public Guid StateId { get; set; }
 
     }
 }

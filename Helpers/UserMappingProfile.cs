@@ -35,6 +35,9 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<State, StateDto>();
+CreateMap<StateForm,State>();
+CreateMap<StateUpdate,State>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<DeliveryGuy, DeliveryGuyDto>();
 CreateMap<DeliveryGuyForm,DeliveryGuy>();
 CreateMap<DeliveryGuyUpdate,DeliveryGuy>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

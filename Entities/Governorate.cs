@@ -6,5 +6,6 @@ namespace Deli.Entities
         public string? ArName { get; set; }
         public List<Inventory>? Inventories { get; set; }
         public int DeliveryPrice { get; set; }
+        public List<State> States { get; set; }
     }
 }

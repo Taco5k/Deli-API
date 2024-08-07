@@ -6,6 +6,8 @@ namespace Deli.Entities
     {
         public Governorate? Governorate { get; set; }
         public Guid? GovernorateId { get; set; }
+        public Guid? StateId { get; set; }
+        public State? State { get; set; }
         public AppUser? User { get; set; }
         [ForeignKey(nameof(UserId))]
         public Guid? UserId { get; set; }

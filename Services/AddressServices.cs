@@ -49,7 +49,6 @@ public async Task<(Address? address, string? error)> Create(AddressForm addressF
 public async Task<(List<AddressDto> addresss, int? totalCount, string? error)> GetAll(AddressFilter filter, string language)
     {
         var (addresses,totalCount) = await _repositoryWrapper.Address.GetAll<AddressDto>(
-            x => (string.IsNullOrEmpty(filter.Name) || x.Name.Contains(filter.Name)),
             filter.PageNumber,
             filter.PageSize
         );
@@ -57,9 +56,12 @@ public async Task<(List<AddressDto> addresss, int? totalCount, string? error)> G
         foreach (var address in addresses)
         {
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == address.GovernorateId);
-            if(governorate==null) continue;
+            if(governorate!=null)
             
             address.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+            if(state!=null)
+            address.StateName = ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName, language);
             
         }
         return (addresses, totalCount, null);
@@ -68,6 +70,12 @@ public async Task<(AddressDto? address, string? error)> Get(Guid id, string lang
     {
         var address = await _repositoryWrapper.Address.Get<AddressDto>(x => x.Id == id);
         if (address == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Address not found", "لم يتم العثور على العنوان", language));
+        var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == address.GovernorateId);
+        if(governorate!=null) 
+        address.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+        if(state!=null) 
+        address.StateName = ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName, language);
         return (address, null);
     }
 
@@ -97,10 +105,20 @@ public async Task<(Address? address, string? error)> Delete(Guid id, string lang
 public async Task<(List<AddressDto> addresss,int count, string? error)> GetMyAddresses(AddressFilter filter, Guid userId,string language)
     {
         var (addresss,totalCount) = await _repositoryWrapper.Address.GetAll<AddressDto>(
-            x=>(x.UserId == userId)&&
-            (string.IsNullOrEmpty(filter.Name)) || (x.Name.Contains(filter.Name)) 
+            x=>(x.UserId == userId)
             ,filter.PageNumber,filter.PageSize);
         if (addresss == null) return (null,0, ErrorResponseException.GenerateLocalizedResponse("Error in getting Addresses", "خطأ في الحصول على العناوين", language));
+        foreach (var address in addresss)
+        {
+            var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == address.GovernorateId);
+            if(governorate!=null)
+            
+                address.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+            if(state!=null)
+                address.StateName = ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName, language);
+            
+        }
         
         return (addresss,totalCount, null);
     }

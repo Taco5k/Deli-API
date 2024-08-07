@@ -70,8 +70,7 @@ public class PackageServices : IPackageServices
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
             filter.ShowActiveOnly == null ||
             (src.IsActive && 
-            now >= src.StartDate && 
-            now <= src.EndDate && 
+            now >= src.StartDate && now <= src.EndDate && 
             !(src.Items.Any(item => item.Quantity <= 0))), // Adjusted condition to handle zero and negative quantities
             filter.PageNumber, filter.PageSize);
         foreach (var package in packages.data)

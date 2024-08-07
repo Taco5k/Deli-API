@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IStateRepository _State;
+
+public IStateRepository State {
+    get {
+        if(_State == null) {
+            _State = new StateRepository(_context, _mapper);
+        }
+        return _State;
+    }
+}
 private IDeliveryGuyRepository _DeliveryGuy;
 
 public IDeliveryGuyRepository DeliveryGuy {

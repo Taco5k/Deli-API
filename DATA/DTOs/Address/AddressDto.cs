@@ -9,5 +9,7 @@ namespace Deli.DATA.DTOs
         public double? Longitude { get; set; }
         public Guid? GovernorateId { get; set; }
         public string? GovernorateName { get; set; }
+        public Guid? StateId { get; set; }
+        public string? StateName { get; set; }
     }
 }

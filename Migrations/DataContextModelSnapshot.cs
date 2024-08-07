@@ -51,12 +51,17 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("StateId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GovernorateId");
+
+                    b.HasIndex("StateId");
 
                     b.HasIndex("UserId");
 
@@ -1362,6 +1367,34 @@ namespace Deli.Migrations
                     b.ToTable("RefNumbers");
                 });
 
+            modelBuilder.Entity("Deli.Entities.State", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ArName")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("governorateId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("governorateId");
+
+                    b.ToTable("States");
+                });
+
             modelBuilder.Entity("Deli.Entities.Tag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1541,11 +1574,17 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("GovernorateId");
 
+                    b.HasOne("Deli.Entities.State", "State")
+                        .WithMany()
+                        .HasForeignKey("StateId");
+
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithMany("Addresses")
                         .HasForeignKey("UserId");
 
                     b.Navigation("Governorate");
+
+                    b.Navigation("State");
 
                     b.Navigation("User");
                 });
@@ -1761,6 +1800,15 @@ namespace Deli.Migrations
                     b.Navigation("Item");
                 });
 
+            modelBuilder.Entity("Deli.Entities.State", b =>
+                {
+                    b.HasOne("Deli.Entities.Governorate", "Governorate")
+                        .WithMany("States")
+                        .HasForeignKey("governorateId");
+
+                    b.Navigation("Governorate");
+                });
+
             modelBuilder.Entity("Deli.Entities.Transfer", b =>
                 {
                     b.HasOne("Deli.Entities.DeliveryGuy", "DeliveryGuy")
@@ -1888,6 +1936,8 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Governorate", b =>
                 {
                     b.Navigation("Inventories");
+
+                    b.Navigation("States");
                 });
 
             modelBuilder.Entity("Deli.Entities.Item", b =>

@@ -1,0 +1,10 @@
+namespace Deli.DATA.DTOs
+{
+
+    public class StateUpdate
+    {
+        public string? Name { get; set; }
+        public string? ArName { get; set; }
+        public Guid? GovernorateId { get; set; }
+    }
+}

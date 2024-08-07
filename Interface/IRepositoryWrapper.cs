@@ -5,6 +5,7 @@ public interface IRepositoryWrapper
     IUserRepository User { get; }
 
     // here to add
+IStateRepository State{get;}
 IDeliveryGuyRepository DeliveryGuy{get;}
 ITransferRepository Transfer{get;}
 IInventoryItemRepository InventoryItem{get;}
