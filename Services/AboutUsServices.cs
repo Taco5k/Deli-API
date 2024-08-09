@@ -167,7 +167,7 @@ public class AboutUsServiceses : IAboutUsServices
         }
         var deliDifferenceDto = _mapper.Map<DeliDifferenceDto>(deliDifference);
         deliDifferenceDto.Title=ErrorResponseException.GenerateLocalizedResponse(deliDifference.Title,deliDifference.ArTitle,language);
-        deliDifferenceDto.Description=ErrorResponseException.GenerateLocalizedResponse(deliDifference.Description,deliDifference.ArDescription,"language");
+        deliDifferenceDto.Description=ErrorResponseException.GenerateLocalizedResponse(deliDifference.Description,deliDifference.ArDescription,language);
 
         // Map it to DeliDifferenceDto and return
         return (deliDifferenceDto);

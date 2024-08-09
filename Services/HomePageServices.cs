@@ -50,7 +50,7 @@ public class HomePageServices : IHomepageServices
         discoverdelidto.MiniDescription3=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniDescription3,discoverDeli.ArMiniDescription3,language);
         
         // Map it to DiscoverDeliDto and return
-        return _mapper.Map<DiscoverDeliDto>(discoverDeli);
+        return (discoverdelidto);
     }
 
     public async Task<(DiscoverDeliDto? discoverDeli, string? error)> Update(Guid id, DiscoverDeliUpdate discoverDeliUpdate, string language)
