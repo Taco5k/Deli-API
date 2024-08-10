@@ -9,6 +9,12 @@ public class CashierOrderFormDto
     [MinLength(1)]
     public List<CashierOrderItemFormDto> items { get; set; }
 
+    
+    //public decimal PaidPrice { get; set; }
     [Required]
-    public decimal PaidPrice { get; set; }
+    public string? PhoneNumber { get; set; }
+    [Required]
+    public string? FirstName { get; set; }
+    [Required]
+    public string? LastName { get; set; }
 }

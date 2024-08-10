@@ -44,9 +44,12 @@ namespace Deli.DATA.DTOs
         public string? orderstatus { get; set; }
 
         public bool? IsCashierOrder { get; set; }
+        public bool? IsCashierOrderCompleted { get; set; }
         public Guid? CashierId { get; set; }
         public string? CashierFullName { get; set; }
         public decimal? CashierTotalPaidPrice { get; set; }
+        public decimal? RemainingPrice { get; set; }
+        
         
         
         //public bool?  { get; set; }

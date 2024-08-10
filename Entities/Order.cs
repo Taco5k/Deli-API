@@ -41,11 +41,12 @@ namespace Deli.Entities
         public long OrderNumber { get; set; }
 
         public bool IsCashierOrder { get; set; } = false;
-        public bool? IsCashierOrderCompleted { get; set; }
+        public bool? IsCashierOrderCompleted { get; set; }=false;
+        public DateTime? DateOfCashierOrderCompleted { get; set; }
         public AppUser? Cashier { get; set; }
         public Guid? CashierId { get; set; }
         public ICollection<CashierOrderLog> CashierOrderLogs { get; set; } = new List<CashierOrderLog>();
-        public decimal? CashierTotalPaidPrice { get; set; }
+        public decimal? RemainingPrice { get; set; }
     }
     public enum OrderStatus
     {

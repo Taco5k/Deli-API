@@ -17,7 +17,7 @@ public interface IOrderServices
 {
     Task<(Order? order, string? error)> Create(OrderForm form, string language);
     
-    Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter, string language);
+    Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter,Guid userId, string language);
     
     Task<(OrderDto? order, string? error)> GetById(Guid id, string language);
 
@@ -41,6 +41,8 @@ public interface IOrderServices
     //Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language);
 
     Task<(OrderDto? order, string? error)> CreateOrderByCashier(CashierOrderFormDto form, Guid userId, string language);
+    Task<(OrderDto? order, string? error)> PayCashierOrder(Guid id,decimal price, Guid userId, string language);
+    Task<(List<CashierOrderLogDto>? logs, string? error)> GetCashierOrderLog(Guid id, string language);
 }
 
 public class OrderServices : IOrderServices
@@ -323,12 +325,20 @@ public class OrderServices : IOrderServices
         
     }
 
-    public async Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter,
+    public async Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter,Guid userId,
         string language)
-    {
+    {   
+        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+        if(user!=null && user.InventoryId!=null)
+            filter.InventoryId = user.InventoryId;
+        
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
-            (
+            (   (filter.FirstName == null || x.FirstName.Contains(filter.FirstName)) &&
+                (filter.LastName == null || x.LastName.Contains(filter.LastName)) &&
+                (filter.PhoneNumber == null || x.PhoneNumber.Contains(filter.PhoneNumber)) &&
+                (filter.IsCashierOrderCompleted == null || x.IsCashierOrderCompleted == filter.IsCashierOrderCompleted) &&
+                (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
                 (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
                 (filter.StartDate == null || (x.OrderDate > filter.StartDate && x.OrderDate < filter.EndDate)) &&
                 (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
@@ -358,10 +368,15 @@ public class OrderServices : IOrderServices
                             ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
                 }
             }
-
+            State state = new State();
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
             var address = await _repositoryWrapper.Address.Get(x => x.Id == order.AddressId, i => i.Include(s => s.State));
-            var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+            if (address != null && address.StateId != null)
+            {
+                 state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+            }
+           
+
             if (governorate != null)
                 order.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
@@ -370,7 +385,7 @@ public class OrderServices : IOrderServices
                 order.Address.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
             
-            if(state!=null)
+            if(state!=null && state.Name!=null)
             order.Address.StateName =
                     ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
                         language);
@@ -948,15 +963,26 @@ public class OrderServices : IOrderServices
 
         var order = _mapper.Map<Order>(form);
         order.CashierId = userId;
-        order.OrderStatus = OrderStatus.Accepted;
+        order.OrderStatus = OrderStatus.Delivered;
         order.OrderNumber = GenerateOrderNumber();
+        order.OrderItem = new List<OrderItem>();
+        order.InventoryId = user.InventoryId;
+        order.OrderDate = DateTime.UtcNow;
+        order.DateOfDelivered = DateTime.UtcNow;
+        order.FirstName = form.FirstName;
+        order.LastName = form.LastName;
+        order.PhoneNumber = form.PhoneNumber;
+        order.IsCashierOrder = true;
+        order.IsCashierOrderCompleted = false;
+        
 
         decimal totalPrice = 0;
 
         foreach (var itemForm in form.items)
         {
             var item = await _context.Items.FirstOrDefaultAsync(e => e.Id == itemForm.ItemId);
-            var package = await _context.Packages.FirstOrDefaultAsync(e => e.Id == itemForm.ItemId);
+            var package = await _context.Packages.Include(p=>p.Items)
+                .FirstOrDefaultAsync(e => e.Id == itemForm.ItemId);
             
             if (item == null && package == null)
                 return (null,
@@ -971,15 +997,15 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The item {item.Name} is not active , please remove it from the cart ",
                             $"العنصر {item.ArName} غير متاح", language));
-                if (item.Quantity < itemForm.Quantity)
+                var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
+                    e.InventoryId == user.InventoryId && e.ItemId == item.Id);
+                if (InventoryItem.Quantity < itemForm.Quantity)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
                 
                 totalPrice += (decimal)item.Price*itemForm.Quantity;
-                item.Quantity -= itemForm.Quantity;
-                _context.Items.Update(item);
                 order.OrderItem.Add(new OrderItem()
                 {
                     OrderId = order.Id,
@@ -996,34 +1022,39 @@ public class OrderServices : IOrderServices
                 foreach (var packageItem in package.Items)
                 {
                     if (!packageItem.IsActive) continue;
-                    if (packageItem.Quantity < itemForm.Quantity)
+                    var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
+                        e.InventoryId == user.InventoryId && e.ItemId == packageItem.Id);
+                    if (InventoryItem.Quantity < itemForm.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
                     
                     totalPrice += itemForm.Quantity * (decimal)packageItem.Price;
-                    packageItem.Quantity -= itemForm.Quantity;
-                    _context.Update(packageItem);
                 }
                 order.OrderItem.Add(new OrderItem()
                 {
-                    PackageId = itemForm.ItemId
+                    PackageId = itemForm.ItemId,
+                    OrderId = order.Id,
+                    Quantity = itemForm.Quantity,
                 });
             }
         }
-
-        if (form.PaidPrice > order.TotalPrice)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Paid price is more than total price", "المبلغ المدفوع أكثر من المبلغ الكلي", language));
+        
         order.CashierOrderLogs.Add(new CashierOrderLog()
         {
             OrderId = order.Id,
             Date = DateTime.UtcNow,
-            TotalPaidPrice = form.PaidPrice
+            PaidPrice = 0,
+            TotalPaidPrice = 0,
+            RemainingPrice = totalPrice
         });
-        order.IsCashierOrderCompleted = totalPrice == form.PaidPrice;
-        order.CashierTotalPaidPrice = form.PaidPrice;
+        order.RemainingPrice = totalPrice;
+        order.TotalPrice = totalPrice;
+        
+      
+        
+     
 
         try
         {
@@ -1037,48 +1068,107 @@ public class OrderServices : IOrderServices
                     language));
         }
 
+        foreach (var itemorder in form.items)
+        {
+            var item = await _context.Items.FirstOrDefaultAsync(e => e.Id == itemorder.ItemId);
+            if (item != null)
+            {
+                var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
+                    e.InventoryId == user.InventoryId && e.ItemId == itemorder.ItemId);
+                if (InventoryItem == null)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("Item not found in your inventory",
+                            "العنصر غير موجود في مخزنك", language));
+                InventoryItem.Quantity -= itemorder.Quantity;
+                _context.InventoryItems.Update(InventoryItem);
+                item.Quantity -= itemorder.Quantity;
+                _context.Items.Update(item);
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                var package = await _context.Packages.Include(p=>p.Items).FirstOrDefaultAsync(e => e.Id == itemorder.ItemId);
+                if (package != null)
+                {
+                    foreach (var packageItem in package.Items)
+                    {
+                        var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
+                            e.InventoryId == user.InventoryId && e.ItemId == packageItem.Id);
+                        if (InventoryItem == null)
+                            return (null,
+                                ErrorResponseException.GenerateLocalizedResponse("Item not found in your inventory",
+                                    "العنصر غير موجود في مخزنك", language));
+                        InventoryItem.Quantity -= itemorder.Quantity;
+                        _context.InventoryItems.Update(InventoryItem);
+                        packageItem.Quantity -= itemorder.Quantity;
+                        _context.Items.Update(packageItem);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            
+            }
+        }
+        
+
         var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
         return (orderDto, null);
-        //TODO
-        throw new NotImplementedException();
     }
+    public async Task<(OrderDto? order,string? error)>PayCashierOrder(Guid id,decimal paidPrice, Guid userId, string language)
+    {
+        var user = await _repositoryWrapper.User.Get(e => e.Id == userId);
+        if (user == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+        
+        var order = await _context.Orders.FirstOrDefaultAsync(e => e.Id == id);
+        if (order == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if (order.OrderStatus != OrderStatus.Delivered)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not delivered", "الطلب ليس مسلم", language));
+        if (order.RemainingPrice < paidPrice)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Paid price is more than remaining price",
+                    "المبلغ المدفوع اكبر من المبلغ المتبقي", language));
+        if (order.IsCashierOrderCompleted == true)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is already paid", "الطلب مدفوع بالفعل",
+                    language));
+        order.RemainingPrice -= paidPrice;
+        order.CashierOrderLogs.Add(new CashierOrderLog()
+        {
+            OrderId = order.Id,
+            Date = DateTime.UtcNow,
+            PaidPrice = paidPrice,
+            TotalPaidPrice = (decimal)(order.TotalPrice - order.RemainingPrice),
+            RemainingPrice = (decimal)order.RemainingPrice
+        });
+        if (order.RemainingPrice == 0)
+        {
+           order.IsCashierOrderCompleted = true;
+           order.DateOfCashierOrderCompleted = DateTime.UtcNow;
+        }
 
-    /*   public async Task<(Order? order, string? error)> CreateOrderFromCart(Guid userId, string language)
-       {
-           var (carts, totalCount) = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
-           var cart = carts.FirstOrDefault();
-           if (cart == null)
-           {
-               return (null, "Cart Not Found");
-           }
+        _context.Orders.Update(order);
+        await _context.SaveChangesAsync();
+        var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
+        
+        return (orderDto, null);
+    }
+    public async Task<(List<CashierOrderLogDto>? logs,string? error)>GetCashierOrderLog(Guid id, string language)
+    {
+        var logs = _context.CashierOrderLogs.Where(e => e.OrderId== id).ToList().OrderByDescending(e=>e.Date);
+        if (logs == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("logs not found", "السجلات غير موجودة", language));
+        var logsDto = _mapper.Map<List<CashierOrderLogDto>>(logs);
+        
+        return (logsDto, null);
+    }
+    
 
-           var orderItems = cart.ItemOrders.Select(io => new OrderItem
-           {
-               ItemId = io.ItemId,
-               Quantity = io.Quantity,
-               ItemPrice = io.Item.Price
-           }).ToList();
-
-           var order = new Order
-           {
-               UserId = userId,
-               OrderStatus = OrderStatus.Pending,
-               OrderDate = DateTime.UtcNow,
-               OrderItem = orderItems,
-               TotalPrice = new decimal(orderItems.Sum(oi => oi.ItemPrice.Value * oi.Quantity))
-           };
-
-           var addedOrder = await _repositoryWrapper.Order.Add(order);
-           if (addedOrder == null)
-           {
-               return (null, "Error in Creating an Order");
-           }
-
-           cart.ItemOrders.Clear();
-           await _repositoryWrapper.Cart.Update(_mapper.Map<Cart>(cart));
-
-           return (addedOrder, null);
-       }*/
+    
 
     private long GenerateOrderNumber()
     {

@@ -6,6 +6,9 @@ namespace Deli.DATA.DTOs
     public class OrderFilter : BaseFilter 
     {
         public string? UserId { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }=DateTime.Now;
         public OrderStatus? OrderStatus { get; set; }
@@ -15,5 +18,7 @@ namespace Deli.DATA.DTOs
         public Guid? AddressId { get; set; }
         public long? OrderNumber { get; set; }
         public bool? IsCashierOrder { get; set; }
+        public bool? IsCashierOrderCompleted { get; set; }
+        public Guid? InventoryId { get; set; }
     }
 }

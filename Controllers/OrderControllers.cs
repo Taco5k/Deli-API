@@ -22,7 +22,7 @@ namespace Deli.Controllers
 
         
         [HttpGet]
-        public async Task<ActionResult<List<OrderDto>>> GetAll([FromQuery] OrderFilter filter) => Ok(await _orderServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+        public async Task<ActionResult<List<OrderDto>>> GetAll([FromQuery] OrderFilter filter) => Ok(await _orderServices.GetAll(filter,Id,Language) , filter.PageNumber , filter.PageSize);
         
         [HttpGet("{id}")]
         public async Task<ActionResult<OrderDto>> GetById(Guid id) => Ok(await _orderServices.GetById(id,Language));
@@ -77,10 +77,14 @@ namespace Deli.Controllers
             
         [HttpGet("CreateFinancialReport")]
         public async Task<ActionResult<string>> CreateFinancialReport([FromQuery] OrderStatisticsFilter filter) => Ok(await _orderServices.CreateFinancialReport());
-
-        [Authorize(Roles = "superadmin,admin")]
+        
         [HttpPost("CreateByCashier")]
         public async Task<ActionResult<OrderDto>> CreateByCashier([FromBody] CashierOrderFormDto form) =>
             Ok(await _orderServices.CreateOrderByCashier(form, Id, Language));
+        [HttpPut("PayCashierOrder/{id}")]
+        public async Task<ActionResult<OrderDto>> UpdateOrder(Guid id,[FromQuery] decimal price ) => Ok(await _orderServices.PayCashierOrder(id, price, Id, Language));
+        [HttpGet("GetCashierOrderLogs/{id}")]
+        public async Task<ActionResult<List<CashierOrderLogDto>>> GetCashierOrderLogs(Guid id) => Ok(await _orderServices.GetCashierOrderLog(id, Language));
+        
     }
 }

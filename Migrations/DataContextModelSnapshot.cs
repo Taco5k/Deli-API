@@ -247,6 +247,12 @@ namespace Deli.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("PaidPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("RemainingPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal>("TotalPaidPrice")
                         .HasColumnType("numeric");
 
@@ -940,9 +946,6 @@ namespace Deli.Migrations
                     b.Property<Guid?>("CashierId")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal?>("CashierTotalPaidPrice")
-                        .HasColumnType("numeric");
-
                     b.Property<decimal?>("CouponDiscount")
                         .HasColumnType("numeric");
 
@@ -953,6 +956,9 @@ namespace Deli.Migrations
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DateOfCanceled")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfCashierOrderCompleted")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DateOfDelivered")
@@ -1005,6 +1011,9 @@ namespace Deli.Migrations
 
                     b.Property<double?>("Rating")
                         .HasColumnType("double precision");
+
+                    b.Property<decimal?>("RemainingPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("numeric");
