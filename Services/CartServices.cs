@@ -76,6 +76,12 @@ namespace Deli.Services
                         
                       
                     }
+                    cart.deliveryPrice = await GetDeliveryPrice(user.GovernorateId);
+                  
+                  
+                    
+                    
+                    
                 
             
 
@@ -324,7 +330,16 @@ namespace Deli.Services
             
             return (resault,null);
         }
+        private async Task<decimal> GetDeliveryPrice(Guid? GovernorateId)
+        {
+            bool IsOuterDelivery = (await _repositoryWrapper.Inventory.Get(x => x.GovernorateId == GovernorateId)) == null;
+            var appsetting = await _repositoryWrapper.Appsettings.GetAll();
+            var defaultAppSetting = appsetting.data.FirstOrDefault() ?? throw new Exception("App settings not found.");
+            var deliveryPrice = IsOuterDelivery ? defaultAppSetting.OtherGovernorateDeliveryPrice : defaultAppSetting.SameGovernorateDeliveryPrice;
+            return deliveryPrice;
+        }
     }
+    
 }
 
 public class PdfService
@@ -355,4 +370,5 @@ public class PdfService
         // Clean up the temporary HTML file
         File.Delete(tempHtmlPath);
     }
+    
 }

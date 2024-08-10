@@ -30,6 +30,7 @@ namespace Deli.DATA.DTOs
         public string? LastName { get; set; }
         
         public AddressDto? Address { get; set; }
+        public Guid? AddressId { get; set; }
         public Guid? GovernorateId { get; set; }
         public string? GovernorateName{ get; set; }
         

@@ -24,7 +24,7 @@ public interface IOrderServices
     Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId,
         string language);
     
-    Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language);
+    Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language,Guid? governorateId);
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
@@ -63,13 +63,15 @@ public class OrderServices : IOrderServices
         _cartService = cartService;
     }
 
-    public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language)
+    public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language,Guid? GovernorateId)
     {
         var address = await _repositoryWrapper.Address.Get(x => x.Id == AddressId);
-        if (address == null)
+        if (address == null &&GovernorateId==null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Address not found", "العنوان غير موجود", language));
-        var GovernorateId = address.GovernorateId;
+        if(GovernorateId==null)
+        GovernorateId = address.GovernorateId;
+        
         bool ShowLateWarning = false;
         var carts = await _repositoryWrapper.Cart.GetAll<CartDto>(x => x.UserId == userId);
         if (carts.data == null || !carts.data.Any())
@@ -344,28 +346,37 @@ public class OrderServices : IOrderServices
                 if (orderitem.IsPackage)
                 {
                     var package = await _repositoryWrapper.Package.Get(x => x.Id == orderitem.PackageId);
-                    if(package!=null)
-                    orderitemdto.Name =
-                        ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
+                    if (package != null)
+                        orderitemdto.Name =
+                            ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
                 }
                 else
                 {
                     var item = await _repositoryWrapper.Item.Get(x => x.Id == orderitem.ItemId);
-                    if(item!=null)
-                    orderitemdto.Name =
-                        ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                    if (item != null)
+                        orderitemdto.Name =
+                            ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
                 }
             }
 
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.GovernorateId);
+            var address = await _repositoryWrapper.Address.Get(x => x.Id == order.AddressId, i => i.Include(s => s.State));
+            var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
             if (governorate != null)
                 order.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            if (address != null)
+            
+                order.Address.GovernorateName =
+                    ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            
+            if(state!=null)
+            order.Address.StateName =
+                    ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
+                        language);
+            
         }
-
-
-
-
+        
         return (orders.data, orders.totalCount, null);
     }
 
@@ -400,6 +411,20 @@ public class OrderServices : IOrderServices
         if(governorate!=null)
         resault.GovernorateName =
             ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == resault.AddressId, i => i.Include(s => s.State));
+        var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+        if (governorate != null)
+            resault.GovernorateName =
+                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        if (address != null)
+            
+            resault.Address.GovernorateName =
+                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            
+        if(state!=null)
+            resault.Address.StateName =
+                ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
+                    language);
 
         return (resault, null);
     }
