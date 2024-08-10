@@ -11,7 +11,7 @@ namespace Deli.Services;
 
 public interface IAppSettingsServices
 {
-    Task<AppsettingsDto> GetMyAppSetting();
+    Task<AppsettingsDto> GetMyAppSetting(string Language);
     Task<(AppsettingsDto? appsetting, string? error)> Update(Guid id, AppsettingsUpdate appsettingUpdate, string language);
 }
 
@@ -32,7 +32,7 @@ public AppSettingsServices(
    
 
 
-public async Task<AppsettingsDto> GetMyAppSetting()
+public async Task<AppsettingsDto> GetMyAppSetting(string Language)
 {
     // Try to retrieve the AppSetting from the database
     var appsetting1 = await _repositoryWrapper.Appsettings.GetAll();
@@ -51,7 +51,10 @@ public async Task<AppsettingsDto> GetMyAppSetting()
     }
 
     // Map it to AppSettingDto and return
-    return _mapper.Map<AppsettingsDto>(appsetting);
+    var appsettingDto = _mapper.Map<AppsettingsDto>(appsetting);
+    appsettingDto.DeliAddress = ErrorResponseException.GenerateLocalizedResponse(appsetting.DeliAddress, appsetting.DeliArAddress, Language);
+    return appsettingDto;
+    
 }
 
 public async Task<(AppsettingsDto? appsetting, string? error)> Update(Guid id, AppsettingsUpdate appsettingUpdate, string language)
@@ -64,12 +67,5 @@ public async Task<(AppsettingsDto? appsetting, string? error)> Update(Guid id, A
 }
 
 
-
-
-public async Task<(Appsettings? appsettings, string? error)> Delete(Guid id)
-    {
-        throw new NotImplementedException();
-   
-    }
 
 }

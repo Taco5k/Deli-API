@@ -31,7 +31,7 @@ namespace Deli.Controllers
         }  
         [AllowAnonymous]
         [HttpGet("GetMyAppSetting")]
-        public async Task<ActionResult> GetMyAppSetting() => Ok(await _appSettingServices.GetMyAppSetting());
+        public async Task<ActionResult> GetMyAppSetting() => Ok(await _appSettingServices.GetMyAppSetting(Language));
         
     }
 }

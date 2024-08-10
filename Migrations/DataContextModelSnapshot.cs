@@ -159,6 +159,13 @@ namespace Deli.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("DeliAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DeliArAddress")
+                        .HasColumnType("text");
+
                     b.Property<string>("DeliEmail")
                         .IsRequired()
                         .HasColumnType("text");
@@ -173,8 +180,14 @@ namespace Deli.Migrations
                     b.Property<string>("Instalink")
                         .HasColumnType("text");
 
+                    b.Property<int?>("Latitude")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Linkedinlink")
                         .HasColumnType("text");
+
+                    b.Property<int?>("Longitude")
+                        .HasColumnType("integer");
 
                     b.Property<decimal>("OtherGovernorateDeliveryPrice")
                         .HasColumnType("numeric");
@@ -1174,6 +1187,29 @@ namespace Deli.Migrations
                     b.ToTable("Packages");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Partners", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Logo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Partnerss");
+                });
+
             modelBuilder.Entity("Deli.Entities.Permission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1212,6 +1248,9 @@ namespace Deli.Migrations
                     b.Property<string>("ArTitle")
                         .HasColumnType("text");
 
+                    b.Property<List<string>>("Arfeatures")
+                        .HasColumnType("text[]");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -1230,9 +1269,41 @@ namespace Deli.Migrations
                     b.Property<string>("Title")
                         .HasColumnType("text");
 
+                    b.Property<List<string>>("features")
+                        .HasColumnType("text[]");
+
                     b.HasKey("Id");
 
                     b.ToTable("QualityToolss");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Questions", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Answer")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArAnswer")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArQuestion")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Question")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Questionss");
                 });
 
             modelBuilder.Entity("Deli.Entities.Review", b =>
@@ -1395,6 +1466,59 @@ namespace Deli.Migrations
                     b.ToTable("States");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Statistics", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("StatArName1")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatArName2")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatArName3")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatArName4")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("StatCount1")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StatCount2")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StatCount3")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StatCount4")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StatName1")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatName2")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatName3")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatName4")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Statisticss");
+                });
+
             modelBuilder.Entity("Deli.Entities.Tag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1414,6 +1538,47 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Testmonials", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ArComment")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArPosition")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Testmonialss");
                 });
 
             modelBuilder.Entity("Deli.Entities.Transfer", b =>

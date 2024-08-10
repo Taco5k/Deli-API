@@ -7,10 +7,10 @@ namespace Deli.Services;
 
 public interface IAboutUsServices
 {
-    Task<(DeliDifferenceDto? deliDifference, string? error)> Update(Guid id, DeliDifferenceUpdate deliDifferenceUpdate, string language);
+    Task<(DeliDifferenceDto? deliDifference, string? error)> Update( DeliDifferenceUpdate deliDifferenceUpdate, string language);
     Task<DeliDifferenceDto> GetDeliDifference(string language);
     
-    Task<(OurMissionDto? ourMission, string? error)> Update(Guid id, OurMissionUpdate ourMissionUpdate, string language);
+    Task<(OurMissionDto? ourMission, string? error)> Update( OurMissionUpdate ourMissionUpdate, string language);
     Task<OurMissionDto> GetOurMission(string language);
     
     Task<(MileStone? milestone, string? error)> Create(MileStoneForm milestoneForm , string language);
@@ -18,7 +18,7 @@ public interface IAboutUsServices
     Task<(MileStone? milestone, string? error)> Update(Guid id ,MileStoneUpdate milestoneUpdate, string language);
     Task<(MileStone? milestone, string? error)> Delete(Guid id, string language);
     Task<(MileStone? milestone, string? error)> GetById(Guid id, string language);
-    Task<(QualityToolsDto? qualityTools, string? error)> Update(Guid id, QualityToolsUpdate qualityToolsUpdate, string language);
+    Task<(QualityToolsDto? qualityTools, string? error)> Update(QualityToolsUpdate qualityToolsUpdate, string language);
     Task<QualityToolsDto> GetQualityTools(string language);
 
 }
@@ -140,12 +140,13 @@ public class AboutUsServiceses : IAboutUsServices
         return ourMissionDto;
     }
 
-    public async Task<(OurMissionDto? ourMission, string? error)> Update(Guid id, OurMissionUpdate ourMissionUpdate, string language)
+    public async Task<(OurMissionDto? ourMission, string? error)> Update( OurMissionUpdate ourMissionUpdate, string language)
     {
-        var ourMission = await _repositoryWrapper.OurMission.GetById(id);
+        var ourMissions = await _repositoryWrapper.OurMission.GetAll();
+        var ourMission = ourMissions.data.FirstOrDefault();
         if (ourMission == null) return (null,ErrorResponseException.GenerateLocalizedResponse("OurMission not found", "لم يتم العثور على المعلومات", language));
         _mapper.Map(ourMissionUpdate, ourMission);
-        ourMission = await _repositoryWrapper.OurMission.Update(ourMission, id);
+        ourMission = await _repositoryWrapper.OurMission.Update(ourMission, ourMission.Id);
         return (_mapper.Map<OurMissionDto>(ourMission), null);
     }
     public async Task<DeliDifferenceDto> GetDeliDifference(string language)
@@ -173,12 +174,13 @@ public class AboutUsServiceses : IAboutUsServices
         return (deliDifferenceDto);
     }
 
-    public async Task<(DeliDifferenceDto? deliDifference, string? error)> Update(Guid id, DeliDifferenceUpdate deliDifferenceUpdate, string language)
+    public async Task<(DeliDifferenceDto? deliDifference, string? error)> Update(DeliDifferenceUpdate deliDifferenceUpdate, string language)
     {
-        var deliDifference = await _repositoryWrapper.DeliDifference.GetById(id);
+        var deliDifferences = await _repositoryWrapper.DeliDifference.GetAll();
+        var deliDifference = deliDifferences.data.FirstOrDefault();
         if (deliDifference == null) return (null, ErrorResponseException.GenerateLocalizedResponse("DeliDifference not found", "لم يتم العثور على المعلومات", language));
         _mapper.Map(deliDifferenceUpdate, deliDifference);
-        deliDifference = await _repositoryWrapper.DeliDifference.Update(deliDifference, id);
+        deliDifference = await _repositoryWrapper.DeliDifference.Update(deliDifference, deliDifference.Id);
         return (_mapper.Map<DeliDifferenceDto>(deliDifference), null);
     }
     public async Task<QualityToolsDto> GetQualityTools(string language)
@@ -200,17 +202,26 @@ public class AboutUsServiceses : IAboutUsServices
         var qualityToolsDto = _mapper.Map<QualityToolsDto>(qualityTools);
         qualityToolsDto.Title=ErrorResponseException.GenerateLocalizedResponse(qualityTools.Title,qualityTools.ArTitle,language);
         qualityToolsDto.Description=ErrorResponseException.GenerateLocalizedResponse(qualityTools.Description,qualityTools.ArDescription,language);
+        if(language=="ar")
+        {
+            qualityToolsDto.features=qualityTools.Arfeatures;
+        }
+        else
+        {
+            qualityToolsDto.features=qualityTools.features;
+        }
 
         // Map it to QualityToolsDto and return
         return qualityToolsDto;
     }
 
-    public async Task<(QualityToolsDto? qualityTools, string? error)> Update(Guid id, QualityToolsUpdate qualityToolsUpdate , string language)
+    public async Task<(QualityToolsDto? qualityTools, string? error)> Update(QualityToolsUpdate qualityToolsUpdate , string language)
     {
-        var qualityTools = await _repositoryWrapper.QualityTools.GetById(id);
+        var qualityToolss = await _repositoryWrapper.QualityTools.GetAll();
+        var qualityTools = qualityToolss.data.FirstOrDefault();
         if (qualityTools == null) return (null, ErrorResponseException.GenerateLocalizedResponse("QualityTools not found", "لم يتم العثور على المعلومات", language));
         _mapper.Map(qualityToolsUpdate, qualityTools);
-        qualityTools = await _repositoryWrapper.QualityTools.Update(qualityTools, id);
+        qualityTools = await _repositoryWrapper.QualityTools.Update(qualityTools,qualityTools.Id);
         return (_mapper.Map<QualityToolsDto>(qualityTools), null);
     }
 

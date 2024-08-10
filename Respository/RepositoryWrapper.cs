@@ -13,6 +13,46 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IQuestionsRepository _Questions;
+
+public IQuestionsRepository Questions {
+    get {
+        if(_Questions == null) {
+            _Questions = new QuestionsRepository(_context, _mapper);
+        }
+        return _Questions;
+    }
+}
+private ITestmonialsRepository _Testmonials;
+
+public ITestmonialsRepository Testmonials {
+    get {
+        if(_Testmonials == null) {
+            _Testmonials = new TestmonialsRepository(_context, _mapper);
+        }
+        return _Testmonials;
+    }
+}
+private IPartnersRepository _Partners;
+
+public IPartnersRepository Partners {
+    get {
+        if(_Partners == null) {
+            _Partners = new PartnersRepository(_context, _mapper);
+        }
+        return _Partners;
+    }
+}
+private IStatisticsRepository _Statistics;
+
+public IStatisticsRepository Statistics {
+    get {
+        if(_Statistics == null) {
+            _Statistics = new StatisticsRepository(_context, _mapper);
+        }
+        return _Statistics;
+    }
+}
 private IStateRepository _State;
 
 public IStateRepository State {

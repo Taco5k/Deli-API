@@ -4,6 +4,7 @@ using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
+
 [ServiceFilter(typeof(AuthorizeActionFilter))]
 public class HomePageController : BaseController
 {
@@ -13,12 +14,30 @@ public class HomePageController : BaseController
     {
         _homepageServices = homepageServices;
     }
+
     [HttpGet("DiscoverDeli")]
-    public async Task<ActionResult<DiscoverDeliDto>> GetDiscoverDeli() => Ok(await _homepageServices.GetDiscoverDeli(Language));
-    [HttpPut("DiscoverDeli{id}")]
-    public async Task<ActionResult> Update(Guid id, DiscoverDeliUpdate discoverDeliUpdate) => Ok(await _homepageServices.Update(id, discoverDeliUpdate, Language));
+    public async Task<ActionResult<DiscoverDeliDto>> GetDiscoverDeli() =>
+        Ok(await _homepageServices.GetDiscoverDeli(Language));
+
+    [HttpPut("DiscoverDeli")]
+    public async Task<ActionResult> Update(DiscoverDeliUpdate discoverDeliUpdate) =>
+        Ok(await _homepageServices.Update( discoverDeliUpdate, Language));
+
     [HttpGet("WhoAreWe")]
     public async Task<ActionResult<WhoAreWeDto>> GetMyWhoAreWe() => Ok(await _homepageServices.GetMyWhoAreWe(Language));
-    [HttpPut("WhoAreWe{id}")]
-    public async Task<ActionResult> Update(Guid id, WhoAreWeUpdate whoAreWeUpdate) => Ok(await _homepageServices.Update(id, whoAreWeUpdate, Language));
+
+    [HttpPut("WhoAreWe")]
+    public async Task<ActionResult> Update( WhoAreWeUpdate whoAreWeUpdate) =>
+        Ok(await _homepageServices.Update( whoAreWeUpdate, Language));
+
+    [HttpGet("Statistics")]
+    public async Task<ActionResult<List<StatisticssDto>>> Get() => Ok(await _homepageServices.GetStats(Language));
+
+
+    [HttpPut("Statistics")]
+    public async Task<ActionResult> Update([FromBody] StatisticsUpdate statisticsUpdate)
+    {
+        return Ok(await _homepageServices.Update(statisticsUpdate));
+    }
 }
+

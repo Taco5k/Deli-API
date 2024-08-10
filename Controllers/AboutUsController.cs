@@ -20,16 +20,16 @@ namespace Deli.Controllers
         [HttpGet("GetDeliDifference")]
         public async Task<ActionResult<DeliDifferenceDto>> GetDeliDifference() => Ok(await _aboutUsServices.GetDeliDifference(Language));
 
-        [HttpPut("UpdateDeliDifference/{id}")]
-        public async Task<ActionResult> UpdateDeliDifference(Guid id, DeliDifferenceUpdate deliDifferenceUpdate) => Ok(await _aboutUsServices.Update(id, deliDifferenceUpdate,Language));
+        [HttpPut("UpdateDeliDifference")]
+        public async Task<ActionResult> UpdateDeliDifference(DeliDifferenceUpdate deliDifferenceUpdate) => Ok(await _aboutUsServices.Update(deliDifferenceUpdate,Language));
         [AllowAnonymous]
         [HttpGet("GetOurMission")]
         public async Task<ActionResult<OurMissionDto>> GetOurMission() => Ok(await _aboutUsServices.GetOurMission(Language));
 
         [HttpPut("UpdateOurMission/{id}")]
-        public async Task<ActionResult> UpdateOurMission(Guid id, OurMissionUpdate ourMissionUpdate) => Ok(await _aboutUsServices.Update(id, ourMissionUpdate,Language));
+        public async Task<ActionResult> UpdateOurMission( OurMissionUpdate ourMissionUpdate) => Ok(await _aboutUsServices.Update(ourMissionUpdate,Language));
         [AllowAnonymous]
-        [HttpGet("GetMileStone/{id}")]
+        [HttpGet("GetMileStone")]
         public async Task<ActionResult<MileStone>> GetMileStone(Guid id) => Ok(await _aboutUsServices.GetById(id,Language));
 
         [HttpPost("CreateMileStone")]
@@ -47,7 +47,7 @@ namespace Deli.Controllers
         [HttpGet("GetQualityTools")]
         public async Task<ActionResult<QualityToolsDto>> GetQualityTools() => Ok(await _aboutUsServices.GetQualityTools(Language));
 
-        [HttpPut("UpdateQualityTools/{id}")]
-        public async Task<ActionResult> UpdateQualityTools(Guid id, QualityToolsUpdate qualityToolsUpdate) => Ok(await _aboutUsServices.Update(id, qualityToolsUpdate,Language));
+        [HttpPut("UpdateQualityTools")]
+        public async Task<ActionResult> UpdateQualityTools( QualityToolsUpdate qualityToolsUpdate) => Ok(await _aboutUsServices.Update( qualityToolsUpdate,Language));
     }
 }

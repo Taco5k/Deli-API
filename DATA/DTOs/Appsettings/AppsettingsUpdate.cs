@@ -9,6 +9,10 @@ namespace Deli.DATA.DTOs
         public string? Linkedinlink { get; set; }
         public string DeliPhoneNumber { get; set; }
         public string DeliEmail { get; set; }
+        public string DeliAddress { get; set; }= "";
+        public string? DeliArAddress { get; set; }= "";
+        public int? Latitude { get; set; }= 0;
+        public int? Longitude { get; set; }= 0;
 
         public decimal OtherGovernorateDeliveryPrice { get; set; }
         public decimal SameGovernorateDeliveryPrice { get; set; }

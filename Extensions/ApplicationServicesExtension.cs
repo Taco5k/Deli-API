@@ -30,6 +30,9 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+services.AddScoped<IContactUsServices,ContactUsServices>();
+services.AddScoped<ITestmonialsServices, TestmonialsServices>();
+services.AddScoped<IPartnersServices, PartnersServices>();
 services.AddScoped<IStateServices, StateServices>();
 services.AddScoped<IDeliveryGuyServices, DeliveryGuyServices>();
 services.AddScoped<ITransferServices, TransferServices>();

@@ -35,6 +35,18 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<Questions, QuestionsDto>();
+CreateMap<QuestionsForm,Questions>();
+CreateMap<QuestionsUpdate,Questions>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<Testmonials, TestmonialsDto>();
+CreateMap<TestmonialsForm,Testmonials>();
+CreateMap<TestmonialsUpdate,Testmonials>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<Partners, PartnersDto>();
+CreateMap<PartnersForm,Partners>();
+CreateMap<PartnersUpdate,Partners>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<Statistics, StatisticssDto>();
+CreateMap<StatisticsForm,Statistics>();
+CreateMap<StatisticsUpdate,Statistics>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<State, StateDto>();
 CreateMap<StateForm,State>();
 CreateMap<StateUpdate,State>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

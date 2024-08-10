@@ -5,6 +5,10 @@ public interface IRepositoryWrapper
     IUserRepository User { get; }
 
     // here to add
+IQuestionsRepository Questions{get;}
+ITestmonialsRepository Testmonials{get;}
+IPartnersRepository Partners{get;}
+IStatisticsRepository Statistics{get;}
 IStateRepository State{get;}
 IDeliveryGuyRepository DeliveryGuy{get;}
 ITransferRepository Transfer{get;}

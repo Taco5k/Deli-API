@@ -8,9 +8,11 @@ namespace Deli.Services;
 public interface IHomepageServices
 {
     Task<DiscoverDeliDto> GetDiscoverDeli(string language);
-    Task<(DiscoverDeliDto? discoverDeli, string? error)> Update(Guid id, DiscoverDeliUpdate discoverDeliUpdate, string language);
+    Task<(DiscoverDeliDto? discoverDeli, string? error)> Update( DiscoverDeliUpdate discoverDeliUpdate, string language);
     Task<WhoAreWeDto> GetMyWhoAreWe(string language);
-    Task<(WhoAreWeDto? whoAreWe, string? error)> Update(Guid id, WhoAreWeUpdate whoAreWeUpdate, string language);
+    Task<(WhoAreWeDto? whoAreWe, string? error)> Update( WhoAreWeUpdate whoAreWeUpdate, string language);
+    Task<(StatisticssDto statisticss,  string? error)> GetStats(string lang);
+    Task<(Statistics? statistics, string? error)> Update(StatisticsUpdate statisticsUpdate);
 }
 public class HomePageServices : IHomepageServices
 {
@@ -53,12 +55,13 @@ public class HomePageServices : IHomepageServices
         return (discoverdelidto);
     }
 
-    public async Task<(DiscoverDeliDto? discoverDeli, string? error)> Update(Guid id, DiscoverDeliUpdate discoverDeliUpdate, string language)
+    public async Task<(DiscoverDeliDto? discoverDeli, string? error)> Update(DiscoverDeliUpdate discoverDeliUpdate, string language)
     {
-        var discoverDeli = await _repositoryWrapper.DiscoverDeli.GetById(id);
+        var discoverDelis = await _repositoryWrapper.DiscoverDeli.GetAll();
+        var discoverDeli = discoverDelis.data.FirstOrDefault();
         if (discoverDeli == null) return (null, ErrorResponseException.GenerateLocalizedResponse("DiscoverDeli not found", "لم يتم العثور على المعلومات", language));
         _mapper.Map(discoverDeliUpdate, discoverDeli);
-        discoverDeli = await _repositoryWrapper.DiscoverDeli.Update(discoverDeli, id);
+        discoverDeli = await _repositoryWrapper.DiscoverDeli.Update(discoverDeli, discoverDeli.Id);
         return (_mapper.Map<DiscoverDeliDto>(discoverDeli), null);
     }
     
@@ -85,13 +88,51 @@ public class HomePageServices : IHomepageServices
         return whoarewedto;
     }
 
-    public async Task<(WhoAreWeDto? whoAreWe, string? error)> Update(Guid id, WhoAreWeUpdate whoAreWeUpdate, string language)
+    public async Task<(WhoAreWeDto? whoAreWe, string? error)> Update(WhoAreWeUpdate whoAreWeUpdate, string language)
     {
-        var whoAreWe = await _repositoryWrapper.WhoAreWe.GetById(id);
+        var whoAreWes = await _repositoryWrapper.WhoAreWe.GetAll();
+        var whoAreWe = whoAreWes.data.FirstOrDefault();
+            
         if (whoAreWe == null) return (null, ErrorResponseException.GenerateLocalizedResponse("WhoAreWe not found", "لم يتم العثور على المعلومات", language));
         _mapper.Map(whoAreWeUpdate, whoAreWe);
-        whoAreWe = await _repositoryWrapper.WhoAreWe.Update(whoAreWe, id);
+        whoAreWe = await _repositoryWrapper.WhoAreWe.Update(whoAreWe, whoAreWe.Id);
         return (_mapper.Map<WhoAreWeDto>(whoAreWe), null);
+    }
+    public async Task<(StatisticssDto statisticss, string? error)> GetStats(string lang)
+    {
+        var statistics = await _repositoryWrapper.Statistics.GetAll();
+        var statistic = statistics.data.FirstOrDefault();
+        if (statistic == null)
+        {
+            statistic = new Statistics();
+            await _repositoryWrapper.Statistics.Add(statistic);
+        }
+
+        var statisticsDto = _mapper.Map<StatisticssDto>(statistic);
+        statisticsDto.StatName1 =
+            ErrorResponseException.GenerateLocalizedResponse(statistic.StatName1, statistic.StatArName1, lang);
+        statisticsDto.StatName2 =
+            ErrorResponseException.GenerateLocalizedResponse(statistic.StatName2, statistic.StatArName2, lang);
+        statisticsDto.StatName3 =
+            ErrorResponseException.GenerateLocalizedResponse(statistic.StatName3, statistic.StatArName3, lang);
+        statisticsDto.StatName4 =
+            ErrorResponseException.GenerateLocalizedResponse(statistic.StatName4, statistic.StatArName4, lang);
+        return (statisticsDto, null);
+    }
+
+    public async Task<(Statistics? statistics, string? error)> Update(StatisticsUpdate statisticsUpdate)
+    {
+        var statistics = await _repositoryWrapper.Statistics.GetAll();
+        var statistic = statistics.data.FirstOrDefault();
+        if (statistic == null)
+        {
+            statistic = new Statistics();
+            await _repositoryWrapper.Statistics.Add(statistic);
+        }
+
+        _mapper.Map(statisticsUpdate, statistic);
+        await _repositoryWrapper.Statistics.Update(statistic);
+        return (statistic, null);
     }
 }
 
