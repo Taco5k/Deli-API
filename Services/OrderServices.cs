@@ -198,7 +198,7 @@ public class OrderServices : IOrderServices
                 var mappedPackage = _mapper.Map<PackageDto>(package);
                 if (package.IsActive == false)
                     return (null,
-                        ErrorResponseException.GenerateLocalizedResponse("Package is not active", "الحزمة غير متاحة",
+                        ErrorResponseException.GenerateLocalizedResponse($"Package {package.Name}  is not active", $"الحزمة {package.ArName} غير متاحة",
                             language));
                 foreach (var i in package.Items)
                 {

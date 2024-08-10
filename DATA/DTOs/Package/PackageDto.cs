@@ -16,7 +16,7 @@ namespace Deli.DATA.DTOs
         public bool? IsWishlist { get; set; }
         public bool? IsAddedToCart { get; set; }
         public int? QuantityAddedToCart { get; set; }
-        public double? DiscountPercentage { get; set; }
+        //public double? DiscountPercentage { get; set; }
         public int? TimesSold { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }

@@ -3,6 +3,7 @@ namespace Deli.DATA.DTOs
 
     public class PackageFilter : BaseFilter
     {
-        public bool? ShowActiveOnly { get; set; }
+        public bool? IsActive { get; set; }
+        public string? Name { get; set; }
     }
 }

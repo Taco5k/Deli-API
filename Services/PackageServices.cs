@@ -66,12 +66,15 @@ public class PackageServices : IPackageServices
         string language, Guid? userId)
     {
         var now = DateTime.UtcNow;
-        filter.ShowActiveOnly = true; //TODO fix query float division by zero problem
+       // filter.ShowActiveOnly = true; 
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
-            filter.ShowActiveOnly == null ||
-            (src.IsActive && 
-            now >= src.StartDate && now <= src.EndDate && 
-            !(src.Items.Any(item => item.Quantity <= 0))), // Adjusted condition to handle zero and negative quantities
+                (filter.Name == null || src.Name.Contains(filter.Name)) &&
+            filter.IsActive == null || 
+            (filter.IsActive ==true && src.IsActive==true&&
+             now >= src.StartDate && now <= src.EndDate && 
+             !(src.Items.Any(item => item.Quantity <= 1)))
+            ||(filter.IsActive==false && src.IsActive==false), // Adjusted condition to handle zero and negative quantities)
+           
             filter.PageNumber, filter.PageSize);
         foreach (var package in packages.data)
         {       
@@ -108,6 +111,9 @@ public class PackageServices : IPackageServices
                     originalitem.ArMainDetails, language);
 
             }
+            if(!(package.IsActive==true && now >= package.StartDate && now <= package.EndDate && 
+             !(package.Items.Any(item => item.Quantity <= 1))))
+                package.IsActive=false;
 
 
 
@@ -120,7 +126,7 @@ public class PackageServices : IPackageServices
 
     public async Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Guid? userId)
     {
-        
+        var now=DateTime.UtcNow;
         var package = await _repositoryWrapper.Package.Get(i => i.Id == id, i => i.Include(x => x.Items));
         if (package == null)
             return (null,
@@ -161,6 +167,10 @@ public class PackageServices : IPackageServices
         packageDto.Name = ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
         packageDto.Description =
             ErrorResponseException.GenerateLocalizedResponse(package.Description, package.ArDescription, language);
+        
+        if(!(package.IsActive==true && now >= package.StartDate && now <= package.EndDate && 
+             !(package.Items.Any(item => item.Quantity <= 1))))
+            package.IsActive=false;
         return (packageDto, null);
     }
 
