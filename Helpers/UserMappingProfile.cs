@@ -2,6 +2,7 @@ using AutoMapper;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.cart;
 using Deli.DATA.DTOs.Cart;
+using Deli.DATA.DTOs.CashierOrderLog;
 using Deli.DATA.DTOs.Item;
 using Deli.DATA.DTOs.roles;
 using Deli.DATA.DTOs.User;
@@ -205,14 +206,14 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
     .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.User.FullName))
     .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
-    .ForMember(dest => dest.TotalPrice,
-        opt => opt.MapFrom(src => Convert.ToDecimal(src.TotalPrice) + src.User.Governorate.DeliveryPrice))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
     .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User))
     .ForMember(dest => dest.GovernorateId,
-        opt => opt.MapFrom(src => src.Address.GovernorateId));
-
-
+        opt => opt.MapFrom(src => src.Address.GovernorateId))
+    .ForMember(dest => dest.CashierTotalPaidPrice,
+        opt => opt.MapFrom(src =>src.CashierOrderLogs!=null? src.CashierOrderLogs.Sum(log => log.PaidPrice):0));
+CreateMap<CashierOrderLog, CashierOrderLogDto>();
+CreateMap<CashierOrderFormDto, Order>();
 CreateMap<OrderForm, Order>()
     .ForMember(e => e.OrderStatus, opt => opt.MapFrom(src => OrderStatus.Pending));
 CreateMap<OrderUpdate,Order>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
