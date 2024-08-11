@@ -545,6 +545,12 @@ namespace Deli.Migrations
                     b.Property<Guid?>("GovernorateId")
                         .HasColumnType("uuid");
 
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Name")
                         .HasColumnType("text");
 

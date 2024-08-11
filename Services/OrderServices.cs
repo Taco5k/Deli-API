@@ -6,9 +6,11 @@ using Deli.DATA.DTOs.Cart;
 using Deli.DATA.DTOs.CashierOrderLog;
 using Deli.DATA.DTOs.Item;
 using Deli.Entities;
+using Deli.Helpers;
 using Deli.Helpers.OneSignal;
 using Deli.Interface;
 using Microsoft.EntityFrameworkCore;
+using Tweetinvi.Core.Models.Properties;
 
 namespace Deli.Services;
 
@@ -109,7 +111,7 @@ public class OrderServices : IOrderServices
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
                     int? Quantity = orderItemForm.Quantity;
-                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(GovernorateId, i.Id, Quantity);
+                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(address.Id, i.Id, Quantity);
                     if(IsOuterDelivery)
                         ShowLateWarning = true;
                     
@@ -123,7 +125,7 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
-                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(GovernorateId, item.Id, orderItemForm.Quantity);
+                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(address.Id, item.Id, orderItemForm.Quantity);
                 if(IsOuterDelivery)
                     ShowLateWarning = true;
                 
@@ -211,7 +213,7 @@ public class OrderServices : IOrderServices
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
                     int? Quantity = cartOrderDto.Quantity;
-                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(governorateId, i.Id, Quantity);
+                    var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(address.Id, i.Id, Quantity);
                     if (inventoryId == null)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
@@ -243,7 +245,7 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
-                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(governorateId, item.Id, cartOrderDto.Quantity);
+                var (inventoryId, IsOuterDelivery) = await GetInventoryForItem(address.Id, item.Id, cartOrderDto.Quantity);
                 if (inventoryId == null)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("Failed to Create Order",
@@ -1237,24 +1239,40 @@ public class OrderServices : IOrderServices
         return (couponDto.Discount, null);
     }
 
-    private async Task<(Guid? inventoryId, bool IsOuterDelivery)> GetInventoryForItem(
-        Guid? GovernorateId, Guid ItemId,
+    private async Task<(Guid? inventoryId, bool ShowLateWarning)> GetInventoryForItem(
+        Guid? addressId, Guid ItemId,
         int? Quantity)
     {
-        bool IsOuterDelivery = false;
-       var Inventory=await _repositoryWrapper.Inventory.Get(x => x.GovernorateId == GovernorateId);
-       if (Inventory == null)
-       {
-           IsOuterDelivery = true;
-           Inventory = await _context.Inventorys.FirstOrDefaultAsync(); //Todo get closest inventory
-       }
+        bool ShowLateWarning = false;
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == addressId);
+        GeoPoint addressGeoPoint = new GeoPoint
+        {
+            Latitude = (double)address.Latitude,
+            Longitude = (double)address.Longitude
+        };
+        
+        var (Inventories,TotalCount) = await _repositoryWrapper.Inventory.GetAll();
+        List<GeoPoint> InventoriesGeoPoints = new List<GeoPoint>();
+        foreach (var I in Inventories)
+        {
+            GeoPoint geoPoint = new GeoPoint
+            {
+                Latitude = I.Latitude,
+                Longitude = I.Longitude
+            };
+            InventoriesGeoPoints.Add(geoPoint);
+        }
+        var closestInventoryGeoPoint = GeoUtil.FindClosestPoint(addressGeoPoint, InventoriesGeoPoints);
+        var ClosestInventory =
+            Inventories.FirstOrDefault(x => x.Latitude == closestInventoryGeoPoint.Latitude && x.Longitude == closestInventoryGeoPoint.Longitude);
+        
        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
-           x.GovernorateId == GovernorateId && x.ItemId == ItemId);
+           x.InventoryId ==ClosestInventory.Id&& x.ItemId == ItemId);
        
        if(inventoryItem==null||inventoryItem.Quantity<Quantity)
-          IsOuterDelivery = true;
+          ShowLateWarning = true;
        
-       return (Inventory.Id, IsOuterDelivery);
+       return (ClosestInventory.Id, ShowLateWarning);
 
     }
 
