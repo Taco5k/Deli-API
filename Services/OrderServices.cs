@@ -422,24 +422,28 @@ public class OrderServices : IOrderServices
         }
 
         var resault = orders.data.FirstOrDefault();
+        State state = new State();
         var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == resault.GovernorateId);
-        if(governorate!=null)
-        resault.GovernorateName =
-            ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
         var address = await _repositoryWrapper.Address.Get(x => x.Id == resault.AddressId, i => i.Include(s => s.State));
-        var state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+        if (address != null && address.StateId != null)
+        {
+            state = await _repositoryWrapper.State.Get(x => x.Id == address.StateId);
+        }
+           
+
         if (governorate != null)
-            resault.GovernorateName =
+           resault.GovernorateName =
                 ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
         if (address != null)
             
             resault.Address.GovernorateName =
                 ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
             
-        if(state!=null)
+        if(state!=null && state.Name!=null)
             resault.Address.StateName =
                 ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
                     language);
+
 
         return (resault, null);
     }
