@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using OneSignalApi.Model;
 using Deli.Repository;
+using Google.Apis.Auth;
 
 namespace Deli.Services
 {
@@ -30,7 +31,11 @@ namespace Deli.Services
         Task<(NewsSubscribedUser? newssubscribeduser, string? error)> SubscribeToNews(Guid userId,string email, string language);
         Task<(NewsSubscribedUser? newssubscribeduser, string? error)> UnSubscribeToNews(Guid userId,string email, string language);
         Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language);
+        Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language);
+        
+        
         Task<(UserDto? user, string? error)> LoginWithFacebook(string facebookId, string accessToken, string language);
+        
 
     }
 
@@ -330,5 +335,47 @@ namespace Deli.Services
             userDto.Token = _tokenService.CreateToken(user);
             return (userDto, null);
         }
+
+        public async Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language)
+        {
+            try
+            {
+                var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+
+                // Use the payload to get the user's information
+                var email = payload.Email;
+                var name = payload.Name;
+                var pictureUrl = payload.Picture;
+
+                // Check if the user exists in your database
+                var user = await _repositoryWrapper.User.Get(u => u.Email == email);
+
+                if (user == null)
+                {
+                    // If the user does not exist, create a new user
+                    user = new AppUser
+                    {
+                        Email = email,
+                        FullName = name,
+                        Image = pictureUrl,
+                        StaticRole = StaticRole.USER,
+                    };
+
+                   await _repositoryWrapper.User.Add(user);
+                }
+
+                // Assign the user to the token and return the user
+                var userDto = _mapper.Map<UserDto>(user);
+                userDto.Token = _tokenService.CreateToken(user);
+                return (userDto,null);
+
+            }
+            catch (Exception)
+            {
+                // The token could not be validated
+                return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
+            }
+        }
+
     }
 }

@@ -51,5 +51,9 @@ namespace Deli.Controllers{
         [HttpPost("OTPverification")]
         public async Task<ActionResult> OTPverification(string email, string otp) =>
             Ok(await _userService.OTPverification(email, otp,Language));
+        [AllowAnonymous]
+        [HttpPost("SignInWithGoogle")]
+        public async Task<ActionResult> SignInWithGoogle(string idToken) =>
+            Ok(await _userService.SignInWithGoogle(idToken,Language));
     }
 }
