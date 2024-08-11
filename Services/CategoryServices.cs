@@ -15,6 +15,7 @@ Task<(Category? category, string? error)> Create(CategoryForm categoryForm, stri
 Task<(List<CategoryDto> categorys, int? totalCount, string? error)> GetAll(CategoryFilter filter, string language);
 Task<(Category? category, string? error)> Update(Guid id , CategoryUpdate categoryUpdate, string language);
 Task<(Category? category, string? error)> Delete(Guid id, string language);
+Task<(CategoryDto? category, string? error)> GetById(Guid id, string language);
 }
 
 public class CategoryServices : ICategoryServices
@@ -79,6 +80,13 @@ public async Task<(Category? category, string? error)> Delete(Guid id, string la
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting category", "خطأ في حذف الفئة", language));
         return (result, null);
         
+    }
+public async Task<(CategoryDto? category, string? error)> GetById(Guid id, string language)
+    {
+        var category = await _repositoryWrapper.Category.Get(x => x.Id == id);
+        if (category == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Category not found", "لم يتم العثور على الفئة", language));
+        var categoryDto = _mapper.Map<CategoryDto>(category);
+        return (categoryDto, null);
     }
 
 }
