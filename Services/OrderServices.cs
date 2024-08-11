@@ -1008,6 +1008,13 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
+                var date=DateTime.UtcNow;
+                var sale = await _repositoryWrapper.Sale.Get(s =>
+                    s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+                if (sale != null)
+                {
+                    item.Price = sale.SalePrice;
+                }
                 
                 totalPrice += (decimal)item.Price*itemForm.Quantity;
                 order.OrderItem.Add(new OrderItem()
