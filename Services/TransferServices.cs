@@ -13,7 +13,7 @@ namespace Deli.Services;
 public interface ITransferServices
 {
 Task<(TransferDto? transfer, string? error)> Create(TransferForm transferForm, Guid userId,string lang);
-Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter);
+Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter,string lang);
 Task<(TransferDto? transfer, string? error)> GetById(Guid id,string lang);
 Task<(TransferDto? transfer, string? error)> ApproveTransfer(Guid id , TransferAcceptForm transferUpdate,string lang);
 Task<(TransferDto? transfer, string? error)> RejectTransfer(Guid id , string lang);
@@ -83,7 +83,7 @@ public class TransferServices : ITransferServices
 
     }
 
-    public async Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter)
+    public async Task<(List<TransferDto> transfers, int? totalCount, string? error)> GetAll(TransferFilter filter,string lang)
     {
         var result = await _repositoryWrapper.Transfer.GetAll<TransferDto>(t =>
             (filter.Status == null || t.Status == filter.Status) &&
@@ -95,6 +95,23 @@ public class TransferServices : ITransferServices
             
             
             filter.PageNumber, filter.PageSize);
+        foreach (var transfer in result.data)
+        {
+            var FromInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == transfer.FromInventoryId);
+            if(FromInventory!=null) transfer.FromInventoryName=ErrorResponseException.GenerateLocalizedResponse(FromInventory.Name, FromInventory.ArName, lang);
+            
+            var ToInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == transfer.ToInventoryId);
+            if(ToInventory!=null) transfer.ToInventoryName=ErrorResponseException.GenerateLocalizedResponse(ToInventory.Name, ToInventory.ArName, lang);
+            foreach (var item in transfer.ItemOrders)
+            {
+                var itemEntity = await _repositoryWrapper.Item.Get(i => i.Id == item.ItemId);
+                if(itemEntity!=null) item.ItemName=ErrorResponseException.GenerateLocalizedResponse(itemEntity.Name, itemEntity.ArName, lang);
+            }
+            
+                
+            
+            
+        }
            
         return (result.data, result.totalCount, null);
     }
