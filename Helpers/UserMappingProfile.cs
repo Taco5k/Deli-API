@@ -56,6 +56,7 @@ CreateMap<DeliveryGuyForm,DeliveryGuy>();
 CreateMap<DeliveryGuyUpdate,DeliveryGuy>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
          CreateMap<ItemTransfer, OrderItemForm>();
         CreateMap<OrderItemForm, ItemTransfer>();
+        CreateMap<ItemTransfer, OrderItemTransferDto>();
 CreateMap<Transfer, TransferDto>();
 CreateMap<TransferForm,Transfer>();
 CreateMap<TransferAcceptForm,Transfer>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

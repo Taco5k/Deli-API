@@ -21,7 +21,7 @@ namespace Deli.Controllers
 
         [HttpGet]
         public async Task<ActionResult<List<TransferDto>>> GetAll([FromQuery] TransferFilter filter) =>
-            Ok(await _transferServices.GetAll(filter), filter.PageNumber, filter.PageSize);
+            Ok(await _transferServices.GetAll(filter,Language), filter.PageNumber, filter.PageSize);
 
 
         [HttpPost("CreateTransferRequest")]
