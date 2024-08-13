@@ -205,8 +205,6 @@ CreateMap<NotificationForm,Notification>();
 CreateMap<NotificationUpdate,Notification>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
-    .ForMember(dest => dest.ClientName, opt => opt.MapFrom(src => src.User.FullName))
-    .ForMember(dest => dest.ClientEmail, opt => opt.MapFrom(src => src.User.Email))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
     .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User))
     .ForMember(dest => dest.GovernorateId,

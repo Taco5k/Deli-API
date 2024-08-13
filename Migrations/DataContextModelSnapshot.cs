@@ -979,7 +979,7 @@ namespace Deli.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
-                    b.Property<string>("FirstName")
+                    b.Property<string>("FullName")
                         .HasColumnType("text");
 
                     b.Property<string>("GovernorateName")
@@ -993,9 +993,6 @@ namespace Deli.Migrations
 
                     b.Property<bool?>("IsCashierOrderCompleted")
                         .HasColumnType("boolean");
-
-                    b.Property<string>("LastName")
-                        .HasColumnType("text");
 
                     b.Property<string>("Note")
                         .HasColumnType("text");

@@ -31,8 +31,7 @@ namespace Deli.Entities
         public decimal? DeliveryPrice { get; set; }
         public decimal? CouponDiscount { get; set; }=0;
         
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
+        public string? FullName { get; set; }
         public string? GovernorateName{ get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }

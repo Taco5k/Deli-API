@@ -336,8 +336,7 @@ public class OrderServices : IOrderServices
         
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
-            (   (filter.FirstName == null || x.FirstName.Contains(filter.FirstName)) &&
-                (filter.LastName == null || x.LastName.Contains(filter.LastName)) &&
+            (   (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
                 (filter.PhoneNumber == null || x.PhoneNumber.Contains(filter.PhoneNumber)) &&
                 (filter.IsCashierOrderCompleted == null || x.IsCashierOrderCompleted == filter.IsCashierOrderCompleted) &&
                 (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
@@ -975,8 +974,7 @@ public class OrderServices : IOrderServices
         order.InventoryId = user.InventoryId;
         order.OrderDate = DateTime.UtcNow;
         order.DateOfDelivered = DateTime.UtcNow;
-        order.FirstName = form.FirstName;
-        order.LastName = form.LastName;
+        order.FullName = form.FullName;
         order.PhoneNumber = form.PhoneNumber;
         order.IsCashierOrder = true;
         order.IsCashierOrderCompleted = false;

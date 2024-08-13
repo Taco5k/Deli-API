@@ -26,8 +26,7 @@ namespace Deli.DATA.DTOs
         
         public decimal? CouponDiscount { get; set; }
         
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
+        public string? FullName { get; set; }
         
         public AddressDto? Address { get; set; }
         public Guid? AddressId { get; set; }
@@ -37,8 +36,6 @@ namespace Deli.DATA.DTOs
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         
-        public string? ClientName { get; set; }
-        public string? ClientEmail { get; set; }
         public long OrderNumber { get; set; }
 
         public string? orderstatus { get; set; }

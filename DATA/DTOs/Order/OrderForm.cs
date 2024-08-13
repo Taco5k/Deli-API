@@ -16,9 +16,7 @@ namespace Deli.DATA.DTOs
         public string? Note { get; set; }
         //[Required] public List<OrderItemForm> ItemId { get; set; }
         [Required]
-        public string? FirstName { get; set; }
-        [Required]
-        public string? LastName { get; set; }
+        public string? FullName { get; set; }
         
         [Required]
         public Guid? AddressId { get; set; }

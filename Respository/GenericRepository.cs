@@ -32,7 +32,7 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
     public async Task<(List<TDto> data, int totalCount)>GetAll<TDto>(int pageNumber = 0, int pageSize = 10,
         bool deleted = false)
     {
-        var query = _dbContext.Set<T>().AsNoTracking().Where(t => t.Deleted == deleted);
+        var query = _dbContext.Set<T>().AsNoTracking().Where(t => t.Deleted == deleted).OrderByDescending(q=>q.CreationDate);
         query = query.OrderByDescending(t => t.CreationDate);
         return await ExecuteQuery<TDto>(query, pageNumber, pageSize);
     }
@@ -40,7 +40,7 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
     public async Task<(List<TDto> data, int totalCount)> GetAll<TDto>(Expression<Func<T, bool>> predicate,
         int pageNumber = 0, int pageSize = 10, bool deleted = false)
     {
-        var query = _dbContext.Set<T>().AsNoTracking().Where(predicate).Where(t => t.Deleted == deleted);
+        var query = _dbContext.Set<T>().AsNoTracking().Where(predicate).Where(t => t.Deleted == deleted).OrderByDescending(q=>q.CreationDate);
         return await ExecuteQuery<TDto>(query, pageNumber, pageSize);
     }
 
