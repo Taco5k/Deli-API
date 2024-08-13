@@ -7,6 +7,7 @@ namespace Deli.DATA.DTOs
         public string? EnName { get; set; }
         public string? ArName { get; set; }
         public Guid? InventoryId { get; set; }
+        public Guid? GovernorateId { get; set; }
         public string? GovernorateName { get; set; }
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
