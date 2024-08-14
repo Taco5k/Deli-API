@@ -42,7 +42,8 @@ CreateMap<QuestionsUpdate,Questions>().ForAllMembers(opts => opts.Condition((src
 CreateMap<Testmonials, TestmonialsDto>();
 CreateMap<TestmonialsForm,Testmonials>();
 CreateMap<TestmonialsUpdate,Testmonials>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Partners, PartnersDto>();
+CreateMap<Partners, PartnersDto>().ForMember(dest => dest.Logo,
+    opt => opt.MapFrom(src => Utils.Util.Url + src.Logo));
 CreateMap<PartnersForm,Partners>();
 CreateMap<PartnersUpdate,Partners>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Statistics, StatisticssDto>();

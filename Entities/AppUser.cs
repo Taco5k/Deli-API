@@ -7,6 +7,7 @@ namespace Deli.Entities
         public Guid? RoleId { get; set; }
         
         public Guid? InventoryId { get; set; }
+        
         public Inventory? Inventory { get; set; }
         
         public Governorate? Governorate { get; set; }

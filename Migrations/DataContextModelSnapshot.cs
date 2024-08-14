@@ -1502,17 +1502,17 @@ namespace Deli.Migrations
                     b.Property<string>("StatArName4")
                         .HasColumnType("text");
 
-                    b.Property<int?>("StatCount1")
-                        .HasColumnType("integer");
+                    b.Property<string>("StatCount1")
+                        .HasColumnType("text");
 
-                    b.Property<int?>("StatCount2")
-                        .HasColumnType("integer");
+                    b.Property<string>("StatCount2")
+                        .HasColumnType("text");
 
-                    b.Property<int?>("StatCount3")
-                        .HasColumnType("integer");
+                    b.Property<string>("StatCount3")
+                        .HasColumnType("text");
 
-                    b.Property<int?>("StatCount4")
-                        .HasColumnType("integer");
+                    b.Property<string>("StatCount4")
+                        .HasColumnType("text");
 
                     b.Property<string>("StatName1")
                         .HasColumnType("text");

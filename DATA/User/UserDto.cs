@@ -12,8 +12,8 @@ namespace Deli.DATA.DTOs.User
         public Guid? GovernorateId { get; set; }
         public string? GovernorateName { get; set; }
         
-        public Guid? InventroyId { get; set; }
-        public string? InventroyName { get; set; }
+        public Guid? InventoryId { get; set; }
+        //public string? InventoryName { get; set; }
         
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }

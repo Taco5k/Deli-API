@@ -467,6 +467,9 @@ public class OrderServices : IOrderServices
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+        if(user.InventoryId==null ||user.InventoryId!=order.InventoryId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not allowed to approve this order", "المستخدم غير مسموح له بالموافقة على هذا الطلب", language));
 
 
 
@@ -1127,6 +1130,7 @@ public class OrderServices : IOrderServices
     public async Task<(OrderDto? order,string? error)>PayCashierOrder(Guid id,decimal paidPrice, Guid userId, string language)
     {
         var user = await _repositoryWrapper.User.Get(e => e.Id == userId);
+        
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
