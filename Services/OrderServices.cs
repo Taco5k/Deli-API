@@ -303,7 +303,7 @@ public class OrderServices : IOrderServices
             coupon.UsageCount++;
             await _repositoryWrapper.Coupon.Update(coupon);
         }
-        await _repositoryWrapper.Cart.SoftDelete(cart.Id);
+        await _repositoryWrapper.Cart.Delete(cart.Id);
 
         return (order, null);
     }
