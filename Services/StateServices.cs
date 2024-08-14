@@ -70,7 +70,8 @@ public async Task<(State? state, string? error)> Update(Guid id ,StateUpdate sta
          return (null, ErrorResponseException.GenerateLocalizedResponse("Gov not found","لم يتم العثور على المحافظة",lang));
      }
      _mapper.Map(stateUpdate,state);
-     return (state, null);
+     var result = await _repositoryWrapper.State.Update(state);
+     return (result, null);
       
     }
 

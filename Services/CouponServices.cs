@@ -73,10 +73,7 @@ public class CouponServices : ICouponServices
                                   (filter.IsAvailableForAllUsers==null||c.IsAvailableForAllUsers==filter.IsAvailableForAllUsers)&&
                                   (filter.IsActive==null||(c.ExpiryDate>now && c.UsageLimit>c.UsageCount&&c.IsActive)==filter.IsActive)
                                       ,filter.PageNumber,filter.PageSize);
-        if (coupons == null)
-        {
-            return (null, null, ErrorResponseException.GenerateLocalizedResponse("Failed to get coupons","فشل في جلب الكوبونات",language));
-        }
+        
         return (_mapper.Map<List<CouponDto>>(coupons), totalCount, null);
     }
  
@@ -100,7 +97,9 @@ public class CouponServices : ICouponServices
         {
             return (null, ErrorResponseException.GenerateLocalizedResponse("Usage limit should be greater than 0","يجب ان يكون حد الاستخدام اكبر من 0",language));
         }
-        _mapper.Map(couponUpdate, coupon);
+       
+        _mapper.Map(couponUpdate,coupon);
+        
         var result = await _repositoryWrapper.Coupon.Update(coupon);
         if (result == null)
         {
@@ -124,6 +123,19 @@ public class CouponServices : ICouponServices
         if (coupon == null)
         {
             return (null, ErrorResponseException.GenerateLocalizedResponse("Coupon not found","الكوبون غير موجود",language));
+        }
+        var date = DateTime.Now;
+        if(coupon.ExpiryDate<date)
+        {   
+            coupon.IsActive = false;
+            await _repositoryWrapper.Coupon.Update(coupon);
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Coupon is expired, change the expiry date before activating the coupon","الكوبون منتهي الصلاحية, قم بتغيير تاريخ الانتهاء قبل تفعيل الكوبون",language));
+        }
+        if(coupon.UsageCount>=coupon.UsageLimit)
+        {
+            coupon.IsActive = false;
+            await _repositoryWrapper.Coupon.Update(coupon);
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Coupon usage limit reached, change the usage limit before activating the coupon","تم الوصول الى حد استخدام الكوبون, قم بتغيير حد الاستخدام قبل تفعيل الكوبون",language));
         }
         if(coupon.IsActive)
         {

@@ -101,8 +101,11 @@ public class PackageServices : IPackageServices
             package.Description = ErrorResponseException.GenerateLocalizedResponse(originalpackage.Description,
                 originalpackage.ArDescription, language);
             foreach (var itemdto in package.Items)
-            {
+            {   
+                if(itemdto==null) continue;
                 var originalitem = await _repositoryWrapper.Item.GetById(itemdto.Id);
+                if(originalitem==null) continue;
+                
                 itemdto.Name =
                     ErrorResponseException.GenerateLocalizedResponse(originalitem.Name, originalitem.ArName, language);
                 itemdto.Description = ErrorResponseException.GenerateLocalizedResponse(originalitem.Description,
