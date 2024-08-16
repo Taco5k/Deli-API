@@ -167,6 +167,15 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
 
         return entity;
     }
+    public async Task<T> GetIncludingDeleted(Expression<Func<T, bool>> predicate, bool deleted = false)
+    {
+        var entity = await _dbContext.Set<T>()
+            .AsNoTracking()
+            .Where(predicate)
+            .FirstOrDefaultAsync();
+
+        return entity;
+    }
 
     public async Task<TDto?> Get<TDto>(Expression<Func<T, bool>> predicate, bool deleted = false)
     {

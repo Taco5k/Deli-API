@@ -23,6 +23,7 @@ namespace Deli.Services
     {
         private readonly IRepositoryWrapper _repositoryWrapper;
         private readonly IMapper _mapper;
+        
         public CartService(IRepositoryWrapper repositoryWrapper, IMapper mapper)
         {
             _repositoryWrapper = repositoryWrapper;
@@ -205,7 +206,7 @@ namespace Deli.Services
                         language));
             }
 
-            var item = await _repositoryWrapper.Item.Get(x => x.Id == cartId);
+            var item = await _repositoryWrapper.Item.GetIncludingDeleted(x => x.Id == cartId);
             var package = await _repositoryWrapper.Package.Get(x => x.Id == cartId, i => i.Include(x => x.Items));
             if (item == null && package == null)
             {

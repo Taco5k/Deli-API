@@ -39,6 +39,7 @@ public interface IGenericRepository<T, TId>
 
     Task<TDto?> Get<TDto>(Expression<Func<T, bool>> predicate, bool deleted = false);
     Task<T> Get(Expression<Func<T, bool>> predicate, bool deleted = false);
+    Task<T> GetIncludingDeleted(Expression<Func<T, bool>> predicate, bool deleted = false);
 
     Task<T> Get(Expression<Func<T, bool>> predicate, Func<IQueryable<T>, IIncludableQueryable<T, object>> include,
         bool deleted = false);
