@@ -425,6 +425,9 @@ namespace Deli.Migrations
                     b.Property<string>("ArMiniTitle3")
                         .HasColumnType("text");
 
+                    b.Property<string>("ArRedirectButton")
+                        .HasColumnType("text");
+
                     b.Property<string>("ArTitle")
                         .HasColumnType("text");
 
@@ -1257,6 +1260,9 @@ namespace Deli.Migrations
                     b.Property<string>("ArDescription")
                         .HasColumnType("text");
 
+                    b.Property<string>("ArRedirectButton")
+                        .HasColumnType("text");
+
                     b.Property<string>("ArTitle")
                         .HasColumnType("text");
 
@@ -1673,6 +1679,9 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ArDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArRedirectButton")
                         .HasColumnType("text");
 
                     b.Property<string>("ArTitle")

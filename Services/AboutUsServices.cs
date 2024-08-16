@@ -201,7 +201,10 @@ public class AboutUsServiceses : IAboutUsServices
         }
         var qualityToolsDto = _mapper.Map<QualityToolsDto>(qualityTools);
         qualityToolsDto.Title=ErrorResponseException.GenerateLocalizedResponse(qualityTools.Title,qualityTools.ArTitle,language);
-        qualityToolsDto.Description=ErrorResponseException.GenerateLocalizedResponse(qualityTools.Description,qualityTools.ArDescription,language);
+        qualityToolsDto.Description =
+            ErrorResponseException.GenerateLocalizedResponse(qualityTools.Description, qualityTools.ArDescription,
+                language);
+        qualityToolsDto.RedirectButton=ErrorResponseException.GenerateLocalizedResponse(qualityTools.RedirectButton,qualityTools.ArRedirectButton,language);
         if(language=="ar")
         {
             qualityToolsDto.features=qualityTools.Arfeatures;

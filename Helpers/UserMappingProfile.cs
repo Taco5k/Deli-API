@@ -36,17 +36,62 @@ public class UserMappingProfile : Profile
 
 
         // here to add
-CreateMap<Questions, QuestionsDto>();
+CreateMap<Questions, QuestionsDto>().ForMember(dest=>dest.EnQuestion,
+    opt=>opt.MapFrom(src=>src.Question))
+    .ForMember(dest=>dest.EnAnswer,
+        opt=>opt.MapFrom(src=>src.Answer))
+    .ForMember(dest=>dest.ArQuestion,opt=>opt.MapFrom(src=>src.ArQuestion))
+    .ForMember(dest=>dest.ArAnswer,opt=>opt.MapFrom(src=>src.ArAnswer));
 CreateMap<QuestionsForm,Questions>();
 CreateMap<QuestionsUpdate,Questions>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Testmonials, TestmonialsDto>();
+CreateMap<Testmonials, TestmonialsDto>().ForMember(dest => dest.Image,
+        opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
+    .ForMember(dest => dest.EnName,
+        opt => opt.MapFrom(src => src.Name))
+    .ForMember(dest => dest.EnPosition,
+        opt => opt.MapFrom(src => src.Position))
+    .ForMember(dest => dest.ArName,
+        opt => opt.MapFrom(src => src.ArName))
+    .ForMember(dest => dest.ArPosition,
+        opt => opt.MapFrom(src => src.ArPosition));
 CreateMap<TestmonialsForm,Testmonials>();
 CreateMap<TestmonialsUpdate,Testmonials>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Partners, PartnersDto>().ForMember(dest => dest.Logo,
     opt => opt.MapFrom(src => Utils.Util.Url + src.Logo));
 CreateMap<PartnersForm,Partners>();
 CreateMap<PartnersUpdate,Partners>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<Statistics, StatisticssDto>();
+CreateMap<Statistics, StatisticssDto>().ForMember(dest=>dest.StatName1,
+    opt=>opt.MapFrom(src=>src.StatName1))
+    .ForMember(dest=>dest.EnStatName1,
+        opt=>opt.MapFrom(src=>src.StatName1))
+    .ForMember(dest=>dest.ArStatName1,
+        opt=>opt.MapFrom(src=>src.StatArName1))
+    .ForMember(dest=>dest.StatCount1,
+        opt=>opt.MapFrom(src=>src.StatCount1))
+    .ForMember(dest=>dest.StatName2,
+        opt=>opt.MapFrom(src=>src.StatName2))
+    .ForMember(dest=>dest.EnStatName2,
+        opt=>opt.MapFrom(src=>src.StatName2))
+    .ForMember(dest=>dest.ArStatName2,
+        opt=>opt.MapFrom(src=>src.StatArName2))
+    .ForMember(dest=>dest.StatCount2,
+        opt=>opt.MapFrom(src=>src.StatCount2))
+    .ForMember(dest=>dest.StatName3,
+        opt=>opt.MapFrom(src=>src.StatName3))
+    .ForMember(dest=>dest.EnStatName3,
+        opt=>opt.MapFrom(src=>src.StatName3))
+    .ForMember(dest=>dest.ArStatName3,
+        opt=>opt.MapFrom(src=>src.StatArName3))
+    .ForMember(dest=>dest.StatCount3,
+        opt=>opt.MapFrom(src=>src.StatCount3))
+    .ForMember(dest=>dest.StatName4,
+        opt=>opt.MapFrom(src=>src.StatName4))
+    .ForMember(dest=>dest.EnStatName4,
+        opt=>opt.MapFrom(src=>src.StatName4))
+    .ForMember(dest=>dest.ArStatName4,
+        opt=>opt.MapFrom(src=>src.StatArName4))
+    .ForMember(dest=>dest.StatCount4,
+        opt=>opt.MapFrom(src=>src.StatCount4));
 CreateMap<StatisticsForm,Statistics>();
 CreateMap<StatisticsUpdate,Statistics>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<State, StateDto>();
@@ -97,16 +142,16 @@ CreateMap<Package, PackageDto>()
         opt => opt.MapFrom(src => src.Price))
     .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
     //.ForMember(dest => dest.DiscountPercentage,
-      //  opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0))
+    //  opt => opt.MapFrom(src => src.Items.Any() ? ((src.Items.Sum(item => item.Price) - src.Price) / src.Items.Sum(item => item.Price)) * 100 : 0))
     .ForMember(dest => dest.Image, opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
-    .ForMember(dest=>dest.EnName,
-        opt=>opt.MapFrom(src=>src.Name))
-    .ForMember(dest=>dest.EnDescription,
-        opt=>opt.MapFrom(src=>src.Description))
-    .ForMember(dest=>dest.ArName,
-        opt=>opt.MapFrom(src=>src.ArName))
-    .ForMember(dest=>dest.ArDescription,
-        opt=>opt.MapFrom(src=>src.ArDescription));
+    .ForMember(dest => dest.EnName,
+        opt => opt.MapFrom(src => src.Name))
+    .ForMember(dest => dest.EnDescription,
+        opt => opt.MapFrom(src => src.Description))
+    .ForMember(dest => dest.ArName,
+        opt => opt.MapFrom(src => src.ArName))
+    .ForMember(dest => dest.ArDescription,
+        opt => opt.MapFrom(src => src.ArDescription));
 
 
 
@@ -142,28 +187,109 @@ CreateMap<WhoAreWe, WhoAreWeDto>().ForMember(dest => dest.Image1,
     .ForMember(dest => dest.Image2
         , opt => opt.MapFrom(src => Utils.Util.Url + src.Image2))
     .ForMember(dest => dest.Image3
-        , opt => opt.MapFrom(src => Utils.Util.Url + src.Image3));
+        , opt => opt.MapFrom(src => Utils.Util.Url + src.Image3))
+    .ForMember(dest => dest.EnTitle,opt=>opt.MapFrom(src=>src.Title))
+    .ForMember(dest => dest.ArTitle,opt=>opt.MapFrom(src=>src.ArTitle))
+    .ForMember(dest => dest.EnDescription,opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest => dest.ArDescription,opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest => dest.EnRedirectButton,opt=>opt.MapFrom(src=>src.RedirectButton))
+    .ForMember(dest => dest.ArRedirectButton,opt=>opt.MapFrom(src=>src.ArRedirectButton));
+
     
 CreateMap<WhoAreWeForm,WhoAreWe>();
 CreateMap<WhoAreWeUpdate,WhoAreWe>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<DiscoverDeli, DiscoverDeliDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
+    .ForMember(dest=>dest.EnTitle,
+        opt=>opt.MapFrom(src=>src.Title))
+    .ForMember(dest=>dest.ArTitle,opt=>opt.MapFrom(src=>src.ArTitle))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArDescription,opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest=>dest.EnRedirectButton,
+        opt=>opt.MapFrom(src=>src.RedirectButton))
+    .ForMember(dest=>dest.ArRedirectButton,opt=>opt.MapFrom(src=>src.ArRedirectButton))
+    .ForMember(dest=>dest.EnMiniTitle1,
+        opt=>opt.MapFrom(src=>src.MiniTitle1))
+    .ForMember(dest=>dest.ArMiniTitle1,opt=>opt.MapFrom(src=>src.ArMiniTitle1))
+    .ForMember(dest=>dest.EnMiniDescription1,
+        opt=>opt.MapFrom(src=>src.MiniDescription1))
+    .ForMember(dest=>dest.ArMiniDescription1,opt=>opt.MapFrom(src=>src.ArMiniDescription1))
+    .ForMember(dest=>dest.EnMiniTitle2,
+        opt=>opt.MapFrom(src=>src.MiniTitle2))
+    .ForMember(dest=>dest.ArMiniTitle2,opt=>opt.MapFrom(src=>src.ArMiniTitle2))
+    .ForMember(dest=>dest.EnMiniDescription2,
+        opt=>opt.MapFrom(src=>src.MiniDescription2))
+    .ForMember(dest=>dest.ArMiniDescription2,opt=>opt.MapFrom(src=>src.ArMiniDescription2))
+    .ForMember(dest=>dest.EnMiniTitle3,
+        opt=>opt.MapFrom(src=>src.MiniTitle3))
+    .ForMember(dest=>dest.ArMiniTitle3,opt=>opt.MapFrom(src=>src.ArMiniTitle3))
+    .ForMember(dest=>dest.EnMiniDescription3,
+        opt=>opt.MapFrom(src=>src.MiniDescription3))
+    .ForMember(dest=>dest.ArMiniDescription3,opt=>opt.MapFrom(src=>src.ArMiniDescription3));
 CreateMap<DiscoverDeliForm,DiscoverDeli>();
 CreateMap<DiscoverDeliUpdate,DiscoverDeli>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<QualityTools, QualityToolsDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
+    .ForMember(dest=>dest.EnTitle,
+        opt=>opt.MapFrom(src=>src.Title))
+    .ForMember(dest=>dest.ArTitle,opt=>opt.MapFrom(src=>src.ArTitle))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArDescription,opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest=>dest.EnRedirectButton,
+        opt=>opt.MapFrom(src=>src.RedirectButton))
+    .ForMember(dest=>dest.ArRedirectButton,opt=>opt.MapFrom(src=>src.ArRedirectButton))
+    .ForMember(dest=>dest.features,
+        opt=>opt.MapFrom(src=>src.features))
+    .ForMember(dest=>dest.Arfeatures,opt=>opt.MapFrom(src=>src.Arfeatures));
 CreateMap<QualityToolsForm,QualityTools>();
 CreateMap<QualityToolsUpdate,QualityTools>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<MileStone, MileStoneDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+CreateMap<MileStone, MileStoneDto>().ForMember(dest => dest.Image,
+        opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
+    .ForMember(dest => dest.EnDescription,
+        opt => opt.MapFrom(src => src.Description))
+    .ForMember(dest => dest.ArDescription, opt => opt.MapFrom(src => src.ArDescription));
 CreateMap<MileStoneForm,MileStone>();
 CreateMap<MileStoneUpdate,MileStone>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<OurMission, OurMissionDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image))
+    .ForMember(dest=>dest.EnTitle,
+        opt=>opt.MapFrom(src=>src.Title))
+    .ForMember(dest=>dest.ArTitle,opt=>opt.MapFrom(src=>src.ArTitle))
+    .ForMember(dest=>dest.EnDescription,
+        opt=>opt.MapFrom(src=>src.Description))
+    .ForMember(dest=>dest.ArDescription,opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest=>dest.EnMiniTitle1,
+        opt=>opt.MapFrom(src=>src.MiniTitle1))
+    .ForMember(dest=>dest.ArMiniTitle1,opt=>opt.MapFrom(src=>src.ArMiniTitle1))
+    .ForMember(dest=>dest.EnMiniDescription1,
+        opt=>opt.MapFrom(src=>src.MiniDescription1))
+    .ForMember(dest=>dest.ArMiniDescription1,opt=>opt.MapFrom(src=>src.ArMiniDescription1))
+    .ForMember(dest=>dest.EnMiniTitle2,
+        opt=>opt.MapFrom(src=>src.MiniTitle2))
+    .ForMember(dest=>dest.ArMiniTitle2,opt=>opt.MapFrom(src=>src.ArMiniTitle2))
+    .ForMember(dest=>dest.EnMiniDescription2,
+        opt=>opt.MapFrom(src=>src.MiniDescription2))
+    .ForMember(dest=>dest.ArMiniDescription2,opt=>opt.MapFrom(src=>src.ArMiniDescription2))
+    .ForMember(dest=>dest.EnMiniTitle3,
+        opt=>opt.MapFrom(src=>src.MiniTitle3))
+    .ForMember(dest=>dest.ArMiniTitle3,opt=>opt.MapFrom(src=>src.ArMiniTitle3))
+    .ForMember(dest=>dest.EnMiniDescription3,
+        opt=>opt.MapFrom(src=>src.MiniDescription3))
+    .ForMember(dest=>dest.ArMiniDescription3,opt=>opt.MapFrom(src=>src.ArMiniDescription3))
+    .ForMember(dest=>dest.ArMiniDescription3,opt=>opt.MapFrom(src=>src.ArMiniDescription3));
 CreateMap<OurMissionForm,OurMission>();
-CreateMap<OurMissionUpdate,OurMission>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-CreateMap<DeliDifference, DeliDifferenceDto>().ForMember(dest=>dest.Image,
-    opt=>opt.MapFrom(src=>Utils.Util.Url+src.Image));
+CreateMap<OurMissionUpdate, OurMission>()
+    .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<DeliDifference, DeliDifferenceDto>().ForMember(dest => dest.Image,
+        opt => opt.MapFrom(src => Utils.Util.Url + src.Image))
+    .ForMember(dest => dest.EnTitle,
+        opt => opt.MapFrom(src => src.Title))
+    .ForMember(dest => dest.ArTitle,
+        opt => opt.MapFrom(src => src.ArTitle))
+    .ForMember(dest => dest.EnDescription, opt => opt.MapFrom(src => src.Description))
+    .ForMember(dest => dest.ArDescription, opt => opt.MapFrom(src => src.ArDescription));
 CreateMap<DeliDifferenceForm,DeliDifference>();
 CreateMap<DeliDifferenceUpdate,DeliDifference>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Review, ReviewDto>().ForMember(dest=>dest.UserImage,

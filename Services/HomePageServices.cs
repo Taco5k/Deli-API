@@ -49,7 +49,12 @@ public class HomePageServices : IHomepageServices
         discoverdelidto.MiniTitle2=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniTitle2,discoverDeli.ArMiniTitle2,language);
         discoverdelidto.MiniDescription2=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniDescription2,discoverDeli.ArMiniDescription2,language);
         discoverdelidto.MiniTitle3=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniTitle3,discoverDeli.ArMiniTitle3,language);
-        discoverdelidto.MiniDescription3=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniDescription3,discoverDeli.ArMiniDescription3,language);
+        discoverdelidto.MiniDescription3 =
+            ErrorResponseException.GenerateLocalizedResponse(discoverDeli.MiniDescription3,
+                discoverDeli.ArMiniDescription3, language);
+        discoverdelidto.RedirectButton=ErrorResponseException.GenerateLocalizedResponse(discoverDeli.RedirectButton,discoverDeli.ArRedirectButton,language);
+        
+        
         
         // Map it to DiscoverDeliDto and return
         return (discoverdelidto);
@@ -85,6 +90,7 @@ public class HomePageServices : IHomepageServices
         var whoarewedto = _mapper.Map<WhoAreWeDto>(whoAreWe);
         whoarewedto.Title=ErrorResponseException.GenerateLocalizedResponse(whoAreWe.Title,whoAreWe.ArTitle,language);
         whoarewedto.Description=ErrorResponseException.GenerateLocalizedResponse(whoAreWe.Description,whoAreWe.ArDescription,language);
+        whoarewedto.RedirectButton=ErrorResponseException.GenerateLocalizedResponse(whoAreWe.RedirectButton,whoAreWe.ArRedirectButton,language);
         return whoarewedto;
     }
 

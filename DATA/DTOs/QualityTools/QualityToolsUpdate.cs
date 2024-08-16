@@ -9,6 +9,7 @@ namespace Deli.DATA.DTOs
         public string? ArDescription { get; set; }
         public string? Image { get; set; }
         public string? RedirectButton { get; set; }
+        public string? ArRedirectButton { get; set; }
         public List<string>? features { get; set; } = new List<string>();
         public List<string>? Arfeatures { get; set; } = new List<string>();
     }

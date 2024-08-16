@@ -9,6 +9,7 @@ namespace Deli.Entities
         public string? ArDescription { get; set; }= "";
         public string? Image { get; set; }= "";
         public string? RedirectButton { get; set; }= "";
+        public string? ArRedirectButton { get; set; }= "";
         public string? MiniTitle1 { get; set; }= "";
         public string? ArMiniTitle1 { get; set; }= "";
         

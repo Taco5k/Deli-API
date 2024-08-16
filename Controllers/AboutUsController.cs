@@ -26,7 +26,7 @@ namespace Deli.Controllers
         [HttpGet("GetOurMission")]
         public async Task<ActionResult<OurMissionDto>> GetOurMission() => Ok(await _aboutUsServices.GetOurMission(Language));
 
-        [HttpPut("UpdateOurMission/{id}")]
+        [HttpPut("UpdateOurMission")]
         public async Task<ActionResult> UpdateOurMission( OurMissionUpdate ourMissionUpdate) => Ok(await _aboutUsServices.Update(ourMissionUpdate,Language));
         [AllowAnonymous]
         [HttpGet("GetMileStone")]
