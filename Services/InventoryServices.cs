@@ -58,6 +58,8 @@ public async Task<(InventoryDto? inventory, string? error)> GetById(Guid id, str
         var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == originalInventory.GovernorateId);
         inventory.Name = ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
         inventory.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+        var inventoryItems = await _repositoryWrapper.InventoryItem.GetAll(x => x.InventoryId == inventory.Id);
+        inventory.NumberOfItems = inventoryItems.totalCount;
         return (inventory, null);
     }
 
@@ -75,6 +77,8 @@ public async Task<(List<InventoryDto> inventorys, int? totalCount, string? error
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == originalInventory.GovernorateId);
             inventory.Name = ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
             inventory.GovernorateName = ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            var inventoryItems = await _repositoryWrapper.InventoryItem.GetAll(x => x.InventoryId == inventory.Id);
+            inventory.NumberOfItems = inventoryItems.totalCount;
         }
         return (inventorys, totalCount, null);
     }

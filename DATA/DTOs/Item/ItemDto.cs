@@ -30,7 +30,7 @@ namespace Deli.DATA.DTOs.Item
         public DateTime? SaleStartDate { get; set; }
         public DateTime? SaleEndDate { get; set; }
         public int? Quantity { get; set; }
-        public Guid? InventoryId { get; set; }
+       // public Guid? InventoryId { get; set; }
         public Guid? CategoryId { get; set; }
         public string? CategoryName { get; set; }
         public string? InventoryName { get; set; }
