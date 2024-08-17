@@ -53,7 +53,11 @@ CreateMap<Testmonials, TestmonialsDto>().ForMember(dest => dest.Image,
     .ForMember(dest => dest.ArName,
         opt => opt.MapFrom(src => src.ArName))
     .ForMember(dest => dest.ArPosition,
-        opt => opt.MapFrom(src => src.ArPosition));
+        opt => opt.MapFrom(src => src.ArPosition))
+    .ForMember(dest => dest.EnComment,
+        opt=>opt.MapFrom(src=>src.Comment))
+    .ForMember(dest => dest.ArComment,opt=>opt.MapFrom(src=>src.ArComment));
+            
 CreateMap<TestmonialsForm,Testmonials>();
 CreateMap<TestmonialsUpdate,Testmonials>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Partners, PartnersDto>().ForMember(dest => dest.Logo,

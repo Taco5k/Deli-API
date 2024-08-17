@@ -11,6 +11,8 @@ namespace Deli.DATA.DTOs
         public string? ArPosition{ get; set; }
         public string? Image { get; set; } 
         public string? Comment { get; set; }
+        public string? EnComment { get; set; }
+        public string? ArComment { get; set; }
         public int Rating { get; set; } 
     }
 }
