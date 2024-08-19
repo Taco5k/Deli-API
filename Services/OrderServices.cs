@@ -463,10 +463,15 @@ public class OrderServices : IOrderServices
         if (order.OrderStatus != OrderStatus.Pending)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
-        var user = await _repositoryWrapper.User.Get(x => x.Id == order.UserId);
+        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+        var orderUser=await _repositoryWrapper.User.Get(u=>u.Id==order.UserId);
+        if (orderUser == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("The User Who ordered is deleted", "المستخدم الذي قام بالطلب محذوف", language));
+        
         if(user.InventoryId==null ||user.InventoryId!=order.InventoryId)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not allowed to approve this order", "المستخدم غير مسموح له بالموافقة على هذا الطلب", language));
@@ -561,7 +566,7 @@ public class OrderServices : IOrderServices
                     language));
 
 
-        user.SuccessfullOrders++;
+        orderUser.SuccessfullOrders++;
         foreach (var item in itemsToUpdate)
         {
             await _repositoryWrapper.Item.Update(item);
@@ -572,7 +577,7 @@ public class OrderServices : IOrderServices
             await _repositoryWrapper.Package.Update(package);
         }
 
-        await _repositoryWrapper.User.Update(user);
+        await _repositoryWrapper.User.Update(orderUser);
         var oneSignalNotification = new Notification
         {
             Title = "تمت الموافقة على الطلب",
