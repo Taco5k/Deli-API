@@ -20,6 +20,8 @@ namespace Deli.Entities
         
         public string? Note { get; set; }
         public DateTime? DateOfAccepted { get; set; }
+        public DateTime? DateOfRejected { get; set; }
+        public DateTime? DateOfShipped { get; set; }
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
         public double? Rating { get; set; }

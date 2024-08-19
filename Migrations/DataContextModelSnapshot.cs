@@ -973,6 +973,12 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("DateOfDelivered")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<DateTime?>("DateOfRejected")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfShipped")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 

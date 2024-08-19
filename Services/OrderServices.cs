@@ -641,6 +641,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
         order.OrderStatus = OrderStatus.Shipped;
+        order.DateOfShipped = DateTime.UtcNow;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
         {
@@ -737,6 +738,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Rejected;
+        order.DateOfRejected = DateTime.UtcNow;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 
         var update = await _repositoryWrapper.Order.Update(order);
