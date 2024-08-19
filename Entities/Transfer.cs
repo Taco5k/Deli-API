@@ -31,12 +31,12 @@ namespace Deli.Entities
     }
     public enum TransferStatus
     {
-        Pending,
-        Approved,
-        Delivering,
-        Completed,
-        Rejected,
-        Cancelled,
+        Pending=1,
+        Approved=2,
+        Delivering=3,
+        Completed=4,
+        Rejected=5,
+        Cancelled=6
       
     }
 }

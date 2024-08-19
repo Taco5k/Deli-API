@@ -48,12 +48,7 @@ public class TransferServices : ITransferServices
             return (null, "User not found");
         }
 
-        if (user.InventoryId == null || await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId) == null)
-        {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("UserInventoryNotFound", "المستخدم ليس لديه مخزن",
-                    lang));
-        }
+      
 
         foreach (var item in transferForm.ItemOrders)
         {
@@ -69,8 +64,17 @@ public class TransferServices : ITransferServices
 
         var transfer = _mapper.Map<Transfer>(transferForm);
         transfer.UserId = userId;
-        transfer.ToInventoryId = user.InventoryId;
-        transfer.Status = TransferStatus.Pending;
+        if (user.InventoryId !=null) //admin
+        {
+            transfer.ToInventoryId = user.InventoryId;
+            transfer.Status = TransferStatus.Pending;
+        }
+        else //superadmin
+        {
+            transfer.ToInventoryId = transferForm.ToInventoryId;
+            transfer.Status = TransferStatus.Approved;
+        }
+
         var result = await _repositoryWrapper.Transfer.Add(transfer);
         if (result == null)
         {
@@ -106,6 +110,7 @@ public class TransferServices : ITransferServices
             {
                 var itemEntity = await _repositoryWrapper.Item.Get(i => i.Id == item.ItemId);
                 if(itemEntity!=null) item.ItemName=ErrorResponseException.GenerateLocalizedResponse(itemEntity.Name, itemEntity.ArName, lang);
+                item.Image=itemEntity.MainImage;
             }
             
                 
