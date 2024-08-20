@@ -76,24 +76,7 @@ builder.Services.AddCors(options =>
                 "https://localhost:2295", "https://db.example.internal:2295",
                 
                 "https://localhost:9388", "https://db.example.internal:9388",
-                "https://localhost:3387", "https://db.example.internal:9388",
-                
-                "https://localhost:3000", "https://db.example.internal:3000",
-                "https://localhost:3001", "https://db.example.internal:3001",
-                "https://localhost:3002", "https://db.example.internal:3002", 
-                "https://localhost:3003", "https://db.example.internal:3003",
-                    
-                "https://localhost:8080", "https://db.example.internal:8080",
-                "https://localhost:8081", "https://db.example.internal:8081",
-                "https://localhost:8082", "https://db.example.internal:8082", 
-                "https://localhost:8083", "https://db.example.internal:8083",
-                    
-                "https://localhost:63342", "https://db.example.internal:63342", 
-                    
-                "https://localhost:6772", "https://db.example.internal:6772",
-                    
-                "https://localhost:2295", "https://db.example.internal:2295",
-                "https://localhost:9388", "https://db.example.internal:9388")
+                "https://localhost:3387", "https://db.example.internal:9388")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();

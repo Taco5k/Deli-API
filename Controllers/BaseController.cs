@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Deli.Utils;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
@@ -7,6 +8,7 @@ namespace Deli.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [ServiceFilter(typeof(ModelValidation))]
+[EnableCors("AllowLocalhost")]
 public abstract class BaseController : ControllerBase
 {
     
