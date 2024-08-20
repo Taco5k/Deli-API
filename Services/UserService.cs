@@ -214,6 +214,13 @@ namespace Deli.Services
             {
                 users = users.OrderByDescending(u => u.SuccessfullOrders).ToList();
             }
+
+            foreach (var user in users)
+            {
+                var originalInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId);
+                if(originalInventory!=null)
+                user.InventoryName=ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
+            }
             return (users, totalCount, null);
         }
 

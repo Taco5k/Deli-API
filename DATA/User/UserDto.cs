@@ -13,7 +13,7 @@ namespace Deli.DATA.DTOs.User
         public string? GovernorateName { get; set; }
         
         public Guid? InventoryId { get; set; }
-        //public string? InventoryName { get; set; }
+        public string? InventoryName { get; set; }
         
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
