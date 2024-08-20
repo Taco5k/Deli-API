@@ -16,6 +16,7 @@ namespace Deli.DATA.DTOs
        
         public Guid GovernorateId { get; set; }
         public Guid StateId { get; set; }
+        public string? PhoneNumber { get; set; }
 
     }
 }

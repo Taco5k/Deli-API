@@ -51,6 +51,9 @@ namespace Deli.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("StateId")
                         .HasColumnType("uuid");
 

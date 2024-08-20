@@ -165,6 +165,10 @@ public class OrderServices : IOrderServices
         
         var order = _mapper.Map<Order>(form);
         order.OrderNumber = GenerateOrderNumber();
+        order.FullName = user.FullName;
+        order.Email = user.Email;
+        order.PhoneNumber = address.PhoneNumber;
+        
 
         try
         {

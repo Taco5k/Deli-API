@@ -6,6 +6,7 @@ namespace Deli.Entities
     {
         public Governorate? Governorate { get; set; }
         public Guid? GovernorateId { get; set; }
+        public string? PhoneNumber { get; set; }
         public Guid? StateId { get; set; }
         public State? State { get; set; }
         public AppUser? User { get; set; }
