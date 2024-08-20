@@ -3,7 +3,7 @@ using Deli.Entities;
 namespace Deli.DATA.DTOs
 {
 
-    public class DeliveryGuyDto
+    public class DeliveryGuyDto :BaseEntity<Guid>
     {
         public string? FullName { get; set; }
         public string? PhoneNumber { get; set; }
