@@ -34,6 +34,8 @@ builder.Services.AddCors(options =>
         {
             
             builder.WithOrigins(
+                    "https://delitoolsbasra.com", "https://dashboard.delitoolsbasra.com",
+                     
                 "http://localhost:3000", "http://db.example.internal:3000",
                 "http://localhost:3001", "http://db.example.internal:3001",
                 "http://localhost:3002", "http://db.example.internal:3002", 
@@ -52,23 +54,6 @@ builder.Services.AddCors(options =>
                 
                 "http://localhost:9388", "http://db.example.internal:9388",
                 
-                "http://localhost:3000", "http://db.example.internal:3000",
-                "http://localhost:3001", "http://db.example.internal:3001",
-                "http://localhost:3002", "http://db.example.internal:3002", 
-                "http://localhost:3003", "http://db.example.internal:3003",
-                    
-                "http://localhost:8080", "http://db.example.internal:8080",
-                "http://localhost:8081", "http://db.example.internal:8081",
-                "http://localhost:8082", "http://db.example.internal:8082", 
-                "http://localhost:8083", "http://db.example.internal:8083",
-                    
-                "http://localhost:63342", "http://db.example.internal:63342", 
-                    
-                "http://localhost:6772", "http://db.example.internal:6772",
-                    
-                "http://localhost:2295", "http://db.example.internal:2295",
-                
-                "http://localhost:9388", "http://db.example.internal:9388",
                 "http://localhost:3387", "http://db.example.internal:9388",
 
                 "http://delitoolsbasra.com",
@@ -108,11 +93,7 @@ builder.Services.AddCors(options =>
                 "https://localhost:6772", "https://db.example.internal:6772",
                     
                 "https://localhost:2295", "https://db.example.internal:2295",
-                
-                "https://localhost:9388", "https://db.example.internal:9388",
-
-                "https://delitoolsbasra.com",
-                "https://dashboard.delitoolsbasra.com")
+                "https://localhost:9388", "https://db.example.internal:9388")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
