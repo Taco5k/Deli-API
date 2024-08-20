@@ -69,6 +69,7 @@ builder.Services.AddCors(options =>
                 "http://localhost:2295", "http://db.example.internal:2295",
                 
                 "http://localhost:9388", "http://db.example.internal:9388",
+                "http://localhost:3387", "http://db.example.internal:9388",
 
                 "http://delitoolsbasra.com",
                 "http://dashboard.delitoolsbasra.com",
@@ -90,6 +91,7 @@ builder.Services.AddCors(options =>
                 "https://localhost:2295", "https://db.example.internal:2295",
                 
                 "https://localhost:9388", "https://db.example.internal:9388",
+                "https://localhost:3387", "https://db.example.internal:9388",
                 
                 "https://localhost:3000", "https://db.example.internal:3000",
                 "https://localhost:3001", "https://db.example.internal:3001",
