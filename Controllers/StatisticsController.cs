@@ -14,92 +14,83 @@ public class StatisticsController : BaseController
         _dataContext = dataContext;
     }
 
-    [ProducesResponseType(typeof(StatisticsDto), 200)]
-    [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
+[ProducesResponseType(typeof(StatisticsDto), 200)]
+[HttpGet]
+public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
+{
+    var dto = new StatisticsDto();
+
+    var now = DateTime.UtcNow;
+    DateTime startDate;
+    DateTime endDate;
+
+    switch (filter.GraphType)
     {
-        var dto = new StatisticsDto();
-
-        var now = DateTime.UtcNow;
-        DateTime todayStart;
-        DateTime weekStart;
-        DateTime monthStart;
-        DateTime monthEnd;
-
-        if (filter.NumDay.HasValue)
-        {
-            todayStart = new DateTime(now.Year, now.Month, filter.NumDay.Value).Date;
-            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
-            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
-            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
-        }
-        else if (filter.NumWeek.HasValue)
-        {
-            todayStart = now.Date;
-            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek + (filter.NumWeek.Value - 1) * 7);
-            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
-            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
-        }
-        else if (filter.NumMonth.HasValue)
-        {
-            todayStart = new DateTime(now.Year, filter.NumMonth.Value, 1);
-            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
-            monthStart = todayStart;
-            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
-        }
-        else
-        {
-            todayStart = now.Date;
-            weekStart = todayStart.AddDays(-(int)todayStart.DayOfWeek);
-            monthStart = new DateTime(todayStart.Year, todayStart.Month, 1);
-            monthEnd = monthStart.AddMonths(1).AddTicks(-1);
-        }
-
-        dto.NumNewUsers = await _dataContext.Users
-            .Where(u => u.CreationDate >= weekStart)
-            .CountAsync();
-
-        dto.NumTodayOrders = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart)
-            .CountAsync();
-
-        dto.NumOrderTypePending = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Pending)
-            .CountAsync();
-        dto.NumOrderTypeAccepted = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Accepted)
-            .CountAsync();
-        dto.NumOrderTypeShipped = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Shipped)
-            .CountAsync();
-        dto.NumOrderTypeDelivered = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Delivered)
-            .CountAsync();
-        dto.NumOrderTypeCanceled = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Canceled)
-            .CountAsync();
-        dto.NumOrderTypeRejected = await _dataContext.Orders
-            .Where(o =>  o.OrderStatus == OrderStatus.Rejected)
-            .CountAsync();
-
-        dto.ThisDayOrdersGraph = Enumerable.Range(0, 24)
-            .Select(hour => _dataContext.Orders
-                .Count(o => o.OrderDate >= todayStart.AddHours(hour) && o.OrderDate < todayStart.AddHours(hour + 1)))
-            .ToList();
-        dto.ThisWeekOrdersGraph = Enumerable.Range(0, 7)
-            .Select(dayOffset => _dataContext.Orders
-                .Count(o => o.OrderDate >= weekStart.AddDays(dayOffset) &&
-                            o.OrderDate < weekStart.AddDays(dayOffset + 1)))
-            .ToList();
-        dto.ThisMonthOrdersGraph = Enumerable.Range(1, DateTime.DaysInMonth(todayStart.Year, todayStart.Month))
-            .Select(day => _dataContext.Orders
-                .Count(o => o.OrderDate >= monthStart.AddDays(day - 1) && o.OrderDate < monthStart.AddDays(day)))
-            .ToList();
-
-        return Ok(dto);
+        case StatisticsGraphType.LastMonth:
+            startDate = now.AddMonths(-1).Date;
+            endDate = now.Date;
+            break;
+        case StatisticsGraphType.LastWeek:
+            startDate = now.AddDays(-7).Date;
+            endDate = now.Date;
+            break;
+        case StatisticsGraphType.LastDay:
+            startDate = now.Date.AddDays(-1);
+            endDate = now.Date;
+            break;
+        default:
+            // Handle default or unknown graph type
+            return BadRequest("Invalid graph type.");
     }
-}
 
+    dto.NumNewUsers = await _dataContext.Users
+        .Where(u => u.CreationDate >= startDate && u.CreationDate < endDate)
+        .CountAsync();
+
+    dto.NumTodayOrders = await _dataContext.Orders
+        .Where(o => o.OrderDate >= startDate && o.OrderDate < endDate)
+        .CountAsync();
+
+    dto.NumOrderTypePending = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Pending && o.OrderDate >= startDate)
+        .CountAsync();
+    dto.NumOrderTypeAccepted = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Accepted)
+        .CountAsync();
+    dto.NumOrderTypeShipped = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Shipped)
+        .CountAsync();
+    dto.NumOrderTypeDelivered = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Delivered)
+        .CountAsync();
+    dto.NumOrderTypeCanceled = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Canceled)
+        .CountAsync();
+    dto.NumOrderTypeRejected = await _dataContext.Orders
+        .Where(o => o.OrderStatus == OrderStatus.Rejected)
+        .CountAsync();
+
+    dto.OrdersGraph = filter.GraphType switch
+    {
+        StatisticsGraphType.LastMonth => Enumerable.Range(1, DateTime.DaysInMonth(startDate.Year, startDate.Month))
+            .Select(day => _dataContext.Orders
+                .Count(o => o.OrderDate >= startDate.AddDays(day - 1) && o.OrderDate < startDate.AddDays(day)))
+            .ToList(),
+        StatisticsGraphType.LastWeek => Enumerable.Range(0, 7)
+            .Select(dayOffset => _dataContext.Orders
+                .Count(o => o.OrderDate >= startDate.AddDays(dayOffset) &&
+                            o.OrderDate < startDate.AddDays(dayOffset + 1)))
+            .ToList(),
+        StatisticsGraphType.LastDay => Enumerable.Range(0, 24)
+            .Select(hour => _dataContext.Orders
+                .Count(o => o.OrderDate >= startDate.AddHours(hour) && o.OrderDate < startDate.AddHours(hour + 1)))
+            .ToList(),
+        _ => new List<int>()
+    };
+
+    return Ok(dto);
+}
+}
 
 public class StatisticsDto
 {
@@ -114,14 +105,16 @@ public class StatisticsDto
     public int NumOrderTypeCanceled { get; set; }
     public int NumOrderTypeRejected { get; set; }
 
-    public List<int> ThisDayOrdersGraph { get; set; }
-    public List<int> ThisWeekOrdersGraph { get; set; }
-    public List<int> ThisMonthOrdersGraph { get; set; }
+    public List<int> OrdersGraph { get; set; }
 }
 
 public class StatisticsFilter
 {
-    public int? NumMonth { get; set; }
-    public int? NumWeek { get; set; }
-    public int? NumDay { get; set; }
+    public StatisticsGraphType GraphType { get; set; }
+}
+public enum StatisticsGraphType
+{
+    LastMonth,
+    LastWeek,
+    LastDay
 }
