@@ -123,11 +123,11 @@ IConfiguration configuration = builder.Configuration;
         });
         app.UseHttpsRedirection();
         app.UseStaticFiles();
-app.UseCors("AllowLocalhost");
        
        // app.UseMiddleware<CustomUnauthorizedMiddleware>();
         //app.UseMiddleware<CustomPayloadTooLargeMiddleware>();
         app.UseRouting();
+app.UseCors("AllowLocalhost");
 
 app.UseAuthentication();
 app.UseAuthorization();
