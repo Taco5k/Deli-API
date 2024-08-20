@@ -117,7 +117,6 @@ IConfiguration configuration = builder.Configuration;
         });
         app.UseHttpsRedirection();
         app.UseStaticFiles();
-        app.UseCors("Allow SpecificOrigins");
 app.UseCors("AllowLocalhost");
        
        // app.UseMiddleware<CustomUnauthorizedMiddleware>();
