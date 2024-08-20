@@ -112,7 +112,8 @@ builder.Services.AddCors(options =>
                 "https://delitoolsbasra.com",
                 "https://dashboard.delitoolsbasra.com")
                 .AllowAnyHeader()
-                .AllowAnyMethod();
+                .AllowAnyMethod()
+                .AllowCredentials();
         });
     
 });
