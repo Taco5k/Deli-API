@@ -9,8 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
-    [ApiController]
-    [Route("[controller]")]   
+   
     [ServiceFilter(typeof(AuthorizeActionFilter))]
 
     public class AppsettingsController : BaseController
