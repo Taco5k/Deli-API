@@ -133,8 +133,9 @@ public class ItemServices : IItemServices
             s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
         if (sale != null)
         {
+            item.SalePercintage = ((item.Price.GetValueOrDefault() - sale.SalePrice) / item.Price.GetValueOrDefault()) * 100;
             item.SalePrice = sale.SalePrice;
-            item.SalePercintage = sale.SalePercintage;
+            
             item.SaleStartDate = sale.StartDate;
             item.SaleEndDate = sale.EndDate;
         }
@@ -245,10 +246,11 @@ public class ItemServices : IItemServices
             var sale = await _repositoryWrapper.Sale.Get(s =>
                 s.ItemId == itemDto.Id && date >= s.StartDate && date <= s.EndDate);
             if (sale != null)
-            {
+            { 
+                itemDto.SalePercintage = itemDto.Price != 0 ? (itemDto.Price - sale.SalePrice) / itemDto.Price * 100 : 0;
                 itemDto.SalePrice = sale.SalePrice;
                 tempPrice = sale.SalePrice;
-                itemDto.SalePercintage = sale.SalePercintage;
+               
                 itemDto.SaleStartDate = sale.StartDate;
                 itemDto.SaleEndDate = sale.EndDate;
                 itemDto.IsSale = true;
