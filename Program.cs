@@ -110,10 +110,7 @@ builder.Services.AddCors(options =>
                 "https://localhost:9388", "https://db.example.internal:9388",
 
                 "https://delitoolsbasra.com",
-                "https://dashboard.delitoolsbasra.com",
-
-
-)
+                "https://dashboard.delitoolsbasra.com")
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
