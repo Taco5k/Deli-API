@@ -1617,6 +1617,21 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<DateTime?>("DateOfApproval")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfCancellation")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfCompletion")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfDelivering")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DateOfRejection")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 
