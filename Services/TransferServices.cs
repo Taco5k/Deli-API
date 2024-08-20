@@ -166,6 +166,7 @@ public class TransferServices : ITransferServices
 
 
         transfer.Status = TransferStatus.Approved;
+        transfer.DateOfApproval = DateTime.Now;
         var result = await _repositoryWrapper.Transfer.Update(transfer);
         if (result == null)
         {
@@ -196,6 +197,7 @@ public class TransferServices : ITransferServices
         }
 
         transfer.Status = TransferStatus.Rejected;
+        transfer.DateOfRejection = DateTime.Now;
         var result = await _repositoryWrapper.Transfer.Update(transfer);
         if (result == null)
         {
@@ -232,6 +234,7 @@ public class TransferServices : ITransferServices
 
 
         transfer.Status = TransferStatus.Cancelled;
+        transfer.DateOfCancellation = DateTime.Now;
         var result = await _repositoryWrapper.Transfer.Update(transfer);
         if (result == null)
         {
@@ -277,6 +280,7 @@ public class TransferServices : ITransferServices
                     "المندوب غير موجود", lang));
 
         transfer.Status = TransferStatus.Delivering;
+        transfer.DateOfDelivering = DateTime.Now;
         transfer.DeliveryGuyId = DeliveryGuyId;
         foreach (var itemOrder in transfer.ItemOrders)
         {
@@ -345,6 +349,7 @@ public class TransferServices : ITransferServices
                     "غير مصرح لك باكمال هذه المناقلة", lang));
 
         transfer.Status = TransferStatus.Completed;
+        transfer.DateOfCompletion = DateTime.Now;
         foreach (var itemOrder in transfer.ItemOrders)
         {
             var item = await _repositoryWrapper.Item.Get(i => i.Id == itemOrder.ItemId);

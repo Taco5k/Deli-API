@@ -17,6 +17,11 @@ namespace Deli.Entities
         public Guid? UserId { get; set; }
         public AppUser? User { get; set; }
         public TransferStatus Status { get; set; }
+        public DateTime? DateOfApproval { get; set; }
+        public DateTime? DateOfDelivering { get; set; }
+        public DateTime? DateOfCompletion { get; set; }
+        public DateTime? DateOfRejection { get; set; }
+        public DateTime? DateOfCancellation { get; set; } 
         public List<ItemTransfer>? ItemOrders { get; set; }
         public Guid? DeliveryGuyId { get; set; }
         public DeliveryGuy? DeliveryGuy { get; set; }

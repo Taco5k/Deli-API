@@ -14,6 +14,11 @@ namespace Deli.DATA.DTOs
         public string? FromInventoryName { get; set; }
         public Guid? UserId { get; set; }
         public TransferStatus Status { get; set; }
+        public DateTime? DateOfApproval { get; set; }
+        public DateTime? DateOfDelivering { get; set; }
+        public DateTime? DateOfCompletion { get; set; }
+        public DateTime? DateOfRejection { get; set; }
+        public DateTime? DateOfCancellation { get; set; } 
         public Guid? DeliveryGuyId { get; set; }
     }
 }
