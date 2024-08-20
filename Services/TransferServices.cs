@@ -109,14 +109,20 @@ public class TransferServices : ITransferServices
             foreach (var item in transfer.ItemOrders)
             {
                 var itemEntity = await _repositoryWrapper.Item.Get(i => i.Id == item.ItemId);
-                if(itemEntity!=null) item.ItemName=ErrorResponseException.GenerateLocalizedResponse(itemEntity.Name, itemEntity.ArName, lang);
-                item.Image=itemEntity.MainImage;
+                if (itemEntity != null)
+                {   if(itemEntity.Name!=null)
+                    item.ItemName =
+                        ErrorResponseException.GenerateLocalizedResponse(itemEntity.Name, itemEntity.ArName, lang);
+                    if (itemEntity.MainImage != null)
+                        item.Image = itemEntity.MainImage;
+                }
             }
+        }
             
                 
             
             
-        }
+        
            
         return (result.data, result.totalCount, null);
     }
