@@ -34,7 +34,6 @@ builder.Services.AddCors(options =>
         {
             builder
                 .AllowAnyOrigin()
-                .AllowCredentials()
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
