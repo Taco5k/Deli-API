@@ -183,14 +183,14 @@ namespace Deli.Migrations
                     b.Property<string>("Instalink")
                         .HasColumnType("text");
 
-                    b.Property<int?>("Latitude")
-                        .HasColumnType("integer");
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Linkedinlink")
                         .HasColumnType("text");
 
-                    b.Property<int?>("Longitude")
-                        .HasColumnType("integer");
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<decimal>("OtherGovernorateDeliveryPrice")
                         .HasColumnType("numeric");
@@ -614,7 +614,6 @@ namespace Deli.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ArMainDetails")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("ArName")
@@ -844,11 +843,9 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ArDescription")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("ArTitle")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("CreationDate")

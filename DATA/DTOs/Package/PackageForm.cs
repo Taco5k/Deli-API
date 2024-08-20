@@ -3,10 +3,10 @@ namespace Deli.DATA.DTOs
 
     public class PackageForm 
     {
-        public string Name { get; set; }
-        public string ArName { get; set; }
-        public string Description { get; set; }
-        public string ArDescription { get; set; }
+        public string? Name { get; set; }
+        public string? ArName { get; set; }
+        public string? Description { get; set; }
+        public string? ArDescription { get; set; }
         public string? Image { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }

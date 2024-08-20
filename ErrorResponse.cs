@@ -13,6 +13,7 @@ public class ErrorResponseException : Exception
 
     public static string GenerateLocalizedResponse(string englishMessage, string arabicMessage, string language)
     {
+        if(arabicMessage==null) arabicMessage = englishMessage;
         var message = language == "ar" ? arabicMessage : englishMessage;
         return message;
     }
