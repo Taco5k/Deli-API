@@ -16,8 +16,6 @@ public class StatisticsController : BaseController
 
     [ProducesResponseType(typeof(StatisticsDto), 200)]
     [HttpGet]
-    [ProducesResponseType(typeof(StatisticsDto), 200)]
-    [HttpGet]
     public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     {
         var dto = new StatisticsDto();
@@ -66,22 +64,22 @@ public class StatisticsController : BaseController
             .CountAsync();
 
         dto.NumOrderTypePending = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Pending)
+            .Where(o =>  o.OrderStatus == OrderStatus.Pending)
             .CountAsync();
         dto.NumOrderTypeAccepted = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Accepted)
+            .Where(o =>  o.OrderStatus == OrderStatus.Accepted)
             .CountAsync();
         dto.NumOrderTypeShipped = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Shipped)
+            .Where(o =>  o.OrderStatus == OrderStatus.Shipped)
             .CountAsync();
         dto.NumOrderTypeDelivered = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Delivered)
+            .Where(o =>  o.OrderStatus == OrderStatus.Delivered)
             .CountAsync();
         dto.NumOrderTypeCanceled = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Canceled)
+            .Where(o =>  o.OrderStatus == OrderStatus.Canceled)
             .CountAsync();
         dto.NumOrderTypeRejected = await _dataContext.Orders
-            .Where(o => o.OrderDate >= todayStart && o.OrderStatus == OrderStatus.Rejected)
+            .Where(o =>  o.OrderStatus == OrderStatus.Rejected)
             .CountAsync();
 
         dto.ThisDayOrdersGraph = Enumerable.Range(0, 24)
