@@ -135,9 +135,10 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 // Apply CORS before routing
-app.UseCors("AllowLocalhost");
 
 app.UseRouting();
+
+app.UseCors("AllowLocalhost");
 
 app.UseAuthentication();
 app.UseAuthorization();
