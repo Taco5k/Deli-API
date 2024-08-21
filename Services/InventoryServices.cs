@@ -19,7 +19,7 @@ Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)
 
 Task<(Inventory? inventory, string? error)> Update(Guid id , InventoryUpdate inventoryUpdate,string language);
 Task<(Inventory? inventory, string? error)> Delete(Guid id, string language);
-Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, int quantity, string language,Guid id);
+//Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, int quantity, string language,Guid id);
 Task<(ItemDto? item, string? error)> ChangeItemQuantity(Guid itemId, int quantity, string language,Guid userId);
 Task<(ItemDto? item, string? error)> RemoveItemFromInventory(Guid itemId, string language,Guid id);
 

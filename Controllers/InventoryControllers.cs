@@ -39,8 +39,8 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Inventory>> Delete(Guid id) =>  Ok( await _inventoryServices.Delete(id,Language));
-        [HttpPost("AddExistingItemToInventory")]
-        public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form) => Ok(await _inventoryServices.AddItemToInventory(form.ItemId,form.Quantity,Language,Id));
+        //[HttpPost("AddExistingItemToInventory")]
+       // public async Task<ActionResult<Inventory>> AddItemToInventory([FromBody] AddItemToInventoryForm form) => Ok(await _inventoryServices.AddItemToInventory(form.ItemId,form.Quantity,Language,Id));
         [HttpPut("ChangeItemQuantityInsideInventory")]
         public async Task<ActionResult<Inventory>> ChangeItemQuantity([FromBody] AddItemToInventoryForm form) => Ok(await _inventoryServices.ChangeItemQuantity(form.ItemId,form.Quantity,Language,Id));
         [HttpDelete("RemoveItemFromInventory")]

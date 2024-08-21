@@ -18,6 +18,7 @@ namespace Deli.DATA.DTOs.Item
         public int? TimesSold { get; set; }
         public int? ReviewsCount { get; set; }
         public string? MainImage { get; set; }
+        public string? Video { get; set; }
         public string[] imaages { get; set; }
         public double? Price { get; set; }
         public bool? IsActive { get; set; }
@@ -33,8 +34,8 @@ namespace Deli.DATA.DTOs.Item
        // public Guid? InventoryId { get; set; }
         public Guid? CategoryId { get; set; }
         public string? CategoryName { get; set; }
-        public string? InventoryName { get; set; }
-        public string? GovernorateName { get; set; }
+      //  public string? InventoryName { get; set; }
+      //  public string? GovernorateName { get; set; }
         public List<string> Tags { get; set; }
 
     }

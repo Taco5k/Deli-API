@@ -677,6 +677,9 @@ namespace Deli.Migrations
                     b.Property<int?>("TimesSold")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Video")
+                        .HasColumnType("text");
+
                     b.Property<string[]>("imaages")
                         .IsRequired()
                         .HasColumnType("text[]");

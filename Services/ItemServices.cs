@@ -71,10 +71,17 @@ public class ItemServices : IItemServices
                     language));
         }
         var item = _mapper.Map<Item>(itemForm);
-        var hashtags = Regex.Matches(itemForm.Description, @"(?<=#)\w+")
+        var Enhashtags = Regex.Matches(itemForm.Description, @"(?<=#)\w+")
             .Select(m => m.Value)
             .Distinct()
             .ToList();
+        var Arhashtags = Regex.Matches(itemForm.ArDescription, @"(?<=#)\w+")
+            .Select(m => m.Value)
+            .Distinct()
+            .ToList();
+        List<string> hashtags = new List<string>();
+        hashtags.AddRange(Enhashtags);
+        hashtags.AddRange(Arhashtags);
         foreach (var hashtag in hashtags)
         {
             var tag = await _repositoryWrapper.Tag.Get(t => t.Name == hashtag);
@@ -94,22 +101,21 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Category not found", "لم يتم العثور على الفئة",
                     language));
-        var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == InventoryId);
-        if (inventory == null)
+        var curInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == InventoryId);
+        if ( curInventory == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن",
                     language));
-    
-        item.RefNumber = GenerateRefNumber(category.Name);
+        
         var result = await _repositoryWrapper.Item.Add(item);
         var inventoryItem = new InventoryItem
         {
             ItemId = item.Id,
-            InventoryId = inventory.Id,
+            InventoryId =  curInventory.Id,
             Quantity = itemForm.Quantity,
-            GovernorateId = inventory.GovernorateId
+            GovernorateId =  curInventory.GovernorateId
         };
-        item.InventoryIds.Add(inventory.Id);
+        item.InventoryIds.Add( curInventory.Id);
        // item.InventoryItems.Add(inventoryItem);
         await _repositoryWrapper.InventoryItem.Add(inventoryItem);
         await _repositoryWrapper.Item.Update(item);
@@ -117,6 +123,22 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Item", "خطأ في انشاء العنصر",
                     language));
+        var (Inventories, error) = await _repositoryWrapper.Inventory.GetAll(i=>i.Id!= curInventory.Id);
+        if (Inventories != null)
+        {
+            foreach (var Inventory in Inventories)
+            {
+                 inventoryItem = new InventoryItem
+                {
+                    ItemId = item.Id,
+                    InventoryId = Inventory.Id,
+                    Quantity = 0,
+                    GovernorateId = Inventory.GovernorateId
+                };
+                await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+            }
+        }
+        
      
         return (result, null);
     }

@@ -11,9 +11,11 @@ namespace Deli.DATA.DTOs
         public string? ArDescription { get; set; }
         public string? RefNumber { get; set; }
         public Dictionary<string, string>? AdditionalInfo{ get; set; }
+        public string? Video { get; set; }
         public string? MainImage { get; set; }
         public string[]? imaages { get; set; }
         public double? Price { get; set; }
+        
        // public int? Quantity { get; set; }
         public Guid? InventoryId { get; set; }
         public bool? IsActive { get; set; }

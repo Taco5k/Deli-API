@@ -87,11 +87,11 @@ namespace Deli.Services
                         if (Report.BestCategorySellingItem != null)
                             stack.Item().AlignRight().Text($"أفضل عنصر مبيعًا في الفئة: {Report.BestCategorySellingItem.Name} - {Report.BestCategorySellingItem.CategoryName}", TextStyle.Default.Size(14));
 
-                        if (Report.BestInventorySellingItem != null)
-                            stack.Item().AlignRight().Text($"أفضل عنصر مبيعًا في المخزون: {Report.BestInventorySellingItem.Name} - {Report.BestInventorySellingItem.InventoryName}", TextStyle.Default.Size(14));
+                      //  if (Report.BestInventorySellingItem != null)
+                         //   stack.Item().AlignRight().Text($"أفضل عنصر مبيعًا في المخزون: {Report.BestInventorySellingItem.Name} - {Report.BestInventorySellingItem.InventoryName}", TextStyle.Default.Size(14));
 
-                        if (Report.BestGovernorateSellingItem != null)
-                            stack.Item().AlignRight().Text($"أفضل عنصر مبيعًا في المحافظة: {Report.BestGovernorateSellingItem.Name} - {Report.BestGovernorateSellingItem.GovernorateName}", TextStyle.Default.Size(14));
+                     //   if (Report.BestGovernorateSellingItem != null)
+                          //  stack.Item().AlignRight().Text($"أفضل عنصر مبيعًا في المحافظة: {Report.BestGovernorateSellingItem.Name} - {Report.BestGovernorateSellingItem.GovernorateName}", TextStyle.Default.Size(14));
                     });
                 });
         }
