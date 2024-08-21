@@ -17,27 +17,32 @@ using ConfigurationProvider = Deli.Helpers.ConfigurationProvider;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
+
+// Setting up QuestPDF license
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
-builder.Services.AddSignalR();
-
+// Logging configuration
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Error()
     .WriteTo.File("logs/log.txt", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
+// Service configurations
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
+//builder.Services.AddSignalR();
+
+// Configure CORS to restrict origins
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalhost",
         builder =>
         {
             builder
-                .AllowAnyOrigin()
+                .WithOrigins("http://testingcors.com")
+                .AllowCredentials()
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         });
-    
 });
 
 builder.Services.AddControllers()
@@ -45,17 +50,23 @@ builder.Services.AddControllers()
     {
         options.SerializerSettings.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
         options.SerializerSettings.Converters.Add(new IsoDateTimeConverter
-            { DateTimeStyles = DateTimeStyles.AssumeUniversal });
+        {
+            DateTimeStyles = DateTimeStyles.AssumeUniversal
+        });
     });
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Swagger configuration
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options => { options.OperationFilter<PascalCaseQueryParameterFilter>(); });
+builder.Services.AddSwaggerGen(options => 
+{
+    options.OperationFilter<PascalCaseQueryParameterFilter>();
+});
+
+// Identity and application services configuration
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 
-// Add LinkedIn authentication
-
+// LinkedIn authentication configuration
 builder.Services.AddAuthentication()
     .AddLinkedIn(options =>
     {
@@ -63,30 +74,33 @@ builder.Services.AddAuthentication()
         options.ClientSecret = builder.Configuration["Authentication:LinkedIn:ClientSecret"];
     });
 
-IConfiguration configuration = builder.Configuration;
-        ConfigurationProvider.Configuration = configuration;
-        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+// Set the configuration globally
+ConfigurationProvider.Configuration = builder.Configuration;
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
+var app = builder.Build();
 
-        var app = builder.Build();
+// Swagger setup
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
+    options.RoutePrefix = string.Empty;
+    options.DocExpansion(DocExpansion.None);
+});
 
-        app.UseSwagger();
-        app.UseSwaggerUI(options =>
-        {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
-            options.RoutePrefix = string.Empty;
-            options.DocExpansion(DocExpansion.None);
-        });
-        app.UseHttpsRedirection();
-        app.UseStaticFiles();
-       
-       // app.UseMiddleware<CustomUnauthorizedMiddleware>();
-        //app.UseMiddleware<CustomPayloadTooLargeMiddleware>();
-        app.UseRouting();
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+// Apply CORS before routing
 app.UseCors("AllowLocalhost");
+
+app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Custom middleware for user validation
 app.Use(async (context, next) =>
 {
     if (context.User.Identity.IsAuthenticated)
@@ -109,7 +123,7 @@ app.Use(async (context, next) =>
             return;
         }
 
-        if (user.OTPrequired == true)
+        if (user.OTPrequired)
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             await context.Response.WriteAsync("Please verify your OTP");
@@ -118,18 +132,8 @@ app.Use(async (context, next) =>
     }
     await next.Invoke();
 });
-        
 
-        app.UseAuthorization();
-        app.UseStaticFiles();
-        app.MapControllers();
-        app.MapHup();
-        app.MapControllers();
+app.MapControllers();
+//app.MapHubs(); // Assuming you have SignalR hubs configured
 
-
-
-
-
-        app.Run();
-
-        app.Run();
+app.Run();

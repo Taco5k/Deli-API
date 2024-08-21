@@ -44,19 +44,13 @@ namespace Deli.Services
         private readonly IRepositoryWrapper _repositoryWrapper;
         private readonly IMapper _mapper;
         private readonly ITokenService _tokenService;
-        private readonly UsersHub _usersHub;
-        private readonly IHubContext<UsersHub> _usersHubContext;
 
 
-
-        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService
-            , UsersHub usersHub, IHubContext<UsersHub> usersHubContext)
+        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService)
         {
             _repositoryWrapper = repositoryWrapper;
             _mapper = mapper;
             _tokenService = tokenService;
-            _usersHub = usersHub;
-            _usersHubContext = usersHubContext;
         }
 
 
@@ -93,8 +87,6 @@ namespace Deli.Services
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             await _repositoryWrapper.User.SoftDelete(id);
-            var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Deleted", Data = user };
-            await _usersHubContext.Clients.All.SendAsync("event", userEvent);
             return (user, null);
         }
 
@@ -121,9 +113,6 @@ namespace Deli.Services
             newUser.RoleId = role.Id;
 
             await _repositoryWrapper.User.CreateUser(newUser);
-
-            var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Created", Data = newUser };
-            await _usersHubContext.Clients.All.SendAsync("event", userEvent);
 
 
             var userDto = _mapper.Map<UserDto>(newUser);
@@ -162,8 +151,6 @@ namespace Deli.Services
 
             await _repositoryWrapper.User.CreateUser(newUser);
 
-            var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Created", Data = newUser };
-            await _usersHubContext.Clients.All.SendAsync("event", userEvent);
             var userDto = _mapper.Map<UserDto>(newUser);
             //userDto.Token = _tokenService.CreateToken(userDto, Role);
             return (userDto, null);
@@ -185,8 +172,6 @@ namespace Deli.Services
 
             user = _mapper.Map(updateUserForm, user);
             await _repositoryWrapper.User.Update(user);
-            var userEvent = new GenericDataUpdateDto<AppUser> { Event = "Updated", Data = user };
-            await _usersHubContext.Clients.All.SendAsync("event", userEvent);
 
             return (user, null);
         }
