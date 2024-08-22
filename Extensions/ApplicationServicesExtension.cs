@@ -37,6 +37,7 @@ services.AddScoped<IStateServices, StateServices>();
 services.AddScoped<IDeliveryGuyServices, DeliveryGuyServices>();
 services.AddScoped<ITransferServices, TransferServices>();
 services.AddScoped<IInventoryItemServices, InventoryItemServices>();
+services.AddScoped<IExcelServices, ExcelServices>();
         services.AddScoped<PermissionSeeder>();
         services.AddScoped<RoleSeeder>();
         services.AddScoped<AuthorizeActionFilter>();

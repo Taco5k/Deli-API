@@ -407,7 +407,7 @@ CreateMap<Item, ItemDto>()
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
    // .ForMember(dest => dest.Quantity,
     //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
-    
+    CreateMap<ItemDto, ExcelItemDto>();
     
 CreateMap<ItemForm,Item>();
 CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
