@@ -66,6 +66,8 @@ services.AddScoped<IItemServices, ItemServices>();
 services.AddScoped<IInventoryServices, InventoryServices>();
 services.AddScoped<ModelValidation>();
 services.AddScoped<IGovernorateServices, GovernorateServices>();
+services.AddScoped<AppsettingsSeeder>();
+
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();
             services.AddSingleton<UsersHub>();
@@ -79,6 +81,9 @@ services.AddScoped<IGovernorateServices, GovernorateServices>();
 
         var roles = serviceProvider.GetService<RoleSeeder>();
         roles.AddRole();
+        
+        var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
+        appsettingsSeeder.SeedAppsettings();
 
 
         return services;

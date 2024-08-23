@@ -156,6 +156,12 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArWelcomeEmailBody")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArWelcomeEmailSubject")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -175,6 +181,12 @@ namespace Deli.Migrations
 
                     b.Property<string>("DeliPhoneNumber")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("EnWelcomeEmailBody")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EnWelcomeEmailSubject")
                         .HasColumnType("text");
 
                     b.Property<string>("Facebooklink")
@@ -521,9 +533,6 @@ namespace Deli.Migrations
 
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
-
-                    b.Property<int>("DeliveryPrice")
-                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");

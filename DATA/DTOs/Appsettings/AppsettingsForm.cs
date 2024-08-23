@@ -11,6 +11,10 @@ namespace Deli.DATA.DTOs
         public string DeliEmail { get; set; }
         public string DeliAddress { get; set; }= "";
         public string? DeliArAddress { get; set; }= "";
+        public string? EnWelcomeEmailSubject { get; set; }
+        public string? EnWelcomeEmailBody { get; set; }
+        public string? ArWelcomeEmailSubject { get; set; }
+        public string? ArWelcomeEmailBody { get; set; }
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
         public decimal OtherGovernorateDeliveryPrice { get; set; }
