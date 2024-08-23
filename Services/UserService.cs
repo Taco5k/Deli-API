@@ -151,7 +151,7 @@ namespace Deli.Services
 
             await _repositoryWrapper.User.CreateUser(newUser);
             var emailService = new EmailService();
-            if(language=="en")
+            if(language!="ar")
                 await emailService.SendEmail(newUser.Email, 
                     "Your OTP for Deli Account Registration",
                     $"Dear {newUser.FullName},<br><br>Thank you for choosing Deli," +
@@ -259,7 +259,7 @@ namespace Deli.Services
         {
             
             var user = await _repositoryWrapper.User.Get(u =>u.Email == email);
-            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("error in either email or otp", "خطأ في البريد الالكتروني او الرمز", language));
             if (user.OTP == otp)
             {
                 user.OTP = null;
@@ -268,11 +268,28 @@ namespace Deli.Services
                 var userdto = _mapper.Map<UserDto>(user);
                 var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
                 userdto.Token = _tokenService.CreateToken(user);
+                var emailService = new EmailService();
+                var appsettings = await _repositoryWrapper.Appsettings.GetAll();
+                var appsetting=appsettings.data.FirstOrDefault();
+                string? subject;
+                string? body;
+                if(language!="ar")
+                {
+                     subject = appsetting.EnWelcomeEmailSubject;
+                     body = appsetting.EnWelcomeEmailBody;
+                }
+                else
+                {
+                     subject = appsetting.ArWelcomeEmailSubject;
+                     body = appsetting.ArWelcomeEmailBody;
+                }
+
+                await emailService.SendEmail(user.Email, subject, body);
                 return (userdto, null);
             }
 
             
-            return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is incorrect", "الرمز غير صحيح", language));
+            return (null, ErrorResponseException.GenerateLocalizedResponse("error in either email or otp", "خطأ في البريد الالكتروني او الرمز", language));
         }
        public async Task<(NewsSubscribedUser? newssubscribeduser, string? error)> SubscribeToNews(Guid userId,string email, string language)
         {
