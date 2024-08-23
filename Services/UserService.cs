@@ -150,7 +150,34 @@ namespace Deli.Services
 
 
             await _repositoryWrapper.User.CreateUser(newUser);
-
+            var emailService = new EmailService();
+            if(language=="en")
+                await emailService.SendEmail(newUser.Email, 
+                    "Your OTP for Deli Account Registration",
+                    $"Dear {newUser.FullName},<br><br>Thank you for choosing Deli," +
+                    " your trusted source for working equipment." +
+                    " To complete your account registration," +
+                    " please use the One-Time Password (OTP)" +
+                    " provided below. This OTP is valid for a limited time," +
+                    $" so be sure to enter it promptly.<br><br>Your OTP: {newUser.OTP}<br><br>If you did not request this registration," +
+                    " please disregard this email.<br><br>We appreciate your business and look forward to serving you" +
+                    ".<br>Best regards,<br>The Deli Team");
+            else
+            {
+                await emailService.SendEmail(newUser.Email, 
+                    "رمز التحقق لتسجيل حسابك في دلي",
+                    $"<div style='direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif;'>" +
+                    $"<p>عزيزي {newUser.FullName}،</p>" +
+                    $"<p>شكراً لاختيارك  دلي، المصدر الموثوق للمعدات العملية.</p>" +
+                    $"<p>لإكمال تسجيل حسابك، يرجى استخدام رمز التحقق الموجود أدناه.</p>" +
+                    $"<p>هذا الرمز صالح لفترة محدودة، لذا يرجى إدخاله في أسرع وقت.</p>" +
+                    $"<p><strong>رمز التحقق الخاص بك:</strong> {newUser.OTP}</p>" +
+                    $"<p>إذا لم تطلب هذا التسجيل، يرجى تجاهل هذا البريد الإلكتروني.</p>" +
+                    $"<p>نحن نقدر اختيارك ونتطلع لخدمتك.</p>" +
+                    $"<p>مع تحيات،<br>فريق دلي</p>" +
+                    $"</div>"
+                );
+            }
             var userDto = _mapper.Map<UserDto>(newUser);
             //userDto.Token = _tokenService.CreateToken(userDto, Role);
             return (userDto, null);
