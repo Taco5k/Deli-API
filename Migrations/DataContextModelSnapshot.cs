@@ -244,6 +244,29 @@ namespace Deli.Migrations
                     b.ToTable("Carts");
                 });
 
+            modelBuilder.Entity("Deli.Entities.CashierCustomer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("phoneNumber")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CashierCustomers");
+                });
+
             modelBuilder.Entity("Deli.Entities.CashierOrderLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -964,6 +987,9 @@ namespace Deli.Migrations
                     b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CashierCustomerId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("CashierId")
                         .HasColumnType("uuid");
 
@@ -1048,6 +1074,8 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
+
+                    b.HasIndex("CashierCustomerId");
 
                     b.HasIndex("CashierId");
 
@@ -1934,6 +1962,10 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("AddressId");
 
+                    b.HasOne("Deli.Entities.CashierCustomer", "CashierCustomer")
+                        .WithMany("Orders")
+                        .HasForeignKey("CashierCustomerId");
+
                     b.HasOne("Deli.Entities.AppUser", "Cashier")
                         .WithMany()
                         .HasForeignKey("CashierId");
@@ -1949,6 +1981,8 @@ namespace Deli.Migrations
                     b.Navigation("Address");
 
                     b.Navigation("Cashier");
+
+                    b.Navigation("CashierCustomer");
 
                     b.Navigation("Inventory");
 
@@ -2135,6 +2169,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Cart", b =>
                 {
                     b.Navigation("ItemOrders");
+                });
+
+            modelBuilder.Entity("Deli.Entities.CashierCustomer", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("Deli.Entities.Category", b =>
