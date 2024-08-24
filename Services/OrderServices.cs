@@ -1018,6 +1018,7 @@ public class OrderServices : IOrderServices
                 FullName = form.FullName,
                 phoneNumber = form.PhoneNumber,
             };
+            await _repositoryWrapper.CashierCustomer.Add(customer);
             
         }
         if(form.FullName!=null) fullName = form.FullName;
