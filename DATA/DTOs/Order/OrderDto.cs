@@ -24,6 +24,7 @@ namespace Deli.DATA.DTOs
         public ICollection<OrderItemDto> OrderItemDto { get; set; }      
         
         public decimal? TotalPrice { get; set; }
+        public decimal? ItemTotalPrice { get; set; }
         public decimal? DeliveryPrice { get; set; }
         
         public decimal? CouponDiscount { get; set; }

@@ -290,6 +290,7 @@ public class OrderServices : IOrderServices
             IsFreeShipping = isFreeShipping;
             
         }
+        order.ItemTotalPrice = totalPrice;
 
         deliveryPrice = await GetDeliveryPrice(governorateId);
         if (IsFreeShipping)

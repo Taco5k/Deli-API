@@ -30,6 +30,7 @@ namespace Deli.Entities
         public List<OrderItem>? OrderItem { get; set; }
 
         public decimal TotalPrice { get; set; }
+        public decimal ItemTotalPrice { get; set; }
         public decimal? DeliveryPrice { get; set; }
         public decimal? CouponDiscount { get; set; }=0;
         
