@@ -48,6 +48,8 @@ namespace Deli.DATA.DTOs
         public string? CashierFullName { get; set; }
         public decimal? CashierTotalPaidPrice { get; set; }
         public decimal? RemainingPrice { get; set; }
+        public Guid? CashierCustomerId { get; set; }
+        public CashierCustomerDto? CashierCustomer { get; set; }
         
         
         

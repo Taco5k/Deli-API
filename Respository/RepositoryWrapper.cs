@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private ICashierCustomerRepository _CashierCustomer;
+
+public ICashierCustomerRepository CashierCustomer {
+    get {
+        if(_CashierCustomer == null) {
+            _CashierCustomer = new CashierCustomerRepository(_context, _mapper);
+        }
+        return _CashierCustomer;
+    }
+}
 private IQuestionsRepository _Questions;
 
 public IQuestionsRepository Questions {

@@ -337,21 +337,23 @@ public class OrderServices : IOrderServices
         var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         if(user!=null && user.InventoryId!=null)
             filter.InventoryId = user.InventoryId;
-        
+
         var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(
             x =>
-            (   (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
-                (filter.PhoneNumber == null || x.PhoneNumber.Contains(filter.PhoneNumber)) &&
-                (filter.IsCashierOrderCompleted == null || x.IsCashierOrderCompleted == filter.IsCashierOrderCompleted) &&
-                (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
-                (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
-                (filter.StartDate == null || (x.OrderDate > filter.StartDate && x.OrderDate < filter.EndDate)) &&
-                (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
-                (filter.Note == null || x.Note.Contains(filter.Note)) &&
-                (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
-                (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
-                (filter.AddressId == null || x.AddressId == filter.AddressId) &&
-                (filter.Rating == null || x.Rating >= filter.Rating)),
+                ((filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
+                 (filter.PhoneNumber == null || x.PhoneNumber.Contains(filter.PhoneNumber)) &&
+                 (filter.IsCashierOrderCompleted == null ||
+                  x.IsCashierOrderCompleted == filter.IsCashierOrderCompleted) &&
+                 (filter.InventoryId == null || x.InventoryId == filter.InventoryId) &&
+                 (filter.UserId == null || x.UserId.ToString() == filter.UserId) &&
+                 (filter.StartDate == null || (x.OrderDate > filter.StartDate && x.OrderDate < filter.EndDate)) &&
+                 (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
+                 (filter.Note == null || x.Note.Contains(filter.Note)) &&
+                 (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
+                 (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
+                 (filter.AddressId == null || x.AddressId == filter.AddressId) &&
+                 (filter.Rating == null || x.Rating >= filter.Rating)) &&
+                (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
@@ -979,6 +981,34 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("You don't have an inventory", "أنت لا تمتلك مخزن",
                     language));
+        string? fullName = null;
+        string? phoneNumber = null;
+        CashierCustomer? customer = null;
+        if(form.CashierCustomerId!=null)
+        {
+            var cashierCustomer = await _repositoryWrapper.CashierCustomer.Get(e => e.Id == form.CashierCustomerId);
+            if (cashierCustomer == null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Cashier Customer not found", "لم يتم العثور على العميل", language));
+            fullName = cashierCustomer.FullName;
+            phoneNumber = cashierCustomer.phoneNumber;
+            customer = cashierCustomer;
+        }
+        else
+        {
+            if(form.FullName==null || form.PhoneNumber==null)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Full Name and Phone Number are required", "الاسم الكامل ورقم الهاتف مطلوبان", language));
+            customer = new CashierCustomer()
+            {
+                FullName = form.FullName,
+                phoneNumber = form.PhoneNumber,
+            };
+            
+        }
+        if(form.FullName!=null) fullName = form.FullName;
+        if(form.PhoneNumber!=null) phoneNumber = form.PhoneNumber;
+        
 
         var order = _mapper.Map<Order>(form);
         order.CashierId = userId;
@@ -988,10 +1018,12 @@ public class OrderServices : IOrderServices
         order.InventoryId = user.InventoryId;
         order.OrderDate = DateTime.UtcNow;
         order.DateOfDelivered = DateTime.UtcNow;
-        order.FullName = form.FullName;
-        order.PhoneNumber = form.PhoneNumber;
+        order.FullName = fullName;
+        order.PhoneNumber = phoneNumber;
         order.IsCashierOrder = true;
         order.IsCashierOrderCompleted = false;
+        order.CashierCustomerId = customer.Id;
+        
         
 
         decimal totalPrice = 0;

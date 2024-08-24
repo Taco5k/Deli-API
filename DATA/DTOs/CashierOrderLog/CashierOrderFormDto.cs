@@ -11,8 +11,8 @@ public class CashierOrderFormDto
 
     
     //public decimal PaidPrice { get; set; }
-    [Required]
     public string? PhoneNumber { get; set; }
-    [Required]
+   
     public string? FullName { get; set; }
+    public Guid? CashierCustomerId { get; set; }
 }

@@ -48,6 +48,8 @@ namespace Deli.Entities
         public Guid? CashierId { get; set; }
         public ICollection<CashierOrderLog> CashierOrderLogs { get; set; } = new List<CashierOrderLog>();
         public decimal? RemainingPrice { get; set; }
+        public Guid? CashierCustomerId { get; set; }
+        public CashierCustomer? CashierCustomer { get; set; }
     }
     public enum OrderStatus
     {

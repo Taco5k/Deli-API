@@ -5,7 +5,9 @@ using Deli.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Deli.DATA.DTOs.User;
+using Deli.Entities;
 using Deli.Helpers;
+using Deli.Helpers.OneSignal;
 using Deli.Services;
 using Deli.Utils;
 using Tweetinvi.Models;
@@ -44,5 +46,21 @@ public class UsersController : BaseController{
     [Authorize]
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
+    [HttpPost("sendNotification")]
+    public async Task<ActionResult> SendNotification(string title, string description, string to)
+    {
+        var notification = new Notification
+        {
+            Title = title,
+            Description = description,
+            Date = DateTime.Now,
+            CreatedAt = DateTime.Now
+        };
+        var result = OneSignal.SendNoitications(notification, to);
+        return Ok(result);
+    }
+        
+    
+    
     
 }

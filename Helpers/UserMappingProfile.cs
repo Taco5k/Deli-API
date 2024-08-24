@@ -36,6 +36,9 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<CashierCustomer, CashierCustomerDto>();
+CreateMap<CashierCustomerForm,CashierCustomer>();
+CreateMap<CashierCustomerUpdate,CashierCustomer>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Questions, QuestionsDto>().ForMember(dest=>dest.EnQuestion,
     opt=>opt.MapFrom(src=>src.Question))
     .ForMember(dest=>dest.EnAnswer,
