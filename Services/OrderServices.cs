@@ -275,19 +275,26 @@ public class OrderServices : IOrderServices
                 await _repositoryWrapper.OrderItem.Add(orderItem);
             }
         }
-
+        bool IsFreeShipping = false;
         if (form.CouponCode != null)
         {
-            var (discount, error) = await CheckCoupon(form.CouponCode, user.Id,language);
+            var (discount,isPercentage,isFreeShipping, error) = await CheckCoupon(form.CouponCode, user.Id,language);
             if (error != null)
                 return (null, error);
             var oldTotalPrice = totalPrice;
-            totalPrice = ((100 - discount) / 100) * totalPrice;
+            if (isPercentage)
+                totalPrice = ((100 - discount) / 100) * totalPrice;
+            else
+                totalPrice -= discount;
             order.CouponDiscount = oldTotalPrice - totalPrice;
+            IsFreeShipping = isFreeShipping;
             
         }
 
         deliveryPrice = await GetDeliveryPrice(governorateId);
+        if (IsFreeShipping)
+            deliveryPrice = 0;
+        
         order.DeliveryPrice = deliveryPrice;
         order.TotalPrice = totalPrice + deliveryPrice;
         var updatedOrder = await _repositoryWrapper.Order.Update(order);
@@ -313,7 +320,7 @@ public class OrderServices : IOrderServices
     }
     public async Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId, string language)
     {
-        var (discount, error) = await CheckCoupon(couponCode, userId, language);
+        var (discount,isPercentage,isFreeShipping, error) = await CheckCoupon(couponCode, userId, language);
         if (error != null)
             return (null,error);
         var carts =await _cartService.GetMyCart(userId, language);
@@ -321,11 +328,17 @@ public class OrderServices : IOrderServices
             return (null,carts.error);
         
         var totalPrice = carts.data.TotalPrice;
-        totalPrice = ((100 - discount) / 100) * totalPrice;
+        if (isPercentage)
+            totalPrice = ((100 - discount) / 100) * totalPrice;
+        else
+            totalPrice -= discount;
         var dto = new CheckCouponDto()
           {
-              DiscountPercintage = discount,
-              TotalPriceAfterDiscount = totalPrice
+              Discount = discount,
+              TotalPriceAfterDiscount = totalPrice,
+              IsPercentage = isPercentage,
+              IsFreeShipping = isFreeShipping
+              
           };
         return (dto, null);
         
@@ -1097,6 +1110,16 @@ public class OrderServices : IOrderServices
                 });
             }
         }
+        var oldTotalPrice = totalPrice;
+
+        if (form.discount != null)
+        {
+            if(form.IsPercentage)
+                totalPrice -= totalPrice = ((100 -(decimal) form.discount) / 100) * totalPrice;
+            else totalPrice -= (decimal)form.discount;
+            
+        }
+        order.CouponDiscount = oldTotalPrice - totalPrice;
         
         order.CashierOrderLogs.Add(new CashierOrderLog()
         {
@@ -1245,12 +1268,12 @@ public class OrderServices : IOrderServices
 
     }
 
-    private async Task<(decimal, string? error)> CheckCoupon(string code, Guid userId,string language)
+    private async Task<(decimal,bool IsPercentage,bool IsFreeShipping, string? error)> CheckCoupon(string code, Guid userId,string language)
     {
         var coupon = await _repositoryWrapper.Coupon.Get(x => x.Code == code);
         if (coupon == null)
         {
-            return (0, ErrorResponseException.GenerateLocalizedResponse("Coupon not found", "الكوبون غير موجود", language));
+            return (0,false,false, ErrorResponseException.GenerateLocalizedResponse("Coupon not found", "الكوبون غير موجود", language));
         }
 
         var couponDto = _mapper.Map<CouponDto>(coupon);
@@ -1258,14 +1281,14 @@ public class OrderServices : IOrderServices
         var now = DateTime.UtcNow;
         if (couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
         {
-            return (0,
+            return (0,false,false,
                 ErrorResponseException.GenerateLocalizedResponse("Coupon is not valid", "الكوبون غير صالح", language));
         }
 
         var usedCoupon = await _repositoryWrapper.UsedCoupon.Get(x => x.CouponId == couponDto.Id && x.UserId == userId);
         if (usedCoupon != null)
         {
-            return (0,
+            return (0,false,false,
                 ErrorResponseException.GenerateLocalizedResponse("Coupon is already used", "الكوبون مستخدم بالفعل",
                     language));
         }
@@ -1274,14 +1297,17 @@ public class OrderServices : IOrderServices
         {
             if (!couponDto.UserIds.Contains(userId))
             {
-                return (0,
+                return (0,false,false,
                     ErrorResponseException.GenerateLocalizedResponse("Coupon is not available for you",
                         "الكوبون غير متاح لك", language));
             }
         }
 
+        bool IsPercentage = couponDto.IsPercentage;
+        bool IsFreeShipping = couponDto.IsFreeShipping;
 
-        return (couponDto.Discount, null);
+
+        return (couponDto.Discount,IsPercentage,IsFreeShipping, null);
     }
 
     private async Task<(Guid? inventoryId, bool ShowLateWarning)> GetInventoryForItem(

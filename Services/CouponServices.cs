@@ -61,6 +61,10 @@ public class CouponServices : ICouponServices
         {
             return (null, ErrorResponseException.GenerateLocalizedResponse("Failed to create coupon","فشل في انشاء الكوبون",language));
         }
+        if(coupon.IsPercentage && coupon.Discount>100)
+        {
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Discount should be less than or equal to 100","يجب ان يكون الخصم اقل او يساوي 100",language));
+        }
         return (_mapper.Map<CouponDto>(result), null);
 
     }

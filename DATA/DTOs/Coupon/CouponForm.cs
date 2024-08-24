@@ -8,5 +8,7 @@ namespace Deli.DATA.DTOs
         public DateTime ExpiryDate { get; set; }
         public int UsageLimit { get; set; }
         public bool IsAvailableForAllUsers { get; set; }=true;
+        public bool IsPercentage { get; set; }
+        public bool IsFreeShipping { get; set; }
     }
 }

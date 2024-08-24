@@ -364,6 +364,12 @@ namespace Deli.Migrations
                     b.Property<bool>("IsAvailableForAllUsers")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsFreeShipping")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPercentage")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("UsageCount")
                         .HasColumnType("integer");
 

@@ -14,5 +14,7 @@ public class CashierOrderFormDto
     public string? PhoneNumber { get; set; }
    
     public string? FullName { get; set; }
+    public decimal? discount { get; set; }
+    public bool IsPercentage { get; set; } = false;
     public Guid? CashierCustomerId { get; set; }
 }
