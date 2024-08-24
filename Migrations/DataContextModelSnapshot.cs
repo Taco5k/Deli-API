@@ -1047,6 +1047,9 @@ namespace Deli.Migrations
                     b.Property<bool?>("IsCashierOrderCompleted")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal>("ItemTotalPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("Note")
                         .HasColumnType("text");
 
