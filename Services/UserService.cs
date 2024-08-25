@@ -45,15 +45,18 @@ namespace Deli.Services
         private readonly IRepositoryWrapper _repositoryWrapper;
         private readonly IMapper _mapper;
         private readonly ITokenService _tokenService;
+        private readonly GoogleTokenInfo _googleTokenInfo;
 
 
-        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService)
+        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService , GoogleTokenInfo googleServices)
         {
             _repositoryWrapper = repositoryWrapper;
             _mapper = mapper;
             _tokenService = tokenService;
+            _googleTokenInfo = googleServices;
         }
-
+       
+       
 
         public async Task<(UserDto? user, string? error)> Login(LoginForm loginForm, string language)
         {
@@ -391,44 +394,33 @@ namespace Deli.Services
 
         public async Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language)
         {
-            try
+            var accessToken = idToken;
+            var (userInfo,error)= await _googleTokenInfo.GetUserInfoAsync(accessToken);
+            if (error != null)
             {
-                var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
-
-                // Use the payload to get the user's information
-                var email = payload.Email;
-                var name = payload.Name;
-                var pictureUrl = payload.Picture;
-
-                // Check if the user exists in your database
-                var user = await _repositoryWrapper.User.Get(u => u.Email == email);
-
-                if (user == null)
+                return (null, error);
+            }
+            var user = await _repositoryWrapper.User.Get(u => u.Email == userInfo.Email);
+            if (user == null)
+            {
+                user = new AppUser
                 {
-                    // If the user does not exist, create a new user
-                    user = new AppUser
-                    {
-                        Email = email,
-                        FullName = name,
-                        Image = pictureUrl,
-                        StaticRole = StaticRole.USER,
-                    };
-
-                   await _repositoryWrapper.User.Add(user);
-                }
-
-                // Assign the user to the token and return the user
-                var userDto = _mapper.Map<UserDto>(user);
-                userDto.Token = _tokenService.CreateToken(user);
-                return (userDto,null);
-
+                    Email = userInfo.Email,
+                    FullName = userInfo.FullName,
+                    Image = userInfo.PictureUrl,
+                };
+                await _repositoryWrapper.User.CreateUser(user);
             }
-            catch (Exception)
-            {
-                // The token could not be validated
-                return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
-            }
+            var userDto = _mapper.Map<UserDto>(user);
+            userDto.Token = _tokenService.CreateToken(user);
+            return (userDto, null);
+
+        }
+            //catch (Exception)
+           // {
+            //    // The token could not be validated
+            //    return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
+           // }
         }
 
     }
-}

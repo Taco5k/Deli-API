@@ -68,6 +68,7 @@ services.AddScoped<IInventoryServices, InventoryServices>();
 services.AddScoped<ModelValidation>();
 services.AddScoped<IGovernorateServices, GovernorateServices>();
 services.AddScoped<AppsettingsSeeder>();
+services.AddScoped<GoogleTokenInfo>();
 
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();

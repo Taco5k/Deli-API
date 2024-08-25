@@ -10,7 +10,7 @@ namespace Deli.Services;
 public interface IExcelServices
 {
     Task<object> ImportItemsFromExcel(string filePath, string language, Guid id);
-    Task ExportItemsToExcel(Guid userId);
+    Task<(string file, string? error)> ExportItemsToExcel(Guid userId);
 }
 
 
@@ -66,7 +66,7 @@ public class ExcelServices : IExcelServices
                 
             }
         }
-        public async Task ExportItemsToExcel(Guid userId)
+        public async Task<(string file,string? error)> ExportItemsToExcel(Guid userId)
         {
             var (itemsDto, totalCount,error) = await _itemServices.GetAll(userId, new ItemFilter(),"en");
             var items= _mapper.Map<List<ExcelItemDto>>(itemsDto);
@@ -101,6 +101,7 @@ public class ExcelServices : IExcelServices
                 using (var stream = File.Create(filePath))
                 {
                     await package.SaveAsAsync(stream);
+                    return (fileName, null);
                 }
             }
            
