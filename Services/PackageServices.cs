@@ -65,7 +65,7 @@ public class PackageServices : IPackageServices
     public async Task<(List<PackageDto> packages, int? totalCount, string? error)> GetAll(PackageFilter filter,
         string language, Guid? userId)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
        // filter.ShowActiveOnly = true; 
         var packages = await _repositoryWrapper.Package.GetAll<PackageDto>(src =>
                 (filter.Name == null || src.Name.Contains(filter.Name)) &&
@@ -129,7 +129,7 @@ public class PackageServices : IPackageServices
 
     public async Task<(PackageDto? package, string? error)> GetById(Guid id, string language, Guid? userId)
     {
-        var now=DateTime.UtcNow;
+        var now=DateTime.Now;
         var package = await _repositoryWrapper.Package.Get(i => i.Id == id, i => i.Include(x => x.Items));
         if (package == null)
             return (null,

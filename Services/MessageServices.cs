@@ -31,7 +31,7 @@ public class MessageServices : IMessageServices
             Id = Guid.NewGuid(),
             FromUser = fromUser,
             Messages = message,
-            Timestamp = DateTime.UtcNow
+            Timestamp = DateTime.Now
         };
 
         await _repositoryWrapper.Message.Add(newMessage);

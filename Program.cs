@@ -90,11 +90,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers()
     .AddNewtonsoftJson(options =>
     {
-        options.SerializerSettings.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
-        options.SerializerSettings.Converters.Add(new IsoDateTimeConverter
-        {
-            DateTimeStyles = DateTimeStyles.AssumeUniversal
-        });
+        
     });
 
 // Swagger configuration

@@ -570,14 +570,14 @@ public class OrderServices : IOrderServices
                 Description = "تمت الموافقة على الطلب",
                 UserId = order.UserId,
                 NotifyFor = order.UserId.ToString(),
-                Date = DateTime.UtcNow,
+                Date = DateTime.Now,
 
             };
             await _repositoryWrapper.Notification.Add(notificationForm);
         }
 
         order.OrderStatus = OrderStatus.Accepted;
-        order.DateOfAccepted = DateTime.UtcNow;
+        order.DateOfAccepted = DateTime.Now;
 
 
         var update = await _repositoryWrapper.Order.Update(order);
@@ -626,7 +626,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not shipped", "الطلب ليس مشحون", language));
         order.OrderStatus = OrderStatus.Delivered;
-        order.DateOfDelivered = DateTime.UtcNow;
+        order.DateOfDelivered = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
         {
@@ -667,7 +667,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
         order.OrderStatus = OrderStatus.Shipped;
-        order.DateOfShipped = DateTime.UtcNow;
+        order.DateOfShipped = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
         {
@@ -709,7 +709,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Canceled;
-        order.DateOfCanceled = DateTime.UtcNow;
+        order.DateOfCanceled = DateTime.Now;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
         var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
         foreach (var orderCar in orderCars.data)
@@ -764,7 +764,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Rejected;
-        order.DateOfRejected = DateTime.UtcNow;
+        order.DateOfRejected = DateTime.Now;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 
         var update = await _repositoryWrapper.Order.Update(order);
@@ -1032,8 +1032,8 @@ public class OrderServices : IOrderServices
         order.OrderNumber = GenerateOrderNumber();
         order.OrderItem = new List<OrderItem>();
         order.InventoryId = user.InventoryId;
-        order.OrderDate = DateTime.UtcNow;
-        order.DateOfDelivered = DateTime.UtcNow;
+        order.OrderDate = DateTime.Now;
+        order.DateOfDelivered = DateTime.Now;
         order.FullName = fullName;
         order.PhoneNumber = phoneNumber;
         order.IsCashierOrder = true;
@@ -1070,7 +1070,7 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
-                var date=DateTime.UtcNow;
+                var date=DateTime.Now;
                 var sale = await _repositoryWrapper.Sale.Get(s =>
                     s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
                 if (sale != null)
@@ -1127,7 +1127,7 @@ public class OrderServices : IOrderServices
         order.CashierOrderLogs.Add(new CashierOrderLog()
         {
             OrderId = order.Id,
-            Date = DateTime.UtcNow,
+            Date = DateTime.Now,
             PaidPrice = 0,
             TotalPaidPrice = 0,
             RemainingPrice = totalPrice
@@ -1223,7 +1223,7 @@ public class OrderServices : IOrderServices
         order.CashierOrderLogs.Add(new CashierOrderLog()
         {
             OrderId = order.Id,
-            Date = DateTime.UtcNow,
+            Date = DateTime.Now,
             PaidPrice = paidPrice,
             TotalPaidPrice = (decimal)(order.TotalPrice - order.RemainingPrice),
             RemainingPrice = (decimal)order.RemainingPrice
@@ -1231,7 +1231,7 @@ public class OrderServices : IOrderServices
         if (order.RemainingPrice == 0)
         {
            order.IsCashierOrderCompleted = true;
-           order.DateOfCashierOrderCompleted = DateTime.UtcNow;
+           order.DateOfCashierOrderCompleted = DateTime.Now;
         }
 
         _context.Orders.Update(order);
@@ -1281,7 +1281,7 @@ public class OrderServices : IOrderServices
 
         var couponDto = _mapper.Map<CouponDto>(coupon);
 
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
         if (couponDto.ExpiryDate < now || couponDto.UsageLimit <= couponDto.UsageCount || !couponDto.IsActive)
         {
             return (0,false,false,

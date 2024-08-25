@@ -12,7 +12,7 @@ namespace Deli.DATA.DTOs
         [BindNever]
         public Guid? UserId { get; set; }
         
-        public DateTime? OrderDate { get; set; } = DateTime.UtcNow;
+        public DateTime? OrderDate { get; set; } = DateTime.Now;
         public string? Note { get; set; }
         //[Required] public List<OrderItemForm> ItemId { get; set; }
         

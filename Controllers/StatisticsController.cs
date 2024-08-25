@@ -20,7 +20,7 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
 {
     var dto = new StatisticsDto();
 
-    var now = DateTime.UtcNow;
+    var now = DateTime.Now;
     DateTime startDate;
     DateTime endDate;
 
