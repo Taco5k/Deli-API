@@ -17,11 +17,11 @@ namespace Deli.Services;
 
 public interface IOrderServices
 {
-    Task<(Order? order, string? error)> Create(OrderForm form, string language);
+    Task<(OrderDto? order, string? error)> Create(OrderForm form, string language);
     
     Task<(List<OrderDto> orders, int? totalCount, string? error)> GetAll(OrderFilter filter,Guid userId, string language);
     
-    Task<(OrderDto? order, string? error)> GetById(Guid id, string language);
+    Task<(OrderDto order, string? error)> GetById(Guid id, string language);
 
     Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId,
         string language);
@@ -36,7 +36,7 @@ public interface IOrderServices
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
     
 
-    Task<(Order? order, string? error)> Delete(Guid id, string language);
+    Task<(OrderDto? order, string? error)> Delete(Guid id, string language);
     Task<(List<OrderDto>order ,int? totalCount, string? error)> GetMyOrders(MyOrderFilter filter,Guid userId, string language);
     Task<OrderStatisticsDto> GetOrderStatistics(OrderStatisticsFilter filter, string language);
     Task<FinancialReport> CreateFinancialReport();
@@ -145,7 +145,7 @@ public class OrderServices : IOrderServices
     }
 
 
-    public async Task<(Order? order, string? error)> Create(OrderForm form, string language)
+    public async Task<(OrderDto? order, string? error)> Create(OrderForm form, string language)
     {
         var address = await _repositoryWrapper.Address.Get(x => x.Id == form.AddressId);
         if (address == null)
@@ -317,7 +317,8 @@ public class OrderServices : IOrderServices
         }
         await _repositoryWrapper.Cart.Delete(cart.Id);
 
-        return (order, null);
+        return (_mapper.Map<OrderDto>(order), null);
+        
     }
     public async Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId, string language)
     {
@@ -805,7 +806,7 @@ public class OrderServices : IOrderServices
 
     }
 
-    public async Task<(Order? order, string? error)> Delete(Guid id, string language)
+    public async Task<(OrderDto? order, string? error)> Delete(Guid id, string language)
     {
         var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
         if (order == null)
@@ -816,7 +817,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in deleting order", "خطأ في حذف الطلب",
                     language));
-        return (order, null);
+        return (_mapper.Map<OrderDto>(order), null);
     }
 
     public async Task<(List<OrderDto> order, int? totalCount, string?error)> GetMyOrders(MyOrderFilter filter,
