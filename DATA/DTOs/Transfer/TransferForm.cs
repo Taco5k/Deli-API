@@ -9,5 +9,6 @@ namespace Deli.DATA.DTOs
        public Guid? ToInventoryId { get; set; }
         public Priority Priority { get; set; }
         public string? Note { get; set; }
+        public Guid? OrderId { get; set; }
     }
 }

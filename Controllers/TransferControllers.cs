@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Services;
+using Tweetinvi.Models;
 
 namespace Deli.Controllers
 {
@@ -58,6 +59,10 @@ namespace Deli.Controllers
                     return BadRequest(new { error = "Invalid state" });
             }
         }
+        [HttpPut("TransferOrder/{orderId}/{toInventoryId}")]
+        public async Task<ActionResult<OrderDto>> TransferOrder(Guid orderId,Guid toInventoryId)
+        => Ok(await _transferServices.TransferOrder(orderId,toInventoryId,Language));
+        
     }
 
 

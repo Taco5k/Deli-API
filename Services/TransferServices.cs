@@ -20,6 +20,8 @@ Task<(TransferDto? transfer, string? error)> RejectTransfer(Guid id , string lan
 Task<(TransferDto? transfer, string? error)> CancelTransfer(Guid id , string lang, Guid userId);
 Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id , string lang, Guid userId,Guid DeliveryGuyId); // Only FromInventory Manager can deliver the transfer
 Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id , string lang, Guid userId); // Only ToInventory Manager can complete the transfer
+Task<(OrderDto? order, string? error)> TransferOrder(Guid orderId,  Guid toInventoryId, string lang);
+
 
 
 }
@@ -46,6 +48,18 @@ public class TransferServices : ITransferServices
         if (user == null)
         {
             return (null, "User not found");
+        }
+        if(transferForm.OrderId!=null)
+        {
+            var order = await _repositoryWrapper.Order.Get(o => o.Id == transferForm.OrderId);
+            if (order == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("OrderNotFound", "الطلب غير موجود", lang));
+            }
+            if(order.InventoryId!=user.InventoryId)
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("OrderNotInUserInventory", "الطلب ليس في مخزنك", lang));
         }
 
       
@@ -388,6 +402,26 @@ public class TransferServices : ITransferServices
         }
 
         return (_mapper.Map<TransferDto>(result), null);
+    }
+    public async Task<(OrderDto? order, string? error)> TransferOrder(Guid orderId, Guid toInventoryId, string lang)
+    {
+        var order = await _repositoryWrapper.Order.Get(o => o.Id == orderId);
+        if (order == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", lang));
+        }
+       
+        order.InventoryId = toInventoryId;
+        var result = await _repositoryWrapper.Order.Update(order);
+        if (result == null)
+        {
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Failed to update Order",
+                    "حصل خطا في تحديث الطلب", lang));
+        }
+        return (_mapper.Map<OrderDto>(result), null);
+        
     }
 }
     
