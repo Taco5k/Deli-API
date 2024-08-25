@@ -36,6 +36,9 @@ namespace Deli.Controllers{
         [HttpPost("/api/SendEmailToAllSubscribedUsers")]
         public async Task<ActionResult> SendEmailToSubscribedToNewsUsers(string subject, string body) =>
             Ok(await _userService.SendEmailToAllSubscribedUsers(subject, body, Language)); 
+        [HttpPost("/api/SendEmailToAllUsers")]
+        public async Task<ActionResult> SendEmailToAllUsers(string subject, string body) =>
+            Ok(await _userService.SendEmailToAllUsers(subject, body, Language));
         [AllowAnonymous]
         [HttpPost("login-facebook")]
         public async Task<IActionResult> LoginWithFacebook(FacebookLoginDto facebookLoginDto)

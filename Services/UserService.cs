@@ -35,6 +35,7 @@ namespace Deli.Services
         
         
         Task<(UserDto? user, string? error)> LoginWithFacebook(string facebookId, string accessToken, string language);
+        Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllUsers( string subject, string body,string language);
         
 
     }
@@ -337,6 +338,22 @@ namespace Deli.Services
                 NumOfUsersSentTo = newsSubscribedUsers.totalCount,
             }, null);
         }
+       public async Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllUsers( string subject, string body,string language)
+       {
+           var users = await _repositoryWrapper.User.GetAll();
+           if (users.totalCount == 0) return (null, ErrorResponseException.GenerateLocalizedResponse("No subscribed users", "لا يوجد مستخدمين مشتركين", language));
+           var emailService = new EmailService();
+           foreach (var user in users.data)
+           {
+               await emailService.SendEmail(user.Email, subject, body);
+           }
+           return( new EmailSendingResultDto
+           {
+               Subject = subject,
+               Body = body,
+               NumOfUsersSentTo = users.totalCount,
+           }, null);
+       }
       
 
 
