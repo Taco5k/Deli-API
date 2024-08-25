@@ -189,7 +189,7 @@ public class TransferServices : ITransferServices
                 ErrorResponseException.GenerateLocalizedResponse("Transfer not found", "المناقلة غير موجودة", lang));
         }
 
-        if (transfer.Status != TransferStatus.Pending)
+        if (transfer.Status != TransferStatus.Pending && transfer.Status != TransferStatus.Approved)
         {
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Transfer not pending",
