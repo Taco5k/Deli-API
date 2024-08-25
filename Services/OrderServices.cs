@@ -1117,7 +1117,7 @@ public class OrderServices : IOrderServices
         if (form.discount != null)
         {
             if(form.IsPercentage)
-                totalPrice -= totalPrice = ((100 -(decimal) form.discount) / 100) * totalPrice;
+                totalPrice =   ((100 -(decimal) form.discount) / 100) * totalPrice;
             else totalPrice -= (decimal)form.discount;
             
         }
