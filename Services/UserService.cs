@@ -402,12 +402,16 @@ namespace Deli.Services
             }
             var user = await _repositoryWrapper.User.Get(u => u.Email == userInfo.Email);
             if (user == null)
-            {
+            {   
+                var Role = await _repositoryWrapper.Role.Get(r => r.Name == "User");
                 user = new AppUser
                 {
                     Email = userInfo.Email,
                     FullName = userInfo.FullName,
                     Image = userInfo.PictureUrl,
+                    OTPrequired = false,
+                    IsUser = true,
+                    RoleId = Role.Id,
                 };
                 await _repositoryWrapper.User.CreateUser(user);
             }
