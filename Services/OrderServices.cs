@@ -416,14 +416,14 @@ public class OrderServices : IOrderServices
         return (orders.data, orders.totalCount, null);
     }
 
-    public async Task<(OrderDto? order, string? error)> GetById(Guid id, string language)
+    public async Task<(OrderDto? order, string? error)> GetById(Guid id, string language) //todo fix 
     {
-        var orders = await _repositoryWrapper.Order.GetAll<OrderDto>(x => x.Id == id);
-        if (orders.data == null)
+        var order = await _repositoryWrapper.Order.Get<OrderDto>(x => x.Id == id);
+        if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        foreach (var order in orders.data)
-        {
+      
+        
             foreach (var orderitemdto in order.OrderItemDto)
             {
                 var orderitem = await _repositoryWrapper.OrderItem.Get(x => x.Id == orderitemdto.Id);
@@ -440,9 +440,9 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
                 }
             }
-        }
 
-        var resault = orders.data.FirstOrDefault();
+
+            var resault = order;
         State state = new State();
         var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == resault.GovernorateId);
         var address = await _repositoryWrapper.Address.Get(x => x.Id == resault.AddressId, i => i.Include(s => s.State));
