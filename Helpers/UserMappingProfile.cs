@@ -389,9 +389,6 @@ CreateMap<CategoryForm,Category>();
 CreateMap<CategoryUpdate,Category>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Item, ItemDto>()
     .ForMember(dest => dest.MainImage, opt => opt.MapFrom(src => Utils.Util.Url + src.MainImage))
-    .ForMember(dist => dist.imaages,
-        opt => opt.MapFrom(src =>
-            src.imaages == null ? new string[0] : ImageListConfig(src.imaages.ToList()).ToArray()))
     //.ForMember(dist => dist.InventoryName, opt => opt.MapFrom(src => src.Inventory!.Name))
     .ForMember(dist => dist.Tags, opt => opt.MapFrom(src => src.ItemTags.Select(tag => tag.Tag.Name).ToList()))
     .ForMember(dest=>dest.EnName,
