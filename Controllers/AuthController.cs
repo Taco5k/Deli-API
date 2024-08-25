@@ -1,6 +1,7 @@
 
 using Deli.Controllers;
 using Deli.DATA;
+using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.User;
 using Deli.Helpers;
 using Deli.Services;
@@ -34,28 +35,18 @@ namespace Deli.Controllers{
         public async Task<ActionResult> UnSubscribeToNews(string email) => Ok(await _userService.UnSubscribeToNews(Id,email,Language));
         
         [HttpPost("/api/SendEmailToAllSubscribedUsers")]
-        public async Task<ActionResult> SendEmailToSubscribedToNewsUsers(string subject, string body) =>
-            Ok(await _userService.SendEmailToAllSubscribedUsers(subject, body, Language)); 
+        public async Task<ActionResult> SendEmailToSubscribedToNewsUsers([FromBody] SendEmailForm email) =>
+            Ok(await _userService.SendEmailToAllSubscribedUsers(email.Subject, email.Body, Language)); 
         [HttpPost("/api/SendEmailToAllUsers")]
-        public async Task<ActionResult> SendEmailToAllUsers(string subject, string body) =>
-            Ok(await _userService.SendEmailToAllUsers(subject, body, Language));
-        [AllowAnonymous]
-        [HttpPost("login-facebook")]
-        public async Task<IActionResult> LoginWithFacebook(FacebookLoginDto facebookLoginDto)
-        {
-            var (user, error) = await _userService.LoginWithFacebook(facebookLoginDto.FacebookId, facebookLoginDto.AccessToken, "en");
-            if (error != null)
-            {
-                return BadRequest(error);
-            }
-            return Ok(user);
-        }
+        public async Task<ActionResult> SendEmailToAllUsers([FromBody] SendEmailForm email) =>
+            Ok(await _userService.SendEmailToAllUsers(email.Subject, email.Body, Language));
+
         [AllowAnonymous]
         [HttpPost("OTPverification")]
         public async Task<ActionResult> OTPverification(string email, string otp) =>
             Ok(await _userService.OTPverification(email, otp,Language));
         [AllowAnonymous]
-        [HttpPost("SignInWithGoogle")]
+        [HttpPost("SignInWithGoogle/{idToken}")]
         public async Task<ActionResult> SignInWithGoogle(string idToken) =>
             Ok(await _userService.SignInWithGoogle(idToken,Language));
     }
