@@ -66,46 +66,62 @@ public class ExcelServices : IExcelServices
                 
             }
         }
-        public async Task<(string file,string? error)> ExportItemsToExcel(Guid userId)
+       public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId)
+{
+    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, new ItemFilter(), "en");
+    var items = _mapper.Map<List<ExcelItemDto>>(itemsDto);
+    string fileName = $"Items_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+    string attachmentsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Attachments");
+
+    if (!Directory.Exists(attachmentsDir))
+    {
+        Directory.CreateDirectory(attachmentsDir);
+    }
+
+    string filePath = Path.Combine(attachmentsDir, fileName);
+    using (var package = new ExcelPackage())
+    {
+        var worksheet = package.Workbook.Worksheets.Add("Items");
+
+        // Set column widths
+        worksheet.Column(1).Width = 35; // EnName
+        worksheet.Column(2).Width = 35; // ArName
+        worksheet.Column(3).Width = 20; // RefNumber
+        worksheet.Column(4).Width = 10; // TimesSold
+        worksheet.Column(5).Width = 10; // Price
+        worksheet.Column(6).Width = 10; // Quantity
+
+        // Write headers
+        worksheet.Cells[1, 1].Value = "EnName";
+        worksheet.Cells[1, 2].Value = "ArName";
+        worksheet.Cells[1, 3].Value = "RefNumber";
+        worksheet.Cells[1, 4].Value = "TimesSold";
+        worksheet.Cells[1, 5].Value = "Price";
+        worksheet.Cells[1, 6].Value = "Quantity";
+
+        // Write data
+        for (int i = 0; i < items.Count; i++)
         {
-            var (itemsDto, totalCount,error) = await _itemServices.GetAll(userId, new ItemFilter(),"en");
-            var items= _mapper.Map<List<ExcelItemDto>>(itemsDto);
-            string fileName = $"Items_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-            string filePath = Path.Combine(_env.WebRootPath, fileName);
-            using (var package = new ExcelPackage())
-            {
-                var worksheet = package.Workbook.Worksheets.Add("Items");
+            var item = items[i];
 
-                // Write headers
-                worksheet.Cells[1, 1].Value = "EnName";
-                worksheet.Cells[1, 2].Value = "ArName";
-                worksheet.Cells[1, 3].Value = "RefNumber";
-                worksheet.Cells[1, 4].Value = "TimesSold";
-                worksheet.Cells[1, 5].Value = "Price";
-                worksheet.Cells[1, 6].Value = "Quantity";
-
-                // Write data
-                for (int i = 0; i < items.Count; i++)
-                {
-                    var item = items[i];
-
-                    worksheet.Cells[i + 2, 1].Value = item.EnName;
-                    worksheet.Cells[i + 2, 2].Value = item.ArName;
-                    worksheet.Cells[i + 2, 3].Value = item.RefNumber;
-                    worksheet.Cells[i + 2, 4].Value = item.TimesSold;
-                    worksheet.Cells[i + 2, 5].Value = item.Price;
-                    worksheet.Cells[i + 2, 6].Value = item.Quantity;
-                }
-
-                // Save to file
-                using (var stream = File.Create(filePath))
-                {
-                    await package.SaveAsAsync(stream);
-                    return (fileName, null);
-                }
-            }
-           
+            worksheet.Cells[i + 2, 1].Value = item.EnName;
+            worksheet.Cells[i + 2, 2].Value = item.ArName;
+            worksheet.Cells[i + 2, 3].Value = item.RefNumber;
+            worksheet.Cells[i + 2, 4].Value = item.TimesSold;
+            worksheet.Cells[i + 2, 5].Value = item.Price;
+            worksheet.Cells[i + 2, 6].Value = item.Quantity;
         }
+
+        // Save to file
+        using (var stream = File.Create(filePath))
+        {
+            await package.SaveAsAsync(stream);
+        }
+    }
+
+    string relativeFilePath = Path.Combine("Attachments", fileName);
+    return (relativeFilePath, null);
+}
         
         
     

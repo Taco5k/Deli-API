@@ -20,7 +20,7 @@ public class ExcelController : BaseController
     [HttpGet]
     public async Task<ActionResult> ExportItemsToExcel()
     {
-        await _excelServices.ExportItemsToExcel(Id);
-        return Ok();
+       
+        return Ok( await _excelServices.ExportItemsToExcel(Id));
     }
 }
