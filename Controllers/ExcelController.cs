@@ -1,8 +1,9 @@
-﻿using Deli.Services;
+﻿using Deli.Helpers;
+using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
-
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 public class ExcelController : BaseController
 {
     private readonly IExcelServices _excelServices;

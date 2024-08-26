@@ -31,8 +31,8 @@ namespace Deli.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<RoleDto>> Delete(Guid id) => Ok(await _roleService.Delete(id));
         
-        [HttpPost("{id}/permissions")]
-        public async Task<IActionResult> AddPermissionToRoleAsync(Guid id, AssignPermissionsDto permissions) => Ok(await _roleService.AddPermissionToRole(id, permissions));
+        [HttpPut("{id}/permissions")]
+        public async Task<IActionResult> AddPermissionToRoleAsync(Guid id, AddPermissionToRoleDto permissions) => Ok(await _roleService.AddPermissionToRole(id, permissions));
         
     }
 }

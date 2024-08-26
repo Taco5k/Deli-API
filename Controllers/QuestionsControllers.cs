@@ -9,6 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class QuestionsController : BaseController
     {
         private readonly IContactUsServices _contactUsServices;
@@ -18,7 +19,7 @@ namespace Deli.Controllers
             _contactUsServices = contactUsServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<QuestionsDto>>> GetAll([FromQuery] QuestionsFilter filter) => Ok(await _contactUsServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 

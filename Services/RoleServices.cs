@@ -22,9 +22,9 @@ namespace Deli.Services
 
         Task<(RoleDto? roleDto, string? error)> Delete(Guid id);
 
-        Task<(AllPermissionsDto? permissionsDto, string? error)> MyPermissions(Guid userId);
+        Task<(MyAllPermissionsDto? permissionsDto, string? error)> MyPermissions(Guid userId);
 
-        Task<(string? role, string? error)> AddPermissionToRole(Guid roleId, AssignPermissionsDto permissions);
+        Task<(string? role, string? error)> AddPermissionToRole(Guid roleId, AddPermissionToRoleDto permissions);
 
         Task<(AllPermissionsDto? permissionDtos, string? error)> GetAllPermissions(PermissionsFilter filter);
     }
@@ -76,6 +76,10 @@ namespace Deli.Services
             {
                 return (null, "Role not found");
             }
+            if(roleEntity.Name == "Super Admin" || roleEntity.Name == "User")
+            {
+                return (null, "You can't edit this role's name");
+            }
 
             roleEntity.Name = role.Name;
             var response = await _repositoryWrapper.Role.Update(roleEntity);
@@ -104,7 +108,7 @@ namespace Deli.Services
             return (_mapper.Map<RoleDto>(response), null);
         }
 
-        public async Task<(AllPermissionsDto? permissionsDto, string? error)> MyPermissions(Guid userId)
+        public async Task<(MyAllPermissionsDto? permissionsDto, string? error)> MyPermissions(Guid userId)
         {
             var user = await _repositoryWrapper.User.Get(x => x.Id == userId,
                 i => i.Include(r => r.Role).ThenInclude(rp => rp.RolePermissions).ThenInclude(p => p.Permission));
@@ -115,30 +119,30 @@ namespace Deli.Services
 
             var permissions = user.Role.RolePermissions.Select(p => p.Permission).ToList();
 
-            // group permissions by subject
-
-            var groupedPermissions = permissions
-                .GroupBy(p => p.Subject)
-                .Select(group => new PermissionDto
-                {
-                    Subject = group.Key,
-                    Actions = group.Select((p, index) => new ActionDetailDto
-                    {
-                        Id = p.Id, // Or any other logic to assign Id
-                        Action = p.Action,
-                    }).ToList()
-                }).ToList();
-
-            AllPermissionsDto allPermissionsDto = new AllPermissionsDto
+            // Create a list of Pdto containing all permissions
+            var allPermissions = permissions.Select(p => new Pdto
             {
-                Data = groupedPermissions
+                Id = p.Id,
+                Action = $"{p.Subject}-{p.Action}"
+            }).ToList();
+
+            MyAllPermissionsDto allPermissionsDto = new MyAllPermissionsDto
+            {
+                Data = new List<MyPermissionDto>
+                {
+                    new MyPermissionDto
+                    {
+                        Subject = "AllPermissions",
+                        Actions = allPermissions
+                    }
+                }
             };
 
             return (allPermissionsDto, null);
         }
 
         public async Task<(string? role, string? error)> AddPermissionToRole(Guid roleId,
-            AssignPermissionsDto assignPermissions)
+            AddPermissionToRoleDto assignPermissions)
         {
             var role = await _repositoryWrapper.Role.Get(x => x.Id == roleId, k => k.Include(p => p.RolePermissions));
             if (role == null)

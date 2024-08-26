@@ -114,7 +114,7 @@ namespace Deli.Migrations
                     b.Property<bool>("IsSubbedToNews")
                         .HasColumnType("boolean");
 
-                    b.Property<bool?>("IsUser")
+                    b.Property<bool>("IsUser")
                         .HasColumnType("boolean");
 
                     b.Property<string>("OTP")

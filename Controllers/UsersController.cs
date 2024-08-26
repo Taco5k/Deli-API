@@ -13,8 +13,7 @@ using Deli.Utils;
 using Tweetinvi.Models;
 
 namespace Deli.Controllers;
-//[Authorize(Roles = "Admin")]
-//[ServiceFilter(typeof(AuthorizeActionFilter))]
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 
 public class UsersController : BaseController{
     private readonly IUserService _userService;
@@ -24,7 +23,7 @@ public class UsersController : BaseController{
     {
         _userService = userService;
     }
-
+    [AllowAnonymous]
     [HttpGet("/api/Users/{id}")]
     public async Task<ActionResult> GetById(Guid id) => OkObject(await _userService.GetUserById(id,Language));
 
@@ -35,15 +34,14 @@ public class UsersController : BaseController{
     [HttpDelete("/api/Users/{id}")]
     public async Task<ActionResult> Delete(Guid id) => Ok(await _userService.DeleteUser(id,Language));
 
-
+    [AllowAnonymous]
     [HttpGet("/api/Users")]
     public async Task<ActionResult<Respons<UserDto>>> GetAll([FromQuery] UserFilter filter) =>
         Ok(await _userService.GetAll(filter,Language), filter.PageNumber, filter.PageSize);
    // [HttpPost("AddAddressToUser/{addressId}")]
    // public async Task<ActionResult> AddAddressToUser( Guid addressId) =>
      //   Ok(await _userService.AddAddressToUser(Id, addressId,Language));
- 
-    [Authorize]
+     
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
     [HttpPost("sendNotification")]

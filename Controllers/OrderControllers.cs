@@ -26,8 +26,7 @@ namespace Deli.Controllers
         
         [HttpGet("{id}")]
         public async Task<ActionResult<OrderDto>> GetById(Guid id) => Ok(await _orderServices.GetById(id,Language));
-
-        [Authorize]
+        
         [HttpPost]
         public async Task<ActionResult<Order>> Create([FromBody] OrderForm form)
         {
