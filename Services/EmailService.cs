@@ -266,5 +266,52 @@ public async Task<bool> SendEmailForAcceptedOrder(string toEmail, Order order, s
     await SendEmail(toEmail, subject, emailBody);
     return true;
 }
+public async Task<bool> SendPasswordResetEmailWithOTP(string toEmail, string fullName, string otpCode)
+{
+    var appSettings = await _repositoryWrapper.Appsettings.GetAll();
+    var appsetting = appSettings.data.FirstOrDefault();
+    var subject = "Password Reset Request";
+
+    var emailBody = $@"
+    <html>
+    <body style='font-family: Arial, sans-serif;'>
+        <div style='direction: rtl; text-align: right;'>
+            <p>مرحباً {fullName}،</p>
+            <p>لقد تلقينا طلبًا لإعادة تعيين كلمة المرور الخاصة بك في Deli.</p>
+            <p><strong>رمز التحقق (OTP) الخاص بك هو:</strong> {otpCode}</p>
+            <p>يرجى إدخال هذا الرمز في التطبيق لإعادة تعيين كلمة المرور الخاصة بك.</p>
+            
+            <p>إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد الإلكتروني.</p>
+
+            <p>إذا كان لديك أي استفسار، يمكنك مراسلتنا عبر البريد الإلكتروني 
+            <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
+            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+
+            <p>شكراً لك،<br />Deli</p>
+        </div>
+
+        <hr />
+
+        <div style='direction: ltr; text-align: left;'>
+            <p>Hello {fullName},</p>
+            <p>We received a request to reset your password at Deli.</p>
+            <p><strong>Your One-Time Password (OTP) is:</strong> {otpCode}</p>
+            <p>Please enter this code in the app to reset your password.</p>
+
+            <p>If you did not request a password reset, you can safely ignore this email.</p>
+
+            <p>If you have any questions, feel free to contact us at 
+            <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
+            or call us at {appsetting.DeliPhoneNumber}.</p>
+
+            <p>Thank you,<br />Deli</p>
+        </div>
+    </body>
+    </html>
+    ";
+
+    await SendEmail(toEmail, subject, emailBody);
+    return true;
+}
 
 }

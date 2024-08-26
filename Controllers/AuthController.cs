@@ -3,6 +3,7 @@ using Deli.Controllers;
 using Deli.DATA;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.User;
+using Deli.DATA.User;
 using Deli.Helpers;
 using Deli.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -49,5 +50,20 @@ namespace Deli.Controllers{
         [HttpPost("SignInWithGoogle/{idToken}")]
         public async Task<ActionResult> SignInWithGoogle(string idToken) =>
             Ok(await _userService.SignInWithGoogle(idToken,Language));
+        [AllowAnonymous]
+        [HttpPost("RequestPasswordReset/{Email}")]
+        public async Task<ActionResult> RequestPasswordReset(string Email) =>
+            Ok(await _userService.RequestResetPassword(Email,Language));
+        
+        [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
+        public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
+            Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
+        [Authorize]
+        [HttpPut("UpdatePassword")]
+        [ProducesResponseType(200)]
+        public async Task<ActionResult<UserDto>> UpdatePassword([FromBody] UpdatePasswordForm form)
+        {
+            return Ok(await _userService.UpdatePassword(form, Id,Language));
+        }
     }
 }

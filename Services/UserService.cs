@@ -32,10 +32,10 @@ namespace Deli.Services
         Task<(NewsSubscribedUser? newssubscribeduser, string? error)> UnSubscribeToNews(Guid userId,string email, string language);
         Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language);
         Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language);
-        
-        
-        Task<(UserDto? user, string? error)> LoginWithFacebook(string facebookId, string accessToken, string language);
         Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllUsers( string subject, string body,string language);
+        Task<(object obj,string? error)> RequestResetPassword(string email, string language);
+        Task<(UserDto user, string error)> ResetPassword(string email, string OTP, string newPassword, string language);
+        Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
         
 
     }
@@ -360,35 +360,54 @@ namespace Deli.Services
 
 
 
-        public string? GenerateOTP() //ToDo : Implement OTP
+        public string? GenerateOTP() 
         {
-            // var otp = new Random().Next(10000, 99999).ToString();
-            var otp = "11111";
+             var otp = new Random().Next(10000, 99999).ToString();
+            
 
             return otp;
         }
         
-        public async Task<(UserDto? user, string? error)> LoginWithFacebook(string facebookId, string accessToken, string language)
+        public async Task<(object obj,string? error)> RequestResetPassword(string email, string language)
         {
-            var user = await _repositoryWrapper.User.Get(u => u.FacebookId == facebookId);
+            var user = await _repositoryWrapper.User.Get(e => e.Email == email);
+            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+            user.ResetPasswordToken = GenerateOTP();
+            await _emailService.SendPasswordResetEmailWithOTP(user.Email,user.FullName , user.ResetPasswordToken);
+            await _repositoryWrapper.User.Update(user, user.Id);
+            return ( new{ Message=ErrorResponseException.GenerateLocalizedResponse("OTP sent successfully", "تم إرسال الرمز بنجاح", language)}, null);
+        }
+        public async Task<(UserDto user, string error)> ResetPassword(string email, string OTP, string newPassword, string language)
+        {
+            var user = await _repositoryWrapper.User.Get(e => e.Email == email);
+            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+            
+            if (user.ResetPasswordToken != OTP) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is incorrect", "الرمز غير صحيح", language));
+            user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            user.ResetPasswordToken = null;
+            await _repositoryWrapper.User.Update(user, user.Id);
+            return (_mapper.Map<UserDto>(user), null);
+        }
+        public async Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language)
+        {
+            var user = await _repositoryWrapper.User.Get(e => e.Id == UserId);
             if (user == null)
             {
-                user = new AppUser
-                {
-                    FacebookId = facebookId,
-                    FacebookAccessToken = accessToken,
-                };
-                await _repositoryWrapper.User.CreateUser(user);
-            }
-            else if (user.FacebookAccessToken != accessToken)
-            {
-                user.FacebookAccessToken = accessToken;
-                await _repositoryWrapper.User.UpdateUser(user);
+                return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", Language));
             }
 
-            var userDto = _mapper.Map<UserDto>(user);
-            userDto.Token = _tokenService.CreateToken(user);
-            return (userDto, null);
+            if (!BCrypt.Net.BCrypt.Verify(form.OldPassword, user.Password))
+            {
+                return (null, ErrorResponseException.GenerateLocalizedResponse("Old password is incorrect", "الرقم السري القديم غير صحيح", Language));
+            }
+
+            var hashedNewPassword = BCrypt.Net.BCrypt.HashPassword(form.NewPassword);
+
+            user.Password = hashedNewPassword;
+            await _repositoryWrapper.User.Update(user, user.Id);
+
+            var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
+            return (dto, null);
         }
 
         public async Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language)

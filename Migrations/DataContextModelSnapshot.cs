@@ -129,6 +129,9 @@ namespace Deli.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
+                    b.Property<string>("ResetPasswordToken")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("RoleId")
                         .HasColumnType("uuid");
 

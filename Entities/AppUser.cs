@@ -31,6 +31,7 @@ namespace Deli.Entities
         public bool? IsUser { get; set; }
         
         public string? OTP { get; set; }
+        public string? ResetPasswordToken { get; set; }
         public bool OTPrequired { get; set; } = true;
 
 
