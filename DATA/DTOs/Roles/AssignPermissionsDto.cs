@@ -4,6 +4,12 @@ namespace Deli.DATA.DTOs.Roles
     {
         public List<Guid> Permissions { get; set; }
     }
+
+    public class AddPermissionToRoleDto
+    {
+        public List<Guid> Permissions { get; set; }
+        
+    }
     
     
     public class MyPermissionsListDto : BaseDto<Guid>

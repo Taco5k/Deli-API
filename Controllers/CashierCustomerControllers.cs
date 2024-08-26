@@ -8,7 +8,8 @@ using Deli.Entities;
 using Deli.Services;
 
 namespace Deli.Controllers
-{
+{   
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class CashierCustomersController : BaseController
     {
         private readonly ICashierCustomerServices _cashiercustomerServices;

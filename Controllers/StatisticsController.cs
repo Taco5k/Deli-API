@@ -1,10 +1,11 @@
 using Deli.DATA;
 using Deli.Entities;
+using Deli.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Deli.Controllers;
-
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 public class StatisticsController : BaseController
 {
     private readonly DataContext _dataContext;

@@ -9,6 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class AddresssController : BaseController
     {
         private readonly IAddressServices _addressServices;

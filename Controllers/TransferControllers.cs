@@ -9,7 +9,7 @@ using Deli.Services;
 using Tweetinvi.Models;
 
 namespace Deli.Controllers
-{
+{[ServiceFilter(typeof(AuthorizeActionFilter))]
     public class TransfersController : BaseController
     {
         private readonly ITransferServices _transferServices;

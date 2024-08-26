@@ -8,7 +8,7 @@ using Deli.Entities;
 using Deli.Services;
 
 namespace Deli.Controllers
-{
+{ [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class TestmonialsController : BaseController
     {
         private readonly ITestmonialsServices _testmonialsServices;
@@ -18,9 +18,10 @@ namespace Deli.Controllers
             _testmonialsServices = testmonialsServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<TestmonialsDto>>> GetAll([FromQuery] TestmonialsFilter filter) => Ok(await _testmonialsServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<TestmonialsDto>> GetById([FromQuery] Guid id) => Ok(await _testmonialsServices.GetById(id,Language));
 

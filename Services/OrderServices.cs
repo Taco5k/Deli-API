@@ -716,11 +716,11 @@ public class OrderServices : IOrderServices
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
+        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         foreach (var orderCar in orderCars.data)
         {
 
-            if (order.UserId != userId &&user.Role.Name != "Super Admin") //todo check if user is admin
+            if (order.UserId != userId && user.IsUser) 
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));

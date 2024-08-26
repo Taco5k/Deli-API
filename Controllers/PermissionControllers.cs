@@ -33,7 +33,7 @@ namespace Deli.Controllers{
         private string GetCrudType(ControllerActionDescriptor descriptor) {
             return descriptor.ActionName.ToKebabCase();
         }
-
+        
         [HttpGet("my-permissions")]
         public async Task<ActionResult<AllPermissionsDto>> MyPermissions() => Ok(await _roleService.MyPermissions(Id));
     }

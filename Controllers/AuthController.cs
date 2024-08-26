@@ -29,7 +29,7 @@ namespace Deli.Controllers{
         [AllowAnonymous]
         [HttpPost("/api/Login")]
         public async Task<ActionResult> Login(LoginForm loginForm) => Ok(await _userService.Login(loginForm, Language));
-        
+        [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
         public async Task<ActionResult> SubscribeToNews(string email) => Ok(await _userService.SubscribeToNews(Id,email,Language));
         [HttpPost("/api/UnSubscribeToNews{email}")]
@@ -58,7 +58,6 @@ namespace Deli.Controllers{
         [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
         public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
             Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
-        [Authorize]
         [HttpPut("UpdatePassword")]
         [ProducesResponseType(200)]
         public async Task<ActionResult<UserDto>> UpdatePassword([FromBody] UpdatePasswordForm form)

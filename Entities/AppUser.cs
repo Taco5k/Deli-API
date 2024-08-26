@@ -2,7 +2,6 @@ namespace Deli.Entities
 {
     public class AppUser : BaseEntity<Guid>
     {
-        public StaticRole StaticRole;
         public Role? Role { get; set; }
         public Guid? RoleId { get; set; }
         
@@ -28,7 +27,7 @@ namespace Deli.Entities
         public string? SubbedEmail { get; set; }
         
         public bool IsLocked { get; set; }=false;
-        public bool? IsUser { get; set; }
+        public bool IsUser { get; set; }=true;
         
         public string? OTP { get; set; }
         public string? ResetPasswordToken { get; set; }

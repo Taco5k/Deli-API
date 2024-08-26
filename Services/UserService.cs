@@ -79,9 +79,6 @@ namespace Deli.Services
                     ErrorResponseException.GenerateLocalizedResponse("OTP required",
                         "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
-
-            var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
-            var TokenDto = _mapper.Map<UserDto>(user);
             userDto.Token = _tokenService.CreateToken(user);
             return (userDto, null);
         }
@@ -272,7 +269,6 @@ namespace Deli.Services
                 user.OTPrequired = false;
                 user = await _repositoryWrapper.User.Update(user, user.Id);
                 var userdto = _mapper.Map<UserDto>(user);
-                var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
                 userdto.Token = _tokenService.CreateToken(user);
                 var appsettings = await _repositoryWrapper.Appsettings.GetAll();
                 var appsetting=appsettings.data.FirstOrDefault();
@@ -429,6 +425,7 @@ namespace Deli.Services
                     Image = userInfo.PictureUrl,
                     OTPrequired = false,
                     IsUser = true,
+                    
                     RoleId = Role.Id,
                 };
                 await _repositoryWrapper.User.CreateUser(user);

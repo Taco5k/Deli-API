@@ -8,7 +8,7 @@ using Deli.Entities;
 using Deli.Services;
 
 namespace Deli.Controllers
-{
+{[ServiceFilter(typeof(AuthorizeActionFilter))]
     public class StatesController : BaseController
     {
         private readonly IStateServices _stateServices;
@@ -18,7 +18,7 @@ namespace Deli.Controllers
             _stateServices = stateServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<StateDto>>> GetAll([FromQuery] StateFilter filter) => Ok(await _stateServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 

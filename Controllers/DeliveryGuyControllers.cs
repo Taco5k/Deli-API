@@ -9,6 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class DeliveryGuysController : BaseController
     {
         private readonly IDeliveryGuyServices _deliveryguyServices;
