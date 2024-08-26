@@ -20,6 +20,7 @@ public class EmailService
         var smtpClient = new SmtpClient("smtp.gmail.com")
         {
             Port = 587,
+            //Credentials = new NetworkCredential("mailer@example.com", "REMOVED"),
             Credentials = new NetworkCredential("mailer@example.com", "REMOVED"),
             EnableSsl = true,
         };
@@ -59,7 +60,7 @@ public class EmailService
 
             <p>إذا كان لديك أي استفسار حول طلبك، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+             أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
 
             <p>شكراً لك،<br />Deli</p>
         </div>
@@ -105,7 +106,7 @@ public class EmailService
 
             <p>إذا كان لديك أي استفسار، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+             أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
 
             <p>شكراً لك،<br />Deli</p>
         </div>
@@ -148,7 +149,7 @@ public class EmailService
 
             <p>إذا كان لديك أي استفسار، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+             أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
 
             <p>شكراً لك،<br />Deli</p>
         </div>
@@ -190,7 +191,7 @@ public class EmailService
 
             <p>إذا كان لديك أي استفسار حول طلبك، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+             أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
 
             <p>شكراً لك،<br />Deli</p>
         </div>
@@ -236,7 +237,7 @@ public async Task<bool> SendEmailForAcceptedOrder(string toEmail, Order order, s
 
             <p>إذا كان لديك أي استفسار حول طلبك، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
+             أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
 
             <p>شكراً لك،<br />Deli</p>
         </div>
@@ -285,8 +286,7 @@ public async Task<bool> SendPasswordResetEmailWithOTP(string toEmail, string ful
 
             <p>إذا كان لديك أي استفسار، يمكنك مراسلتنا عبر البريد الإلكتروني 
             <a href='mailto:{appsetting.DeliEmail}'>{appsetting.DeliEmail}</a> 
-            أو الاتصال بنا على {appsetting.DeliPhoneNumber}.</p>
-
+   أو الاتصال بنا على <span style='unicode-bidi: bidi-override; direction: ltr;'>{appsetting.DeliPhoneNumber}</span>.</p>
             <p>شكراً لك،<br />Deli</p>
         </div>
 
