@@ -8,6 +8,7 @@ namespace Deli.Entities
         public Guid? UserId { get; set; }
         public Guid? AddressId { get; set; }
         public Address? Address { get; set; }
+        public string? AddressName { get; set; }
         
         public AppUser? User { get; set; }
         

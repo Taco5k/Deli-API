@@ -22,14 +22,17 @@ public class FeedBackServices : IFeedBackServices
 {
 private readonly IMapper _mapper;
 private readonly IRepositoryWrapper _repositoryWrapper;
+private readonly EmailService _emailService;
 
 public FeedBackServices(
     IMapper mapper ,
-    IRepositoryWrapper repositoryWrapper
+    IRepositoryWrapper repositoryWrapper,
+    EmailService emailService
     )
 {
     _mapper = mapper;
     _repositoryWrapper = repositoryWrapper;
+    _emailService = emailService;
 }
    
    
@@ -40,8 +43,7 @@ public async Task<(FeedBack? feedback, string? error)> Create(FeedBackForm feedb
 
     if (feedback != null)
     {
-        var emailService = new EmailService();
-        await emailService.SendEmail(feedback.Email, "Feedback Received", "We have received your feedback. Thank you!");
+        await _emailService.SendEmail(feedback.Email, "Feedback Received", "We have received your feedback. Thank you!");
     }
 
     return (feedback, null);

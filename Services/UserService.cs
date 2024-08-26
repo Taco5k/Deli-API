@@ -46,14 +46,16 @@ namespace Deli.Services
         private readonly IMapper _mapper;
         private readonly ITokenService _tokenService;
         private readonly GoogleTokenInfo _googleTokenInfo;
+        private readonly EmailService _emailService;
 
 
-        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService , GoogleTokenInfo googleServices)
+        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService , GoogleTokenInfo googleServices, EmailService emailService)
         {
             _repositoryWrapper = repositoryWrapper;
             _mapper = mapper;
             _tokenService = tokenService;
             _googleTokenInfo = googleServices;
+            _emailService = emailService;
         }
        
        
@@ -154,9 +156,9 @@ namespace Deli.Services
 
 
             await _repositoryWrapper.User.CreateUser(newUser);
-            var emailService = new EmailService();
+            
             if(language!="ar")
-                await emailService.SendEmail(newUser.Email, 
+                await _emailService.SendEmail(newUser.Email, 
                     "Your OTP for Deli Account Registration",
                     $"Dear {newUser.FullName},<br><br>Thank you for choosing Deli," +
                     " your trusted source for working equipment." +
@@ -168,7 +170,7 @@ namespace Deli.Services
                     ".<br>Best regards,<br>The Deli Team");
             else
             {
-                await emailService.SendEmail(newUser.Email, 
+                await _emailService.SendEmail(newUser.Email, 
                     "رمز التحقق لتسجيل حسابك في دلي",
                     $"<div style='direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif;'>" +
                     $"<p>عزيزي {newUser.FullName}،</p>" +
@@ -272,7 +274,6 @@ namespace Deli.Services
                 var userdto = _mapper.Map<UserDto>(user);
                 var role = await _repositoryWrapper.Role.Get(r => r.Id == user.RoleId);
                 userdto.Token = _tokenService.CreateToken(user);
-                var emailService = new EmailService();
                 var appsettings = await _repositoryWrapper.Appsettings.GetAll();
                 var appsetting=appsettings.data.FirstOrDefault();
                 string? subject;
@@ -288,7 +289,7 @@ namespace Deli.Services
                      body = appsetting.ArWelcomeEmailBody;
                 }
 
-                await emailService.SendEmail(user.Email, subject, body);
+                await _emailService.SendEmail(user.Email, subject, body);
                 return (userdto, null);
             }
 
@@ -329,10 +330,9 @@ namespace Deli.Services
         {
             var newsSubscribedUsers = await _repositoryWrapper.NewsSubscribedUser.GetAll();
             if (newsSubscribedUsers.totalCount == 0) return (null, ErrorResponseException.GenerateLocalizedResponse("No subscribed users", "لا يوجد مستخدمين مشتركين", language));
-            var emailService = new EmailService();
             foreach (var newsSubscribedUser in newsSubscribedUsers.data)
             {
-                await emailService.SendEmail(newsSubscribedUser.Email, subject, body);
+                await _emailService.SendEmail(newsSubscribedUser.Email, subject, body);
             }
             return( new EmailSendingResultDto
             {
@@ -345,10 +345,9 @@ namespace Deli.Services
        {
            var users = await _repositoryWrapper.User.GetAll();
            if (users.totalCount == 0) return (null, ErrorResponseException.GenerateLocalizedResponse("No subscribed users", "لا يوجد مستخدمين مشتركين", language));
-           var emailService = new EmailService();
            foreach (var user in users.data)
            {
-               await emailService.SendEmail(user.Email, subject, body);
+               await _emailService.SendEmail(user.Email, subject, body);
            }
            return( new EmailSendingResultDto
            {

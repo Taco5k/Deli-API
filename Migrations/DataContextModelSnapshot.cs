@@ -992,6 +992,9 @@ namespace Deli.Migrations
                     b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AddressName")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CashierCustomerId")
                         .HasColumnType("uuid");
 

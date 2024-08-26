@@ -54,6 +54,7 @@ services.AddScoped<ICartService,CartService>();
 services.AddScoped<IReviewServices, ReviewServices>();
 services.AddScoped<IFinancialReportService, FinancialReportService>();
 services.AddScoped<IHomepageServices, HomePageServices>();
+services.AddScoped<EmailService>();
 
 services.AddScoped<IFeedBackServices, FeedBackServices>();
 services.AddScoped<INewsServices, NewsServices>();
