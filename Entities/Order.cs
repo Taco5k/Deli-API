@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Deli.DATA.DTOs;
 using Newtonsoft.Json;
 
@@ -6,8 +7,10 @@ namespace Deli.Entities
     public class Order : BaseEntity<Guid>
     {
         public Guid? UserId { get; set; }
-        public Guid? AddressId { get; set; }
-        public Address? Address { get; set; }
+        
+        public Guid? AddId { get; set; }
+        public AddressDto? Address { get; set; }
+        
         public string? AddressName { get; set; }
         
         public AppUser? User { get; set; }

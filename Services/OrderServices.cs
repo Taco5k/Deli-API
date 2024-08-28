@@ -172,6 +172,8 @@ public class OrderServices : IOrderServices
         order.Email = user.Email;
         order.PhoneNumber = address.PhoneNumber;
         order.AddressName = address.Name;
+        order.Address=_mapper.Map<AddressDto>(address);
+        order.AddId = address.Id;
         
 
         try
@@ -382,7 +384,7 @@ public class OrderServices : IOrderServices
                  (filter.Note == null || x.Note.Contains(filter.Note)) &&
                  (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
                  (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
-                 (filter.AddressId == null || x.AddressId == filter.AddressId) &&
+                 (filter.AddressId == null || x.AddId == filter.AddressId) &&
                  (filter.Rating == null || x.Rating >= filter.Rating)) &&
                 (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId),
             filter.PageNumber, filter.PageSize);
@@ -774,7 +776,6 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var address = await _repositoryWrapper.Address.Get(x => x.Id == order.AddressId);
        
         
         await _emailService.SendEmailForRejectedOrder(order.Email, order,order.AddressName);
@@ -835,7 +836,7 @@ public class OrderServices : IOrderServices
             (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
             (filter.Note == null || x.Note.Contains(filter.Note)) &&
             (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
-            (filter.AddressId == null || x.AddressId == filter.AddressId) &&
+            (filter.AddressId == null || x.AddId == filter.AddressId) &&
             (filter.Rating == null || x.Rating >= filter.Rating));
         foreach (var order in orders.data)
         {
