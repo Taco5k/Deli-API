@@ -1,4 +1,4 @@
-#define USE_PROD_DB
+#define USE_PROD_DB_OFF
 
 using System;
 using System.Globalization;
