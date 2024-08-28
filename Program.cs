@@ -134,13 +134,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 
-// LinkedIn authentication configuration
-builder.Services.AddAuthentication()
-    .AddLinkedIn(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:LinkedIn:ClientId"];
-        options.ClientSecret = builder.Configuration["Authentication:LinkedIn:ClientSecret"];
-    });
+
 
 // Set the configuration globally
 ConfigurationProvider.Configuration = builder.Configuration;
