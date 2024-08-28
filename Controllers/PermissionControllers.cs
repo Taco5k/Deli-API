@@ -1,6 +1,7 @@
 using Deli.DATA.DTOs.roles;
 using Deli.Helpers;
 using Deli.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -33,7 +34,7 @@ namespace Deli.Controllers{
         private string GetCrudType(ControllerActionDescriptor descriptor) {
             return descriptor.ActionName.ToKebabCase();
         }
-        
+        [AllowAnonymous]        
         [HttpGet("my-permissions")]
         public async Task<ActionResult<AllPermissionsDto>> MyPermissions() => Ok(await _roleService.MyPermissions(Id));
     }
