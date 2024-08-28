@@ -17,7 +17,8 @@ public static class ApplicationServicesExtension
     {
         
         services.AddDbContext<DataContext>(
-            options => options.UseNpgsql(config.GetConnectionString("server")));
+            //options => options.UseNpgsql(config.GetConnectionString("server")));
+            options => options.UseNpgsql(config["ConnectionStrings:server"]));
         
         services.AddControllers()
             .AddNewtonsoftJson(options =>
