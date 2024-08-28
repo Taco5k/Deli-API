@@ -1,8 +1,9 @@
-﻿using Deli.Services;
+﻿using Deli.Helpers;
+using Deli.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
-
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 public class ExcelController : BaseController
 {
     private readonly IExcelServices _excelServices;
@@ -20,7 +21,7 @@ public class ExcelController : BaseController
     [HttpGet]
     public async Task<ActionResult> ExportItemsToExcel()
     {
-        await _excelServices.ExportItemsToExcel(Id);
-        return Ok();
+       
+        return Ok( await _excelServices.ExportItemsToExcel(Id));
     }
 }

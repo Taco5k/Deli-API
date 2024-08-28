@@ -53,18 +53,21 @@ public class OrderServices : IOrderServices
     private readonly IRepositoryWrapper _repositoryWrapper;
     private readonly DataContext _context;
     private readonly ICartService _cartService;
+    private readonly EmailService _emailService;
 
     public OrderServices(
         IMapper mapper,
         IRepositoryWrapper repositoryWrapper,
         DataContext context,
-        ICartService cartService
+        ICartService cartService,
+        EmailService emailService
     )
     {
         _mapper = mapper;
         _repositoryWrapper = repositoryWrapper;
         _context = context;
         _cartService = cartService;
+        _emailService = emailService;
     }
 
     public async Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language,Guid? GovernorateId)
@@ -168,6 +171,7 @@ public class OrderServices : IOrderServices
         order.FullName = user.FullName;
         order.Email = user.Email;
         order.PhoneNumber = address.PhoneNumber;
+        order.AddressName = address.Name;
         
 
         try
@@ -316,8 +320,20 @@ public class OrderServices : IOrderServices
             await _repositoryWrapper.Coupon.Update(coupon);
         }
         await _repositoryWrapper.Cart.Delete(cart.Id);
+        var notificationForm = new Notification
+        {
+            Title = "تم انشاء الطلب",
+            Description = "تم انشاء الطلب بنجاح",
+            UserId = user.Id,
+            NotifyFor = user.Id.ToString(),
+            Date = DateTime.Now,
 
-        return (_mapper.Map<OrderDto>(order), null);
+        };
+        await _repositoryWrapper.Notification.Add(notificationForm);
+        OneSignal.SendNoitications(notificationForm, user.Id.ToString());
+        await _emailService.SendEmailForCreatedOrder(user.Email, updatedOrder,order.AddressName);
+
+        return (_mapper.Map<OrderDto>(updatedOrder), null);
         
     }
     public async Task<(CheckCouponDto checkCouponDto, string? error)> CheckCouponBeforeOrder(string couponCode, Guid userId, string language)
@@ -562,20 +578,7 @@ public class OrderServices : IOrderServices
 
         }
 
-        if (order.OrderItem != null)
-        {
-            var notificationForm = new Notification
-            {
-                Title = "تمت الموافقة على الطلب",
-                Description = "تمت الموافقة على الطلب",
-                UserId = order.UserId,
-                NotifyFor = order.UserId.ToString(),
-                Date = DateTime.Now,
-
-            };
-            await _repositoryWrapper.Notification.Add(notificationForm);
-        }
-
+       
         order.OrderStatus = OrderStatus.Accepted;
         order.DateOfAccepted = DateTime.Now;
 
@@ -599,16 +602,20 @@ public class OrderServices : IOrderServices
         }
 
         await _repositoryWrapper.User.Update(orderUser);
-        var oneSignalNotification = new Notification
+        var notificationForm = new Notification
         {
             Title = "تمت الموافقة على الطلب",
             Description = "تمت الموافقة على الطلب",
+            UserId = order.UserId,
+            NotifyFor = order.UserId.ToString(),
+            Date = DateTime.Now,
+
         };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
-        var emailService = new EmailService();
+        await _repositoryWrapper.Notification.Add(notificationForm);
+        OneSignal.SendNoitications(notificationForm, userId.ToString());
         
-            await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", language),
-                ErrorResponseException.GenerateLocalizedResponse("Your order has been accepted", "تمت الموافقة على طلبك", language));
+        
+          await _emailService.SendEmailForAcceptedOrder(order.Email, order,order.AddressName);
         
 
         return (
@@ -647,10 +654,9 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var emailService = new EmailService();
         
-        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "لقد تم توصيل الطلب", language),
-            ErrorResponseException.GenerateLocalizedResponse("Your order has been delivered", "تم توصيل الطلب", language));
+        
+        await _emailService.SendEmailForCompletedOrder(order.Email, order,order.AddressName);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order is successfully delivered", "تم تسليم الطلب",
@@ -688,10 +694,9 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var emailService = new EmailService();
+       
         
-        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Shipped", "تمت شحن الطلب", language),
-            ErrorResponseException.GenerateLocalizedResponse("Your order has been shipped", "تم شحن الطلب", language));
+       await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddressName);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been shipped", "تم شحن الطلب", language),
@@ -711,11 +716,11 @@ public class OrderServices : IOrderServices
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
+        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
         foreach (var orderCar in orderCars.data)
         {
 
-            if (order.UserId != userId &&user.Role.Name != "Super Admin") //todo check if user is admin
+            if (order.UserId != userId && user.IsUser) 
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
@@ -743,11 +748,8 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var emailService = new EmailService();
         
-        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء طلبك", language),
-            ErrorResponseException.GenerateLocalizedResponse("Your order has been canceled", "تم الغاء طلبك", language));
-
+        
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been canceled", "تم الغاء الطلب", language),
             null);
@@ -772,10 +774,10 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var emailService = new EmailService();
+        var address = await _repositoryWrapper.Address.Get(x => x.Id == order.AddressId);
+       
         
-        await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order rejected", "تم رفض طلبك", language),
-            ErrorResponseException.GenerateLocalizedResponse("Your order has been rejected", "تم  رفض طلبك", language));
+        await _emailService.SendEmailForRejectedOrder(order.Email, order,order.AddressName);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", language),

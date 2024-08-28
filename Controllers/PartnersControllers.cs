@@ -9,6 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class PartnersController : BaseController
     {
         private readonly IPartnersServices _partnersServices;
@@ -18,9 +19,10 @@ namespace Deli.Controllers
             _partnersServices = partnersServices;
         }
 
-        
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<List<PartnersDto>>> GetAll([FromQuery] PartnersFilter filter) => Ok(await _partnersServices.GetAll(filter) , filter.PageNumber , filter.PageSize);
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<PartnersDto>> GetById(Guid id) => Ok(await _partnersServices.GetById(id,Language));
 

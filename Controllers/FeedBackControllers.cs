@@ -19,8 +19,7 @@ namespace Deli.Controllers
         {
             _feedbackServices = feedbackServices;
         }
-
-        [AllowAnonymous]
+        
         [HttpGet]
         public async Task<ActionResult<List<FeedBackDto>>> GetAll([FromQuery] FeedBackFilter filter) => Ok(await _feedbackServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 

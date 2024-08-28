@@ -1,7 +1,9 @@
 
 using Deli.Controllers;
 using Deli.DATA;
+using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.User;
+using Deli.DATA.User;
 using Deli.Helpers;
 using Deli.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -27,29 +29,19 @@ namespace Deli.Controllers{
         [AllowAnonymous]
         [HttpPost("/api/Login")]
         public async Task<ActionResult> Login(LoginForm loginForm) => Ok(await _userService.Login(loginForm, Language));
-        
+        [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
         public async Task<ActionResult> SubscribeToNews(string email) => Ok(await _userService.SubscribeToNews(Id,email,Language));
         [HttpPost("/api/UnSubscribeToNews{email}")]
         public async Task<ActionResult> UnSubscribeToNews(string email) => Ok(await _userService.UnSubscribeToNews(Id,email,Language));
         
         [HttpPost("/api/SendEmailToAllSubscribedUsers")]
-        public async Task<ActionResult> SendEmailToSubscribedToNewsUsers(string subject, string body) =>
-            Ok(await _userService.SendEmailToAllSubscribedUsers(subject, body, Language)); 
+        public async Task<ActionResult> SendEmailToSubscribedToNewsUsers([FromBody] SendEmailForm email) =>
+            Ok(await _userService.SendEmailToAllSubscribedUsers(email.Subject, email.Body, Language)); 
         [HttpPost("/api/SendEmailToAllUsers")]
-        public async Task<ActionResult> SendEmailToAllUsers(string subject, string body) =>
-            Ok(await _userService.SendEmailToAllUsers(subject, body, Language));
-        [AllowAnonymous]
-        [HttpPost("login-facebook")]
-        public async Task<IActionResult> LoginWithFacebook(FacebookLoginDto facebookLoginDto)
-        {
-            var (user, error) = await _userService.LoginWithFacebook(facebookLoginDto.FacebookId, facebookLoginDto.AccessToken, "en");
-            if (error != null)
-            {
-                return BadRequest(error);
-            }
-            return Ok(user);
-        }
+        public async Task<ActionResult> SendEmailToAllUsers([FromBody] SendEmailForm email) =>
+            Ok(await _userService.SendEmailToAllUsers(email.Subject, email.Body, Language));
+
         [AllowAnonymous]
         [HttpPost("OTPverification")]
         public async Task<ActionResult> OTPverification(string email, string otp) =>
@@ -58,5 +50,19 @@ namespace Deli.Controllers{
         [HttpPost("SignInWithGoogle/{idToken}")]
         public async Task<ActionResult> SignInWithGoogle(string idToken) =>
             Ok(await _userService.SignInWithGoogle(idToken,Language));
+        [AllowAnonymous]
+        [HttpPost("RequestPasswordReset/{Email}")]
+        public async Task<ActionResult> RequestPasswordReset(string Email) =>
+            Ok(await _userService.RequestResetPassword(Email,Language));
+        
+        [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
+        public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
+            Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
+        [HttpPut("UpdatePassword")]
+        [ProducesResponseType(200)]
+        public async Task<ActionResult<UserDto>> UpdatePassword([FromBody] UpdatePasswordForm form)
+        {
+            return Ok(await _userService.UpdatePassword(form, Id,Language));
+        }
     }
 }

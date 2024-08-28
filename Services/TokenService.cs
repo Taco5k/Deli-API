@@ -24,7 +24,7 @@ public class TokenService : ITokenService
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Role, user.StaticRole.ToString())
+         //   new(ClaimTypes.Role, user.StaticRole.ToString())
         };
         if (user.RoleId != null && user.RoleId != Guid.Empty)
             claims.Add(new Claim("DynamicRoleId", user.RoleId.ToString()));

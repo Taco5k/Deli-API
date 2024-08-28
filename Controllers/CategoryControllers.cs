@@ -36,6 +36,7 @@ namespace Deli.Controllers
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Category>> Delete(Guid id) =>  Ok( await _categoryServices.Delete(id,Language));
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<CategoryDto>> GetById(Guid id) => Ok(await _categoryServices.GetById(id,Language));
     }

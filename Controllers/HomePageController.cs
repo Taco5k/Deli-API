@@ -1,6 +1,7 @@
 using Deli.DATA.DTOs;
 using Deli.Helpers;
 using Deli.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
@@ -14,7 +15,7 @@ public class HomePageController : BaseController
     {
         _homepageServices = homepageServices;
     }
-
+    [AllowAnonymous]
     [HttpGet("DiscoverDeli")]
     public async Task<ActionResult<DiscoverDeliDto>> GetDiscoverDeli() =>
         Ok(await _homepageServices.GetDiscoverDeli(Language));
@@ -23,13 +24,14 @@ public class HomePageController : BaseController
     public async Task<ActionResult> Update(DiscoverDeliUpdate discoverDeliUpdate) =>
         Ok(await _homepageServices.Update( discoverDeliUpdate, Language));
 
+    [AllowAnonymous]
     [HttpGet("WhoAreWe")]
     public async Task<ActionResult<WhoAreWeDto>> GetMyWhoAreWe() => Ok(await _homepageServices.GetMyWhoAreWe(Language));
 
     [HttpPut("WhoAreWe")]
     public async Task<ActionResult> Update( WhoAreWeUpdate whoAreWeUpdate) =>
         Ok(await _homepageServices.Update( whoAreWeUpdate, Language));
-
+    [AllowAnonymous]
     [HttpGet("Statistics")]
     public async Task<ActionResult<List<StatisticssDto>>> Get() => Ok(await _homepageServices.GetStats(Language));
 

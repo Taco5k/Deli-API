@@ -114,7 +114,7 @@ namespace Deli.Migrations
                     b.Property<bool>("IsSubbedToNews")
                         .HasColumnType("boolean");
 
-                    b.Property<bool?>("IsUser")
+                    b.Property<bool>("IsUser")
                         .HasColumnType("boolean");
 
                     b.Property<string>("OTP")
@@ -127,6 +127,9 @@ namespace Deli.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResetPasswordToken")
                         .HasColumnType("text");
 
                     b.Property<Guid?>("RoleId")
@@ -991,6 +994,9 @@ namespace Deli.Migrations
 
                     b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("AddressName")
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("CashierCustomerId")
                         .HasColumnType("uuid");

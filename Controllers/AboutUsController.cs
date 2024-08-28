@@ -19,7 +19,6 @@ namespace Deli.Controllers
         [AllowAnonymous]
         [HttpGet("GetDeliDifference")]
         public async Task<ActionResult<DeliDifferenceDto>> GetDeliDifference() => Ok(await _aboutUsServices.GetDeliDifference(Language));
-
         [HttpPut("UpdateDeliDifference")]
         public async Task<ActionResult> UpdateDeliDifference(DeliDifferenceUpdate deliDifferenceUpdate) => Ok(await _aboutUsServices.Update(deliDifferenceUpdate,Language));
         [AllowAnonymous]

@@ -55,12 +55,7 @@ namespace Deli.Helpers
                 return;
             }
 
-            // If user is not admin, skip permission checks
-            if (!context.HttpContext.User.IsInRole("admin"))
-            {
-                await next();
-                return;
-            }
+           
 
             // Extract controller and action names
             string controllerName = actionDescriptor.ControllerName;
