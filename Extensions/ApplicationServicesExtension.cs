@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Deli.DATA;
 using Deli.DATA.DTOs.User;
@@ -15,10 +16,6 @@ public static class ApplicationServicesExtension
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration config)
     {
-        
-        services.AddDbContext<DataContext>(
-            //options => options.UseNpgsql(config.GetConnectionString("server")));
-            options => options.UseNpgsql(config["ConnectionStrings:server"]));
         
         services.AddControllers()
             .AddNewtonsoftJson(options =>

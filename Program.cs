@@ -1,3 +1,5 @@
+#define USE_PROD_DB
+
 using System;
 using System.Globalization;
 using System.Security.Claims;
@@ -28,6 +30,14 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 // Service configurations
+#if USE_PROD_DB
+builder.Services.AddDbContext<DataContext>(
+	options => options.UseNpgsql(Environment.GetEnvironmentVariable("DB_DELI_URL")));
+#else
+builder.Services.AddDbContext<DataContext>(
+	options => options.UseNpgsql(builder.Configuration.GetConnectionString("server")));
+#endif
+
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 //builder.Services.AddSignalR();
 
