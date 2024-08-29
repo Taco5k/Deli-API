@@ -92,8 +92,6 @@ namespace Deli.Controllers
       
         [HttpPut("EndCurrentSale{itemid}")]
         public async Task<ActionResult<Item>> EndSale(Guid itemid) => Ok(await _itemServices.EndSale(itemid,Language));
-        [HttpDelete("DeleteScheduledSale{id}")]
-        public async Task<ActionResult<Item>> DeleteScheduledSale(Guid id) => Ok(await _itemServices.DeleteScheduledSale(id,Language));
         [AllowAnonymous]
         [HttpGet("GetAllReviews")]
         public async Task<ActionResult<List<ReviewDto>>> GetAllReviews([FromQuery] ReviewFilter filter) => Ok(await _reviewServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
