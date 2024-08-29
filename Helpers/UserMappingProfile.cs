@@ -30,12 +30,18 @@ public class UserMappingProfile : Profile
                 opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+        CreateMap<DeliveryGuyForm,AppUser>().ForMember(dest=>dest.Password,
+            opt=>opt.MapFrom(src=>BCrypt.Net.BCrypt.HashPassword(src.Password)));
 
       
         CreateMap<AppUser, AppUser>();
 
 
         // here to add
+CreateMap<DeliveryOrder, DeliveryOrderDto>();
+CreateMap<Vehicle, VehicleDto>();
+CreateMap<VehicleFormDto,Vehicle>();
+CreateMap<VehicleUpdateDto,Vehicle>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<CashierCustomer, CashierCustomerDto>();
 CreateMap<CashierCustomerForm,CashierCustomer>();
 CreateMap<CashierCustomerUpdate,CashierCustomer>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

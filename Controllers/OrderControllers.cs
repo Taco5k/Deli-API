@@ -54,8 +54,6 @@ namespace Deli.Controllers
                     return Ok(await _orderServices.Cancel(id, Id, Language));
                 case OrderStatus.Delivered:
                     return Ok(await _orderServices.Delivered(id, Id, Language));
-                case OrderStatus.Shipped:
-                    return Ok(await _orderServices.Shipped(id, Id, Language));
                 default:
                     return BadRequest("Invalid status");
             }

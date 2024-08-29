@@ -1,4 +1,5 @@
 using Deli.Controllers;
+using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.User;
 using Deli.Services;
 using Deli.Utils;
@@ -57,6 +58,10 @@ public class UsersController : BaseController{
         var result = OneSignal.SendNoitications(notification, to);
         return Ok(result);
     }
+    [HttpPost("createDelivery")]
+    public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
+        Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
+   
         
     
     

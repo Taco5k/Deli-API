@@ -9,6 +9,7 @@ using Deli.Migrations;
 using Deli.Repository;
 using Deli.Respository;
 using Deli.Services;
+using Jahiz.Services;
 
 namespace Deli.Extensions;
 
@@ -28,6 +29,7 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+services.AddScoped<IVehiclesService, VehiclesService>();
 services.AddScoped<ICashierCustomerServices, CashierCustomerServices>();
 services.AddScoped<IContactUsServices,ContactUsServices>();
 services.AddScoped<ITestmonialsServices, TestmonialsServices>();

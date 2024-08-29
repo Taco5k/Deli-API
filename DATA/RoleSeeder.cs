@@ -50,7 +50,7 @@ public class RoleSeeder
                 RoleId = newRole.Id,
                 Email = "admin@example.com",
                 IsLocked = false,
-                IsUser = false,
+                UserType = UserType.ADMIN,
                 OTPrequired = false,
                 Password = BCrypt.Net.BCrypt.HashPassword("12345678"),
                 FullName = "Super Admin"
