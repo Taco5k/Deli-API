@@ -49,20 +49,28 @@ public class TransferServices : ITransferServices
         {
             return (null, "User not found");
         }
-        if(transferForm.OrderId!=null)
+
+        if (transferForm.OrderIds != null)
         {
-            var order = await _repositoryWrapper.Order.Get(o => o.Id == transferForm.OrderId);
-            if (order == null)
+            foreach (var OrderId in transferForm.OrderIds)
             {
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("OrderNotFound", "الطلب غير موجود", lang));
+
+
+                var order = await _repositoryWrapper.Order.Get(o => o.Id == OrderId);
+                if (order == null)
+                {
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("OrderNotFound", "الطلب غير موجود", lang));
+                }
+
+                if (order.InventoryId != user.InventoryId)
+                    return (null,
+                        ErrorResponseException.GenerateLocalizedResponse("OrderNotInUserInventory",
+                            "الطلب ليس في مخزنك", lang));
             }
-            if(order.InventoryId!=user.InventoryId)
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("OrderNotInUserInventory", "الطلب ليس في مخزنك", lang));
         }
 
-      
+
 
         foreach (var item in transferForm.ItemOrders)
         {

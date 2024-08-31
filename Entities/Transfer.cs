@@ -25,8 +25,7 @@ namespace Deli.Entities
         public List<ItemTransfer>? ItemOrders { get; set; }
         public Guid? DeliveryGuyId { get; set; }
         public DeliveryGuy? DeliveryGuy { get; set; }
-        public Guid? OrderId { get; set; }
-        public Order? Order { get; set; }
+        public List<Guid>? OrderIds { get; set; }
         
 
     }

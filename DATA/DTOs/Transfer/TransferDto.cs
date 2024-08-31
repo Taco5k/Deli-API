@@ -20,6 +20,6 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfRejection { get; set; }
         public DateTime? DateOfCancellation { get; set; } 
         public Guid? DeliveryGuyId { get; set; }
-        public Guid? OrderId { get; set; }
+        public List<Guid>? OrderIds { get; set; }
     }
 }

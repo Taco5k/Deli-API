@@ -1043,9 +1043,6 @@ namespace Deli.Migrations
                     b.Property<Guid?>("AddStateId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AddressName")
-                        .HasColumnType("text");
-
                     b.Property<Guid?>("CashierCustomerId")
                         .HasColumnType("uuid");
 
@@ -1746,8 +1743,8 @@ namespace Deli.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("OrderId")
-                        .HasColumnType("uuid");
+                    b.Property<List<Guid>>("OrderIds")
+                        .HasColumnType("uuid[]");
 
                     b.Property<int>("Priority")
                         .HasColumnType("integer");
@@ -1766,8 +1763,6 @@ namespace Deli.Migrations
                     b.HasIndex("DeliveryGuyId");
 
                     b.HasIndex("FromInventoryId");
-
-                    b.HasIndex("OrderId");
 
                     b.HasIndex("ToInventoryId");
 
@@ -2195,10 +2190,6 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("FromInventoryId");
 
-                    b.HasOne("Deli.Entities.Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId");
-
                     b.HasOne("Deli.Entities.Inventory", "ToInventory")
                         .WithMany()
                         .HasForeignKey("ToInventoryId");
@@ -2243,8 +2234,6 @@ namespace Deli.Migrations
                     b.Navigation("FromInventory");
 
                     b.Navigation("ItemOrders");
-
-                    b.Navigation("Order");
 
                     b.Navigation("ToInventory");
 
