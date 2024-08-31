@@ -24,47 +24,6 @@ namespace Deli.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "hstore");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Deli.DATA.DTOs.AddressDto", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("FullAddress")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("GovernorateId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("GovernorateName")
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double?>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("text");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("StateId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("StateName")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("AddressDto");
-                });
-
             modelBuilder.Entity("Deli.Entities.Address", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1060,10 +1019,28 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AddFullAddress")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("AddGovernorateId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("AddId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("AddressId")
+                    b.Property<double?>("AddLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("AddLongitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("AddName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AddPhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("AddStateId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("AddressName")
@@ -1101,6 +1078,9 @@ namespace Deli.Migrations
 
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid?>("DeliveryId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal?>("DeliveryPrice")
                         .HasColumnType("numeric");
@@ -1158,11 +1138,11 @@ namespace Deli.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AddressId");
-
                     b.HasIndex("CashierCustomerId");
 
                     b.HasIndex("CashierId");
+
+                    b.HasIndex("DeliveryId");
 
                     b.HasIndex("InventoryId");
 
@@ -2101,10 +2081,6 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
-                    b.HasOne("Deli.DATA.DTOs.AddressDto", "Address")
-                        .WithMany()
-                        .HasForeignKey("AddressId");
-
                     b.HasOne("Deli.Entities.CashierCustomer", "CashierCustomer")
                         .WithMany("Orders")
                         .HasForeignKey("CashierCustomerId");
@@ -2112,6 +2088,10 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.AppUser", "Cashier")
                         .WithMany()
                         .HasForeignKey("CashierId");
+
+                    b.HasOne("Deli.Entities.AppUser", "Delivery")
+                        .WithMany()
+                        .HasForeignKey("DeliveryId");
 
                     b.HasOne("Deli.Entities.Inventory", "Inventory")
                         .WithMany()
@@ -2121,11 +2101,11 @@ namespace Deli.Migrations
                         .WithMany()
                         .HasForeignKey("UserId");
 
-                    b.Navigation("Address");
-
                     b.Navigation("Cashier");
 
                     b.Navigation("CashierCustomer");
+
+                    b.Navigation("Delivery");
 
                     b.Navigation("Inventory");
 

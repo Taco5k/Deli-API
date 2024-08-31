@@ -47,7 +47,7 @@ namespace Deli.Entities
     }
     public enum UserType
     {
-        User,
+        USER,
         DELIVERY,
         ADMIN,
     }

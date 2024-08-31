@@ -349,8 +349,8 @@ CreateMap<Order, OrderDto>()
     .ForMember(dest => dest.OrderItemDto, opt => opt.MapFrom(src => src.OrderItem))
     .ForMember(dest => dest.orderstatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
     .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User))
-    .ForMember(dest => dest.GovernorateId,
-        opt => opt.MapFrom(src => src.Address.GovernorateId))
+.ForMember(dest => dest.GovernorateId,opt=>opt.MapFrom(src=>src.AddGovernorateId))
+    
     .ForMember(dest => dest.CashierTotalPaidPrice,
         opt => opt.MapFrom(src =>src.CashierOrderLogs!=null? src.CashierOrderLogs.Sum(log => log.PaidPrice):0));
 CreateMap<CashierOrderLog, CashierOrderLogDto>();

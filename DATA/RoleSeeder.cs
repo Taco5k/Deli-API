@@ -70,5 +70,18 @@ public class RoleSeeder
 
             _context.SaveChanges();
         }
+        var delivery = _context.Roles.FirstOrDefault(u => u.Name == "Delivery");
+        if (delivery == null)
+        {
+            Role deliveryRole = new Role()
+            {
+                Name = "Delivery",
+                RolePermissions = new List<RolePermission>()
+
+            };
+            deliveryRole = _context.Roles.Add(deliveryRole).Entity;
+
+            _context.SaveChanges();
+        }
     }
 }

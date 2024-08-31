@@ -30,6 +30,13 @@ namespace Deli.Controllers{
         [HttpPost("/api/Login")]
         public async Task<ActionResult> Login(LoginForm loginForm) => Ok(await _userService.Login(loginForm, Language));
         [AllowAnonymous]
+        [HttpPost("/api/LoginForDelivery")]
+        public async Task<ActionResult> LoginForDelivery(DeliveryLoginForm loginForm) =>
+            Ok(await _userService.LoginForDelivery(loginForm, Language));
+        [HttpPost("/api/createDelivery")]
+        public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
+            Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
+        [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
         public async Task<ActionResult> SubscribeToNews(string email) => Ok(await _userService.SubscribeToNews(Id,email,Language));
         [HttpPost("/api/UnSubscribeToNews{email}")]

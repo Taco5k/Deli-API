@@ -15,6 +15,7 @@ namespace Deli.Services
 {
     public interface IUserService
     {
+        Task<(UserDto? user, string? error)> LoginForDelivery(DeliveryLoginForm form, string language);
         Task<(UserDto? user, string? error)> Login(LoginForm loginForm, string language);
         Task<(AppUser? user, string? error)> DeleteUser(Guid id, string language);
         Task<(UserDto? UserDto, string? error)> CreateAdmin(CreateAdminForm registerForm, string language);
@@ -60,7 +61,18 @@ namespace Deli.Services
             _googleTokenInfo = googleServices;
             _emailService = emailService;
         }
-       
+        public async Task<(UserDto? user, string? error)> LoginForDelivery(DeliveryLoginForm form, string language)
+        {
+            var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == form.PhoneNumber);
+
+            if (!BCrypt.Net.BCrypt.Verify(form.Password, user.Password))
+                ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language);
+            
+
+            var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
+            dto.Token = _tokenService.CreateToken(user);
+            return (dto, null);
+        }
        
 
         public async Task<(UserDto? user, string? error)> Login(LoginForm loginForm, string language)
@@ -147,7 +159,7 @@ namespace Deli.Services
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 GovernorateId = registerForm.GovernorateId,
                 OTPrequired = true,
-                UserType = UserType.User,
+                UserType = UserType.USER,
                 RoleId = Role.Id,
                 OTP = GenerateOTP()
             };
@@ -219,6 +231,7 @@ namespace Deli.Services
 
         public async Task<(List<UserDto>? user, int? totalCount, string? error)> GetAll(UserFilter filter, string language)
         {
+
             var (users, totalCount) = await _repositoryWrapper.User.GetAll<UserDto>(
                 x => (
                     (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
@@ -238,6 +251,7 @@ namespace Deli.Services
                 var originalInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId);
                 if(originalInventory!=null)
                 user.InventoryName=ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
+                
             }
             return (users, totalCount, null);
         }
@@ -427,7 +441,7 @@ namespace Deli.Services
                     FullName = userInfo.FullName,
                     Image = userInfo.PictureUrl,
                     OTPrequired = false,
-                    UserType = UserType.User,
+                    UserType = UserType.USER,
                     
                     RoleId = Role.Id,
                 };
@@ -443,10 +457,15 @@ namespace Deli.Services
           var vehicle =   await _repositoryWrapper.Vehicle.Get(e => e.Id == form.VehicleId);
           if(vehicle == null)
               return (null,ErrorResponseException.GenerateLocalizedResponse("Vehicle not found", "المركبة غير متوفرة",language));
-            
+            var userexist = await _repositoryWrapper.User.Get(u => u.PhoneNumber == form.PhoneNumber);
+            if (userexist != null)
+                return (null,ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل", language));
             
             var user = _mapper.Map<AppUser>(form);
             user.UserType = UserType.DELIVERY;
+            user.OTPrequired = false;
+            var Role = await _repositoryWrapper.Role.Get(r => r.Name == "Delivery");
+            user.RoleId = Role.Id;
             await _repositoryWrapper.User.Add(user);
             var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
             return (dto, null);

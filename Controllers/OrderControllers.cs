@@ -40,9 +40,9 @@ namespace Deli.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<Order>> Delete(Guid id) =>  Ok( await _orderServices.Delete(id,Language));
         [HttpPut("ChangeStatus/{id}")]
-        public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromQuery] OrderStatus status)
+        public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromBody] OrderStatusForm orderStatusForm)
         {
-            switch (status)
+            switch (orderStatusForm.OrderStatus)
             {
                 case OrderStatus.Pending:
                     return "Cannot change status to pending";
@@ -54,6 +54,8 @@ namespace Deli.Controllers
                     return Ok(await _orderServices.Cancel(id, Id, Language));
                 case OrderStatus.Delivered:
                     return Ok(await _orderServices.Delivered(id, Id, Language));
+                case OrderStatus.Shipped:
+                    return Ok(await _orderServices.Shipped(id, Id, Language,orderStatusForm.DeliveryId));
                 default:
                     return BadRequest("Invalid status");
             }

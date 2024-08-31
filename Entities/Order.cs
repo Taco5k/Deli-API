@@ -9,9 +9,17 @@ namespace Deli.Entities
         public Guid? UserId { get; set; }
         
         public Guid? AddId { get; set; }
-        public AddressDto? Address { get; set; }
         
-        public string? AddressName { get; set; }
+        public string? AddName { get; set; }
+        public string? AddFullAddress { get; set; }
+        public double? AddLatitude { get; set; }
+        public double? AddLongitude { get; set; }
+        public Guid? AddGovernorateId { get; set; }
+        public Guid? AddStateId { get; set; }
+        public string? AddPhoneNumber { get; set; }
+    
+        
+       
         
         public AppUser? User { get; set; }
         
@@ -55,11 +63,14 @@ namespace Deli.Entities
         public decimal? RemainingPrice { get; set; }
         public Guid? CashierCustomerId { get; set; }
         public CashierCustomer? CashierCustomer { get; set; }
+        public Guid? DeliveryId { get; set; }
+        public AppUser? Delivery { get; set; }
     }
     public enum OrderStatus
     {
         Pending = 1,
         Accepted = 2,
+        Shipped = 3,
         Delivered = 4, 
         Canceled = 5,   
         Rejected = 6, 

@@ -32,7 +32,17 @@ namespace Deli.DATA.DTOs
         public string? FullName { get; set; }
         public Guid? AddressId { get; set; }
         
-        public AddressDto? Address { get; set; }
+        public Guid? AddId { get; set; }
+        
+        public string? AddName { get; set; }
+        public string? AddFullAddress { get; set; }
+        public double? AddLatitude { get; set; }
+        public double? AddLongitude { get; set; }
+        public Guid? AddGovernorateId { get; set; }
+        public string? AddGovernorateName { get; set; }
+        public Guid? AddStateId { get; set; }
+        public string? AddStateName { get; set; }
+        public string? AddPhoneNumber { get; set; }
         public Guid? GovernorateId { get; set; }
         public string? GovernorateName{ get; set; }
         
@@ -51,6 +61,7 @@ namespace Deli.DATA.DTOs
         public decimal? RemainingPrice { get; set; }
         public Guid? CashierCustomerId { get; set; }
         public CashierCustomerDto? CashierCustomer { get; set; }
+        public Guid? DeliveryId { get; set; }
         
         
         

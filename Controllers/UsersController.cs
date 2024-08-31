@@ -58,9 +58,7 @@ public class UsersController : BaseController{
         var result = OneSignal.SendNoitications(notification, to);
         return Ok(result);
     }
-    [HttpPost("createDelivery")]
-    public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
-        Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
+    
    
         
     

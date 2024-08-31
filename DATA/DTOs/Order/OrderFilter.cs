@@ -20,5 +20,6 @@ namespace Deli.DATA.DTOs
         public bool? IsCashierOrderCompleted { get; set; }
         public Guid? InventoryId { get; set; }
         public Guid? CashierCustomerId { get; set; }
+        public Guid? DeliveryId { get; set; }
     }
 }
