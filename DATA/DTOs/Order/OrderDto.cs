@@ -62,6 +62,7 @@ namespace Deli.DATA.DTOs
         public Guid? CashierCustomerId { get; set; }
         public CashierCustomerDto? CashierCustomer { get; set; }
         public Guid? DeliveryId { get; set; }
+        public Guid? InventoryId { get; set; }
         
         
         
