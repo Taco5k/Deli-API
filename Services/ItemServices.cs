@@ -647,7 +647,7 @@ public class ItemServices : IItemServices
     public async Task<(Sale? sale, string? error)> AddSaleToItem(Guid itemId, double salePrice, DateTime startDate,
         DateTime endDate, string language)
     {
-        var item = await _repositoryWrapper.Item.GetById(itemId);
+        var item = await _repositoryWrapper.Item.GetById(itemId);  
         if (item == null)
         {
             return (null,
@@ -692,13 +692,14 @@ public class ItemServices : IItemServices
 
         var date = DateTime.Now;
         var sale = await _repositoryWrapper.Sale.Get(s =>
-            s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+            s.ItemId == item.Id);
         if (sale == null)
         {
             return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Sale either doesn't exist or it is not active",
-                    "لم يتم العثور على التخفيض او التخفيض غير نشط", language));
+                ErrorResponseException.GenerateLocalizedResponse("Sale doesn't exist",
+                    "لم يتم العثور على التخفيض ", language));
         }
+        
 
         item.SaleId = null;
         item.SalePrice = null;
@@ -706,6 +707,11 @@ public class ItemServices : IItemServices
         item.SaleEndDate = null;
         item.SalePercintage = null;
         await _repositoryWrapper.Item.Update(item);
+        if(sale.StartDate>date)
+        {
+            await _repositoryWrapper.Sale.SoftDelete(sale.Id);
+            return (sale, null);
+        }
         sale.EndDate = DateTime.Now;
         await _repositoryWrapper.Sale.Update(sale);
         return (sale, null);

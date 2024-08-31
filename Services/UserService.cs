@@ -36,7 +36,10 @@ namespace Deli.Services
         Task<(object obj,string? error)> RequestResetPassword(string email, string language);
         Task<(UserDto user, string error)> ResetPassword(string email, string OTP, string newPassword, string language);
         Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
-        
+        Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language);
+        Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
+
+
 
     }
 
@@ -109,7 +112,7 @@ namespace Deli.Services
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 OTPrequired = false,
-                IsUser = false,
+               UserType = UserType.ADMIN,
                 InventoryId = registerForm.InventoryId,
                 OTP = GenerateOTP()
             };
@@ -144,7 +147,7 @@ namespace Deli.Services
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
                 GovernorateId = registerForm.GovernorateId,
                 OTPrequired = true,
-                IsUser = true,
+                UserType = UserType.User,
                 RoleId = Role.Id,
                 OTP = GenerateOTP()
             };
@@ -221,7 +224,7 @@ namespace Deli.Services
                     (filter.FullName == null || x.FullName.Contains(filter.FullName)) &&
                     (filter.Email == null || x.Email.Contains(filter.Email)) &&
                     (filter.IsLocked == null || x.IsLocked.Equals(filter.IsLocked)) &&
-                    (filter.IsUser == null || x.IsUser.Equals(filter.IsUser)) &&
+                    (filter.UserType == null || x.UserType.Equals(filter.UserType)) &&
                     (filter.IsSubbedToNews == null || x.IsSubbedToNews.Equals(filter.IsSubbedToNews)) 
                 ),
                 filter.PageNumber, filter.PageSize);
@@ -424,7 +427,7 @@ namespace Deli.Services
                     FullName = userInfo.FullName,
                     Image = userInfo.PictureUrl,
                     OTPrequired = false,
-                    IsUser = true,
+                    UserType = UserType.User,
                     
                     RoleId = Role.Id,
                 };
@@ -434,6 +437,31 @@ namespace Deli.Services
             userDto.Token = _tokenService.CreateToken(user);
             return (userDto, null);
 
+        }
+        public async Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language)
+        {
+          var vehicle =   await _repositoryWrapper.Vehicle.Get(e => e.Id == form.VehicleId);
+          if(vehicle == null)
+              return (null,ErrorResponseException.GenerateLocalizedResponse("Vehicle not found", "المركبة غير متوفرة",language));
+            
+            
+            var user = _mapper.Map<AppUser>(form);
+            user.UserType = UserType.DELIVERY;
+            await _repositoryWrapper.User.Add(user);
+            var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
+            return (dto, null);
+        }
+        public async Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language)
+        {
+            var delivery = await _repositoryWrapper.User.Get(e => e.Id == id && !e.Deleted);
+            if (delivery == null)
+                return (null,ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير متوفر", language));
+            
+            _mapper.Map(update,delivery);
+            await _repositoryWrapper.User.Update(delivery);
+
+            var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == id);
+            return (dto, null);
         }
             //catch (Exception)
            // {

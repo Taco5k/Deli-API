@@ -5,6 +5,8 @@ public interface IRepositoryWrapper
     IUserRepository User { get; }
 
     // here to add
+IDeliveryOrderRepository DeliveryOrder{get;}
+IVehicleRepository Vehicle{get;}
 ICashierCustomerRepository CashierCustomer{get;}
 IQuestionsRepository Questions{get;}
 ITestmonialsRepository Testmonials{get;}

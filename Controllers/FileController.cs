@@ -1,6 +1,7 @@
 using Deli.Controllers;
 using Deli.Helpers;
 using Deli.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
@@ -14,7 +15,7 @@ public class FileController: BaseController{
         _fileService = fileService;
     }
 
-    
+    [AllowAnonymous]
     [HttpPost("multi")]
     public async Task<IActionResult> Upload([FromForm] IFormFile[] files) => Ok(await _fileService.Upload(files));
 

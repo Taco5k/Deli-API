@@ -13,6 +13,26 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IDeliveryOrderRepository _DeliveryOrder;
+
+public IDeliveryOrderRepository DeliveryOrder {
+    get {
+        if(_DeliveryOrder == null) {
+            _DeliveryOrder = new DeliveryOrderRepository(_context, _mapper);
+        }
+        return _DeliveryOrder;
+    }
+}
+private IVehicleRepository _Vehicle;
+
+public IVehicleRepository Vehicle {
+    get {
+        if(_Vehicle == null) {
+            _Vehicle = new VehicleRepository(_context, _mapper);
+        }
+        return _Vehicle;
+    }
+}
 private ICashierCustomerRepository _CashierCustomer;
 
 public ICashierCustomerRepository CashierCustomer {

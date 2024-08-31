@@ -22,12 +22,13 @@ namespace Deli.Entities
         
         public string FullName { get; set; }
         public string? Image { get; set; }
+        public UserType UserType { get; set; }
         
         public bool IsSubbedToNews { get; set; } = false;
         public string? SubbedEmail { get; set; }
         
         public bool IsLocked { get; set; }=false;
-        public bool IsUser { get; set; }=true;
+        
         
         public string? OTP { get; set; }
         public string? ResetPasswordToken { get; set; }
@@ -44,11 +45,14 @@ namespace Deli.Entities
         
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
     }
-
-    public enum StaticRole // TODO
+    public enum UserType
     {
-        SUPERADMIN,
-        ADMIN=9,
-        USER=20
+        User,
+        DELIVERY,
+        ADMIN,
     }
+
+    
+
+  
 }

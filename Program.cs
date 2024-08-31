@@ -1,4 +1,4 @@
-#define USE_PROD_DB
+#define USE_PROD_DB_OFF
 
 using System;
 using System.Globalization;
@@ -30,13 +30,15 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 // Service configurations
-#if USE_PROD_DB
-builder.Services.AddDbContext<DataContext>(
-	options => options.UseNpgsql(Environment.GetEnvironmentVariable("DB_DELI_URL")));
-#else
+// #if USE_PROD_DB
+// builder.Services.AddDbContext<DataContext>(
+// 	options => options.UseNpgsql(Environment.GetEnvironmentVariable("DB_DELI_URL")));
+// #else
+// builder.Services.AddDbContext<DataContext>(
+// 	options => options.UseNpgsql(builder.Configuration.GetConnectionString("server")));
+// #endif
 builder.Services.AddDbContext<DataContext>(
 	options => options.UseNpgsql(builder.Configuration.GetConnectionString("server")));
-#endif
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 //builder.Services.AddSignalR();
@@ -134,13 +136,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
 
-// LinkedIn authentication configuration
-builder.Services.AddAuthentication()
-    .AddLinkedIn(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:LinkedIn:ClientId"];
-        options.ClientSecret = builder.Configuration["Authentication:LinkedIn:ClientSecret"];
-    });
+
 
 // Set the configuration globally
 ConfigurationProvider.Configuration = builder.Configuration;

@@ -18,11 +18,52 @@ namespace Deli.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.0")
+                .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "hstore");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Deli.DATA.DTOs.AddressDto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("FullAddress")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("GovernorateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GovernorateName")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("StateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StateName")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AddressDto");
+                });
 
             modelBuilder.Entity("Deli.Entities.Address", b =>
                 {
@@ -114,9 +155,6 @@ namespace Deli.Migrations
                     b.Property<bool>("IsSubbedToNews")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsUser")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("OTP")
                         .HasColumnType("text");
 
@@ -139,6 +177,9 @@ namespace Deli.Migrations
                         .HasColumnType("text");
 
                     b.Property<int?>("SuccessfullOrders")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserType")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -442,6 +483,33 @@ namespace Deli.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeliveryGuys");
+                });
+
+            modelBuilder.Entity("Deli.Entities.DeliveryOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("DeliveryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("DeliveryOrders");
                 });
 
             modelBuilder.Entity("Deli.Entities.DiscoverDeli", b =>
@@ -990,6 +1058,9 @@ namespace Deli.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AddId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("AddressId")
@@ -1752,6 +1823,40 @@ namespace Deli.Migrations
                     b.ToTable("UsedCoupons");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Vehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChassicNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("GovernorateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Model")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GovernorateId");
+
+                    b.ToTable("Vehicles");
+                });
+
             modelBuilder.Entity("Deli.Entities.WhoAreWe", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1896,6 +2001,25 @@ namespace Deli.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Deli.Entities.DeliveryOrder", b =>
+                {
+                    b.HasOne("Deli.Entities.AppUser", "Delivery")
+                        .WithMany()
+                        .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Deli.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Delivery");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Deli.Entities.Inventory", b =>
                 {
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
@@ -1977,7 +2101,7 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Order", b =>
                 {
-                    b.HasOne("Deli.Entities.Address", "Address")
+                    b.HasOne("Deli.DATA.DTOs.AddressDto", "Address")
                         .WithMany()
                         .HasForeignKey("AddressId");
 
@@ -2164,6 +2288,16 @@ namespace Deli.Migrations
                     b.Navigation("Coupon");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Vehicle", b =>
+                {
+                    b.HasOne("Deli.Entities.Governorate", "Governorate")
+                        .WithMany()
+                        .HasForeignKey("GovernorateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Governorate");
                 });
 
             modelBuilder.Entity("ItemPackage", b =>

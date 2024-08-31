@@ -30,7 +30,7 @@ public interface IOrderServices
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
-    Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language);
+    //Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language);
     Task<(string? done, string? error)>  Cancel(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Reject(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
@@ -172,6 +172,8 @@ public class OrderServices : IOrderServices
         order.Email = user.Email;
         order.PhoneNumber = address.PhoneNumber;
         order.AddressName = address.Name;
+        order.Address=_mapper.Map<AddressDto>(address);
+        order.AddId = address.Id;
         
 
         try
@@ -382,7 +384,7 @@ public class OrderServices : IOrderServices
                  (filter.Note == null || x.Note.Contains(filter.Note)) &&
                  (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
                  (filter.IsCashierOrder == null || x.IsCashierOrder == filter.IsCashierOrder) &&
-                 (filter.AddressId == null || x.AddressId == filter.AddressId) &&
+                 (filter.AddressId == null || x.AddId == filter.AddressId) &&
                  (filter.Rating == null || x.Rating >= filter.Rating)) &&
                 (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId),
             filter.PageNumber, filter.PageSize);
@@ -492,8 +494,9 @@ public class OrderServices : IOrderServices
 
     }
 
-    public async Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language)
+     public async Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language)
     {
+        
         var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
 
         if (order == null) return (null, "الطلب غير موجود");
@@ -578,9 +581,22 @@ public class OrderServices : IOrderServices
 
         }
 
-       
+        if (order.OrderItem != null)
+        {
+            var notificationForm = new Notification
+            {
+                Title = "تمت الموافقة على الطلب",
+                Description = "تمت الموافقة على الطلب",
+                UserId = order.UserId,
+                NotifyFor = order.UserId.ToString(),
+                Date = DateTime.UtcNow,
+
+            };
+            await _repositoryWrapper.Notification.Add(notificationForm);
+        }
+
         order.OrderStatus = OrderStatus.Accepted;
-        order.DateOfAccepted = DateTime.Now;
+        order.DateOfAccepted = DateTime.UtcNow;
 
 
         var update = await _repositoryWrapper.Order.Update(order);
@@ -602,51 +618,41 @@ public class OrderServices : IOrderServices
         }
 
         await _repositoryWrapper.User.Update(orderUser);
-        var notificationForm = new Notification
+        var oneSignalNotification = new Notification
         {
             Title = "تمت الموافقة على الطلب",
             Description = "تمت الموافقة على الطلب",
-            UserId = order.UserId,
-            NotifyFor = order.UserId.ToString(),
-            Date = DateTime.Now,
-
         };
-        await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, userId.ToString());
-        
-        
-          await _emailService.SendEmailForAcceptedOrder(order.Email, order,order.AddressName);
-        
+        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
                 language), null);
     }
-
-    public async Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language)
+     public async Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language)
     {
         var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.Shipped)
+        if(order.OrderStatus!=OrderStatus.Delivered)
             return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Order is not shipped", "الطلب ليس مشحون", language));
+                ErrorResponseException.GenerateLocalizedResponse("Order is not Delivering status", "الطلب ليس في حالة التوصيل", language));
         order.OrderStatus = OrderStatus.Delivered;
-        order.DateOfDelivered = DateTime.Now;
+        order.DateOfDelivered = DateTime.UtcNow;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
         {
-            Title = "تم تسليم الطلب",
-            Description = "تم تسليم الطلب",
+            Title = "تم اكمال الطلب",
+            Description = "تم اكمال الطلب",
             UserId = order.UserId,
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, userId.ToString());
+        //OneSignal.SendNoitications(notificationForm, userId.ToString());
         var oneSignalNotification = new Notification
         {
-            Title = "تم تسليم الطلب",
-            Description = "تم تسليم الطلب",
+            Title = "تم اكمال الطلب",
+            Description = "تم اكمال الطلب",
         };
         OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
 
@@ -654,54 +660,62 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
+        await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddressName);
         
-        
-        await _emailService.SendEmailForCompletedOrder(order.Email, order,order.AddressName);
-
-        return (
-            ErrorResponseException.GenerateLocalizedResponse("The order is successfully delivered", "تم تسليم الطلب",
-                language), null);
-    }
-
-    public async Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language)
-    {
-        var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
-        if (order == null)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.Accepted)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
-        order.OrderStatus = OrderStatus.Shipped;
-        order.DateOfShipped = DateTime.Now;
-        var update = await _repositoryWrapper.Order.Update(order);
-        var notificationForm = new Notification
+        //  await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Shipped", "تمت شحن الطلب", language),
+        // ErrorResponseException.GenerateLocalizedResponse("Your order has been shipped", "تم شحن الطلب", language));
+        var deliveryOrder = await _context.DeliveryOrders.FirstOrDefaultAsync(e => e.OrderId == order.Id);
+        if (deliveryOrder != null)
         {
-            Title = "تم شحن الطلب",
-            Description = "تم شحن الطلب",
-            UserId = order.UserId,
-        };
-        await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, userId.ToString());
-        var oneSignalNotification = new Notification
-        {
-            Title = "تم شحن الطلب",
-            Description = "تم شحن الطلب",
-        };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
-
-        if (update == null)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
-                    language));
-       
-        
-       await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddressName);
+            _context.DeliveryOrders.Remove(deliveryOrder);
+            await _context.SaveChangesAsync();
+        }
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been shipped", "تم شحن الطلب", language),
             null);
+
     }
+
+    // public async Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language)
+    // {
+    //     var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
+    //     if (order == null)
+    //         return (null,
+    //             ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+    //     if(order.OrderStatus!=OrderStatus.Accepted)
+    //         return (null,
+    //             ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
+    //     order.OrderStatus = OrderStatus.Shipped;
+    //     order.DateOfShipped = DateTime.Now;
+    //     var update = await _repositoryWrapper.Order.Update(order);
+    //     var notificationForm = new Notification
+    //     {
+    //         Title = "تم شحن الطلب",
+    //         Description = "تم شحن الطلب",
+    //         UserId = order.UserId,
+    //     };
+    //     await _repositoryWrapper.Notification.Add(notificationForm);
+    //     OneSignal.SendNoitications(notificationForm, userId.ToString());
+    //     var oneSignalNotification = new Notification
+    //     {
+    //         Title = "تم شحن الطلب",
+    //         Description = "تم شحن الطلب",
+    //     };
+    //     OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+    //
+    //     if (update == null)
+    //         return (null,
+    //             ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
+    //                 language));
+    //    
+    //     
+    //    await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddressName);
+    //
+    //     return (
+    //         ErrorResponseException.GenerateLocalizedResponse("The order has been shipped", "تم شحن الطلب", language),
+    //         null);
+    // }
 
 
     public async Task<(string? done, string? error)> Cancel(Guid id, Guid userId, string language)
@@ -714,13 +728,14 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Canceled;
-        order.DateOfCanceled = DateTime.Now;
+        order.DateOfCanceled = DateTime.UtcNow;
         var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+        var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
+        var orderUser=await _repositoryWrapper.User.Get(u=>u.Id==order.UserId);
         foreach (var orderCar in orderCars.data)
         {
 
-            if (order.UserId != userId && user.IsUser) 
+            if (order.UserId != userId) //todo check if user is admin
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
@@ -736,7 +751,7 @@ public class OrderServices : IOrderServices
             UserId = order.UserId,
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, userId.ToString());
+        //OneSignal.SendNoitications(notificationForm, userId.ToString());
         var oneSignalNotification = new Notification
         {
             Title = "تم الغاء الطلب",
@@ -749,7 +764,9 @@ public class OrderServices : IOrderServices
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
         
-        
+       // await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء طلبك", language),
+          //  ErrorResponseException.GenerateLocalizedResponse("Your order has been canceled", "تم الغاء طلبك", language));
+
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been canceled", "تم الغاء الطلب", language),
             null);
@@ -766,18 +783,15 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Rejected;
-        order.DateOfRejected = DateTime.Now;
-        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 
         var update = await _repositoryWrapper.Order.Update(order);
         if (update == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        var address = await _repositoryWrapper.Address.Get(x => x.Id == order.AddressId);
-       
-        
         await _emailService.SendEmailForRejectedOrder(order.Email, order,order.AddressName);
+        
+        
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", language),
@@ -835,7 +849,7 @@ public class OrderServices : IOrderServices
             (filter.OrderStatus == null || x.OrderStatus == filter.OrderStatus) &&
             (filter.Note == null || x.Note.Contains(filter.Note)) &&
             (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
-            (filter.AddressId == null || x.AddressId == filter.AddressId) &&
+            (filter.AddressId == null || x.AddId == filter.AddressId) &&
             (filter.Rating == null || x.Rating >= filter.Rating));
         foreach (var order in orders.data)
         {

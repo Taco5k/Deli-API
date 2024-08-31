@@ -58,9 +58,6 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     dto.NumOrderTypeAccepted = await _dataContext.Orders
         .Where(o => o.OrderStatus == OrderStatus.Accepted)
         .CountAsync();
-    dto.NumOrderTypeShipped = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Shipped)
-        .CountAsync();
     dto.NumOrderTypeDelivered = await _dataContext.Orders
         .Where(o => o.OrderStatus == OrderStatus.Delivered)
         .CountAsync();

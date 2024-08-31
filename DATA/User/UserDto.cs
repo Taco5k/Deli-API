@@ -4,7 +4,6 @@ namespace Deli.DATA.DTOs.User
 {
     public class UserDto : BaseDto<Guid>
     {
-        public StaticRole? StaticRole { get; set; }
         public Guid? RoleId { get; set; }
         public string? RoleName { get; set; }
         public string? Role { get; set; }
@@ -30,5 +29,7 @@ namespace Deli.DATA.DTOs.User
         public string? SubbedEmail { get; set; }
         public bool? OTPRequired { get; set; }
         public int? SuccessfullOrders { get; set; }=0;
+        public UserType UserType { get; set; }
+       
     }
 }
