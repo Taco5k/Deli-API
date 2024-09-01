@@ -48,6 +48,18 @@ public async Task<(Inventory? inventory, string? error)> Create(InventoryForm in
     if (governorate == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "لم يتم العثور على المحافظة", language));
     var result = await _repositoryWrapper.Inventory.Add(inventory);
     if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in Creating a Inventory", "خطأ في انشاء المخزن", language));
+    var items = await _repositoryWrapper.Item.GetAll();
+    foreach (var item in items.data)
+    {
+        var inventoryItem = new InventoryItem
+        {
+            ItemId = item.Id,
+            InventoryId = result.Id,
+            Quantity = 0,
+            GovernorateId = result.GovernorateId
+        };
+        await _repositoryWrapper.InventoryItem.Add(inventoryItem);
+    }
     return (result, null);
 }
 public async Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)
