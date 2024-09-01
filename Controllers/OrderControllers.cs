@@ -44,7 +44,8 @@ namespace Deli.Controllers
         [HttpPut("ChangeStatus/{id}")]
         public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromBody] OrderStatusForm orderStatusForm)
         {   
-           
+            if(await _orderServices.CheckForChangeOrderStatusPermission( Id, orderStatusForm.OrderStatus) == false)
+                return BadRequest("You don't have permission to change this order status");
             switch (orderStatusForm.OrderStatus)
             {
                 case OrderStatus.Pending:
