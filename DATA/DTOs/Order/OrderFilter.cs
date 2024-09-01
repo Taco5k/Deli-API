@@ -21,5 +21,6 @@ namespace Deli.DATA.DTOs
         public Guid? InventoryId { get; set; }
         public Guid? CashierCustomerId { get; set; }
         public Guid? DeliveryId { get; set; }
+        public bool? IsRequestedForTransfer { get; set; }
     }
 }

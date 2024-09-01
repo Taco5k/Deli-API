@@ -1100,6 +1100,9 @@ namespace Deli.Migrations
                     b.Property<bool?>("IsCashierOrderCompleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool?>("IsRequestedForTransfer")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("ItemTotalPrice")
                         .HasColumnType("numeric");
 

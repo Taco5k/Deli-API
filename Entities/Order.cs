@@ -63,6 +63,7 @@ namespace Deli.Entities
         public decimal? RemainingPrice { get; set; }
         public Guid? CashierCustomerId { get; set; }
         public CashierCustomer? CashierCustomer { get; set; }
+        public bool? IsRequestedForTransfer { get; set; } = false;
         public Guid? DeliveryId { get; set; }
         public AppUser? Delivery { get; set; }
     }

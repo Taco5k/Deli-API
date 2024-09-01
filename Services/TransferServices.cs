@@ -52,6 +52,7 @@ public class TransferServices : ITransferServices
 
         if (transferForm.OrderIds != null)
         {
+            List<Order> orders = new List<Order>();
             foreach (var OrderId in transferForm.OrderIds)
             {
 
@@ -67,6 +68,13 @@ public class TransferServices : ITransferServices
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("OrderNotInUserInventory",
                             "الطلب ليس في مخزنك", lang));
+                order.IsRequestedForTransfer = true;
+                orders.Add(order);
+            }
+
+            foreach (var order in orders)
+            {
+                await _repositoryWrapper.Order.Update(order);
             }
         }
 
@@ -419,6 +427,10 @@ public class TransferServices : ITransferServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", lang));
         }
+        if(order.OrderStatus!=OrderStatus.Pending)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not in pending state",
+                    "الطلب ليس في حالة الانتظار", lang));
        
         order.InventoryId = toInventoryId;
         var result = await _repositoryWrapper.Order.Update(order);

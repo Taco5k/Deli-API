@@ -394,7 +394,8 @@ public class OrderServices : IOrderServices
                  (filter.AddressId == null || x.AddId == filter.AddressId) &&
                  (filter.Rating == null || x.Rating >= filter.Rating)) &&
                 (filter.DeliveryId == null || x.DeliveryId == filter.DeliveryId)&&
-                (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId),
+                (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId)&&
+            (filter.IsRequestedForTransfer == null || x.IsRequestedForTransfer == filter.IsRequestedForTransfer),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
