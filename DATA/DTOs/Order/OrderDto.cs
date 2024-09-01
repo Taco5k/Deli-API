@@ -64,6 +64,7 @@ namespace Deli.DATA.DTOs
         public Guid? DeliveryId { get; set; }
         public Guid? InventoryId { get; set; }
         public string? InventoryName { get; set; }
+        public bool? IsRequestedForTransfer { get; set; }
         
         
         
