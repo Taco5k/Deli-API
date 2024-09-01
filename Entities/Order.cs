@@ -70,9 +70,10 @@ namespace Deli.Entities
     {
         Pending = 1,
         Accepted = 2,
-        Shipped = 3,
-        Delivered = 4, 
-        Canceled = 5,   
-        Rejected = 6, 
+        PreparingToDeliver = 3,
+        Delivering = 4,
+        Delivered = 5, 
+        Canceled = 6,   
+        Rejected = 7, 
     }
 }

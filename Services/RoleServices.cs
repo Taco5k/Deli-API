@@ -76,7 +76,7 @@ namespace Deli.Services
             {
                 return (null, "Role not found");
             }
-            if(roleEntity.Name == "Super Admin" || roleEntity.Name == "User")
+            if(roleEntity.Name == "Super Admin" || roleEntity.Name == "User" || roleEntity.Name == "Delivery")
             {
                 return (null, "You can't edit this role's name");
             }

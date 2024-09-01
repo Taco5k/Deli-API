@@ -43,7 +43,8 @@ namespace Deli.Controllers
         [Authorize]
         [HttpPut("ChangeStatus/{id}")]
         public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromBody] OrderStatusForm orderStatusForm)
-        {
+        {   
+           
             switch (orderStatusForm.OrderStatus)
             {
                 case OrderStatus.Pending:
@@ -56,8 +57,10 @@ namespace Deli.Controllers
                     return Ok(await _orderServices.Cancel(id, Id, Language));
                 case OrderStatus.Delivered:
                     return Ok(await _orderServices.Delivered(id, Id, Language));
-                case OrderStatus.Shipped:
-                    return Ok(await _orderServices.Shipped(id, Id, Language,orderStatusForm.DeliveryId));
+                case OrderStatus.PreparingToDeliver:
+                    return Ok(await _orderServices.PreparingForDelivery(id, Id, Language,orderStatusForm.DeliveryId));
+                case OrderStatus.Delivering:
+                    return Ok(await _orderServices.Delivering(id, Id,Language));
                 default:
                     return BadRequest("Invalid status");
             }

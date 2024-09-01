@@ -30,7 +30,8 @@ public interface IOrderServices
     Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
-    Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language,Guid? DeliveryId);
+    Task<(string? done, string? error)> PreparingForDelivery(Guid id, Guid userId, string language,Guid? DeliveryId);
+    Task<(string? done, string? error)> Delivering(Guid id, Guid userId, string language);
     Task<(string? done, string? error)>  Cancel(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Reject(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Rating(Guid id, Guid userId, RatingOrderForm ratingOrderForm, string language);
@@ -45,6 +46,7 @@ public interface IOrderServices
     Task<(OrderDto? order, string? error)> CreateOrderByCashier(CashierOrderFormDto form, Guid userId, string language);
     Task<(OrderDto? order, string? error)> PayCashierOrder(Guid id,decimal price, Guid userId, string language);
     Task<(List<CashierOrderLogDto>? logs, string? error)> GetCashierOrderLog(Guid id, string language);
+    Task<bool> CheckForChangeOrderStatusPermission(Guid userId, OrderStatus orderStatus);
 }
 
 public class OrderServices : IOrderServices
@@ -641,7 +643,7 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.Shipped)
+        if(order.OrderStatus!=OrderStatus.Delivering)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not Delivering status", "الطلب ليس في حالة التوصيل", language));
         order.OrderStatus = OrderStatus.Delivered;
@@ -683,7 +685,7 @@ public class OrderServices : IOrderServices
 
     }
 
-    public async Task<(string? done, string? error)> Shipped(Guid id, Guid userId, string language,Guid? DeliveryId)
+    public async Task<(string? done, string? error)> PreparingForDelivery(Guid id, Guid userId, string language,Guid? DeliveryId)
     {
         if(DeliveryId==null)
             return (null,
@@ -699,24 +701,10 @@ public class OrderServices : IOrderServices
         if(order.OrderStatus!=OrderStatus.Accepted)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
-        order.OrderStatus = OrderStatus.Shipped;
-        order.DateOfShipped = DateTime.Now;
+        order.OrderStatus = OrderStatus.PreparingToDeliver;
         order.DeliveryId = DeliveryId;
         var update = await _repositoryWrapper.Order.Update(order);
-        var notificationForm = new Notification
-        {
-            Title = "تم شحن الطلب",
-            Description = "تم شحن الطلب",
-            UserId = order.UserId,
-        };
-        await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, order.UserId.ToString());
-        var oneSignalNotification = new Notification
-        {
-            Title = "تم شحن الطلب",
-            Description = "تم شحن الطلب",
-        };
-        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
+       
     
         if (update == null)
             return (null,
@@ -724,11 +712,49 @@ public class OrderServices : IOrderServices
                     language));
        
         
-       await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddFullAddress);
     
         return (
-            ErrorResponseException.GenerateLocalizedResponse("The order has been shipped and is on its way", "تم شحن الطلب وهو في الطريق", language),
+            ErrorResponseException.GenerateLocalizedResponse("The order is being prepared for delivery", "يتم تجهيز الطلب للتوصيل",
+                language),
             null);
+    }
+    public async Task<(string? done, string? error)> Delivering(Guid id, Guid userId, string language)
+    {
+        var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
+        if (order == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus!=OrderStatus.PreparingToDeliver)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Order is not preparing for delivery", "الطلب ليس في حالة التوصيل", language));
+        order.OrderStatus = OrderStatus.Delivering;
+        order.DateOfShipped = DateTime.Now;
+        var update = await _repositoryWrapper.Order.Update(order);
+        var notificationForm = new Notification
+        {
+            Title = "الطلب في طريقه لك",
+            Description = "الطلب في طريقه لك",
+            UserId = order.UserId,
+        };
+        await _repositoryWrapper.Notification.Add(notificationForm);
+        //OneSignal.SendNoitications(notificationForm, userId.ToString());
+        var oneSignalNotification = new Notification
+        {
+            Title = "الطلب في طريقه لك",
+            Description = "الطلب في طريقه لك",
+        };
+        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddFullAddress);
+
+        if (update == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
+                    language));
+        return (
+            ErrorResponseException.GenerateLocalizedResponse("The order is being delivered", "يتم توصيل الطلب",
+                language),
+            null);
+
     }
 
 
@@ -743,19 +769,13 @@ public class OrderServices : IOrderServices
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
-        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-        var user= await _repositoryWrapper.User.Get(x => x.Id == userId, i => i.Include(s => s.Role));
-        var orderUser=await _repositoryWrapper.User.Get(u=>u.Id==order.UserId);
-        foreach (var orderCar in orderCars.data)
-        {
-
-            if (order.UserId != userId) //todo check if user is admin
+        
+            if (order.UserId != userId )
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
-           // var car = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
-          //  await _repositoryWrapper.Item.Update(car);
-        }
+          
+        
 
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
@@ -778,8 +798,6 @@ public class OrderServices : IOrderServices
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
         
-       // await emailService.SendEmail(order.Email, ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء طلبك", language),
-          //  ErrorResponseException.GenerateLocalizedResponse("Your order has been canceled", "تم الغاء طلبك", language));
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been canceled", "تم الغاء الطلب", language),
@@ -1390,5 +1408,19 @@ public class OrderServices : IOrderServices
         var defaultAppSetting = appsetting.data.FirstOrDefault() ?? throw new Exception("App settings not found.");
         var deliveryPrice = IsOuterDelivery ? defaultAppSetting.OtherGovernorateDeliveryPrice : defaultAppSetting.SameGovernorateDeliveryPrice;
         return deliveryPrice;
+    }
+    public async Task<bool> CheckForChangeOrderStatusPermission(Guid userId, OrderStatus orderStatus)
+    {
+        var user = await _repositoryWrapper.User.Get(x => x.Id == userId);
+        if (user == null)
+            return false;
+        var role = await _repositoryWrapper.Role.Get(x => x.Id == user.RoleId);
+        if (role == null)
+            return false;
+        if((role.Name=="Delivery") && orderStatus!=OrderStatus.Delivering && orderStatus!=OrderStatus.Delivered)
+            return false;
+        if (role.Name == "User" && orderStatus != OrderStatus.Canceled)
+            return false;
+        return true;
     }
 }
