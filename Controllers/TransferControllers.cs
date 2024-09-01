@@ -33,15 +33,7 @@ namespace Deli.Controllers
         public async Task<ActionResult<Transfer>> ChangeStatus([FromBody] TransferAcceptForm? form,
             TransferStatus status, Guid id)
         {
-            if (form != null)
-            {
-                if ((form.ItemOrders != null || form.FromInventoryId != null) && status != TransferStatus.Approved)
-                    return
-                        BadRequest(new
-                            { error = "ItemOrders and FromInventoryId should be empty unless the status is approved" });
-                if (form.DeliveryGuyId != null && status != TransferStatus.Delivering)
-                    return BadRequest(new { error = "DeliveryGuyId should be empty unless the status is delivering" });
-            }
+           
 
             switch (status)
             {             

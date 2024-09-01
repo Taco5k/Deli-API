@@ -125,7 +125,8 @@ public class TransferServices : ITransferServices
             (filter.ToInventoryId == null || t.ToInventoryId == filter.ToInventoryId) &&
             (filter.FromInventoryId == null || t.FromInventoryId == filter.FromInventoryId) &&
             (filter.UserId == null || t.UserId == filter.UserId)&&
-            (filter.DeliveryGuyId == null || t.DeliveryGuyId == filter.DeliveryGuyId),
+            (filter.DeliveryGuyId == null || t.DeliveryGuyId == filter.DeliveryGuyId)&&
+            (filter.InventoryId == null || t.ToInventoryId == filter.InventoryId||t.FromInventoryId==filter.InventoryId),
             
             
             filter.PageNumber, filter.PageSize);

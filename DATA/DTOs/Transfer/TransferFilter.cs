@@ -11,6 +11,7 @@ namespace Deli.DATA.DTOs
         public Guid? ToInventoryId { get; set; }
         public Guid? FromInventoryId { get; set; }
         public Guid? UserId { get; set; }
+        public Guid? InventoryId { get; set; }
        
     }
 }
