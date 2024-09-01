@@ -19,16 +19,16 @@ namespace Deli.Controllers
             _transferServices = transferServices;
         }
 
-
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<List<TransferDto>>> GetAll([FromQuery] TransferFilter filter) =>
             Ok(await _transferServices.GetAll(filter,Language), filter.PageNumber, filter.PageSize);
 
-
+        [Authorize]
         [HttpPost("CreateTransferRequest")]
         public async Task<ActionResult<Transfer>> Create([FromBody] TransferForm transferForm) =>
             Ok(await _transferServices.Create(transferForm, Id, Language));
-
+        [Authorize]
         [HttpPut("ChangeStatus{id}")]
         public async Task<ActionResult<Transfer>> ChangeStatus([FromBody] TransferAcceptForm? form,
             TransferStatus status, Guid id)
@@ -59,6 +59,7 @@ namespace Deli.Controllers
                     return BadRequest(new { error = "Invalid state" });
             }
         }
+        [Authorize]
         [HttpPut("TransferOrder/{orderId}/{toInventoryId}")]
         public async Task<ActionResult<OrderDto>> TransferOrder(Guid orderId,Guid toInventoryId)
         => Ok(await _transferServices.TransferOrder(orderId,toInventoryId,Language));

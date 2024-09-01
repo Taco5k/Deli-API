@@ -27,11 +27,11 @@ public class UsersController : BaseController{
     [AllowAnonymous]
     [HttpGet("/api/Users/{id}")]
     public async Task<ActionResult> GetById(Guid id) => OkObject(await _userService.GetUserById(id,Language));
-
+    [Authorize]
     [HttpPut("/api/Users/{id}")]
     public async Task<ActionResult> Update(UpdateUserForm updateUserForm, Guid id) =>
         Ok(await _userService.UpdateUser(updateUserForm, id,Language));
-
+    [Authorize]
     [HttpDelete("/api/Users/{id}")]
     public async Task<ActionResult> Delete(Guid id) => Ok(await _userService.DeleteUser(id,Language));
 
@@ -42,9 +42,10 @@ public class UsersController : BaseController{
    // [HttpPost("AddAddressToUser/{addressId}")]
    // public async Task<ActionResult> AddAddressToUser( Guid addressId) =>
      //   Ok(await _userService.AddAddressToUser(Id, addressId,Language));
-     
+     [Authorize]
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
+    [Authorize]
     [HttpPost("sendNotification")]
     public async Task<ActionResult> SendNotification(string title, string description, string to)
     {

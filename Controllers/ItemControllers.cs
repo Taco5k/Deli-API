@@ -56,10 +56,10 @@ namespace Deli.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ItemDto>> GetById(Guid id) => Ok(await _itemServices.GetById(Id,id,Language));
 
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<Item>> Create([FromBody] ItemForm itemForm) => Ok(await _itemServices.Create(itemForm,Language,Id));
-
+        [Authorize]
         [HttpPost("CreateMultipleItems")]
         public async Task<ActionResult<Item>> CreateMultipleItems([FromBody] List<ItemForm> itemForms)
         {
@@ -71,25 +71,26 @@ namespace Deli.Controllers
             return Ok();
         }
 
-        
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<Item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
 
         
         //[HttpDelete("{id}")]
        // public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
-        [HttpPost("AddOrRemoveItemTowihslist/{itemId}")]
-        [Authorize]
-        public async Task<ActionResult<Wishlist>> AddOrRemoveItemToWishlist(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToLiked(itemId,Id,Language));
-       
-        [HttpGet("GetMYWishlist")]
-        [Authorize]
-        public async Task<ActionResult<Wishlist>> GetMyWishlist() => Ok(await _itemServices.GetMyLikedItems(Id,Language));
+       [Authorize]
+       [HttpPost("AddOrRemoveItemTowihslist/{itemId}")]
         
-        [HttpPost("AddSaleToItem")]
+        public async Task<ActionResult<Wishlist>> AddOrRemoveItemToWishlist(Guid itemId) =>  Ok( await _itemServices.AddOrRemoveItemToLiked(itemId,Id,Language));
         [Authorize]
-        public async Task<ActionResult<Item>> AddSaleToItem([FromBody] SaleForm saleForm) => Ok(await _itemServices.AddSaleToItem(saleForm.ItemId , saleForm.SalePrice , saleForm.StartDate , saleForm.EndDate,Language));
+        [HttpGet("GetMYWishlist")]
       
+        public async Task<ActionResult<Wishlist>> GetMyWishlist() => Ok(await _itemServices.GetMyLikedItems(Id,Language));
+        [Authorize]
+        [HttpPost("AddSaleToItem")]
+    
+        public async Task<ActionResult<Item>> AddSaleToItem([FromBody] SaleForm saleForm) => Ok(await _itemServices.AddSaleToItem(saleForm.ItemId , saleForm.SalePrice , saleForm.StartDate , saleForm.EndDate,Language));
+        [Authorize]
         [HttpPut("EndCurrentSale{itemid}")]
         public async Task<ActionResult<Item>> EndSale(Guid itemid) => Ok(await _itemServices.EndSale(itemid,Language));
         [AllowAnonymous]
@@ -99,19 +100,19 @@ namespace Deli.Controllers
         [HttpGet("GetReview{id}")]
         public async Task<ActionResult<ReviewDto>> GetReviewById(Guid id) => Ok(await _reviewServices.GetById(id,Language));
 
-        
+        [Authorize]
         [HttpPost("CreateReview")]
         public async Task<ActionResult<Review>> CreateReview([FromBody] ReviewForm reviewForm) => Ok(await _reviewServices.Create(reviewForm,Id,Language));
 
-        
+        [Authorize]
         [HttpPut("UpdateReview{id}")]
         public async Task<ActionResult<Review>> UpdateReview([FromBody] ReviewUpdate reviewUpdate, Guid id) => Ok(await _reviewServices.Update(id , reviewUpdate,Id,Language));
 
-        
+        [Authorize]
         [HttpDelete("DeleteReview{id}")]
         public async Task<ActionResult<Review>> DeleteReview(Guid id) =>  Ok( await _reviewServices.Delete(id,Language));
         
-        
+        [Authorize]
         [HttpGet("GetAllSoldItems")]
         public async Task<ActionResult<List<ItemDto>>>GetAllSoldItems([FromQuery] OrderStatisticsFilter filter) => Ok(await _itemServices.GetAllSoldItems(filter,Language));
         [AllowAnonymous]

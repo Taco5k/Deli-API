@@ -1,5 +1,6 @@
 ﻿using Deli.Helpers;
 using Deli.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deli.Controllers;
@@ -18,6 +19,7 @@ public class ExcelController : BaseController
   //      var result = await _excelServices.ImportItemsFromExcel(filePath, language, id);
  //       return Ok(result);
   //  }
+    [Authorize]
     [HttpGet]
     public async Task<ActionResult> ExportItemsToExcel()
     {

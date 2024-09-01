@@ -19,7 +19,7 @@ namespace Deli.Controllers{
             _actionDescriptorCollectionProvider = actionDescriptorCollectionProvider;
             _roleService = roleService;
         }
-
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<AllPermissionsDto>> GetAll([FromQuery] PermissionsFilter filter) =>
             Ok(await _roleService.GetAllPermissions(filter));

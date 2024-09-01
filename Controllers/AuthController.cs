@@ -18,7 +18,7 @@ namespace Deli.Controllers{
         public AuthController(IUserService userService) {
             _userService = userService;
         }
-
+        [Authorize]
         [HttpPost("/api/CreateAdmin")]
         public async Task<ActionResult> CreateAdmin(CreateAdminForm registerForm) =>
             Ok(await _userService.CreateAdmin(registerForm, Language));
@@ -33,21 +33,24 @@ namespace Deli.Controllers{
         [HttpPost("/api/LoginForDelivery")]
         public async Task<ActionResult> LoginForDelivery(DeliveryLoginForm loginForm) =>
             Ok(await _userService.LoginForDelivery(loginForm, Language));
+        [Authorize]
         [HttpPost("/api/createDelivery")]
         public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
             Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
         [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
         public async Task<ActionResult> SubscribeToNews(string email) => Ok(await _userService.SubscribeToNews(Id,email,Language));
+        [Authorize]
         [HttpPost("/api/UnSubscribeToNews{email}")]
         public async Task<ActionResult> UnSubscribeToNews(string email) => Ok(await _userService.UnSubscribeToNews(Id,email,Language));
-        
+        [Authorize]
         [HttpPost("/api/SendEmailToAllSubscribedUsers")]
         public async Task<ActionResult> SendEmailToSubscribedToNewsUsers([FromBody] SendEmailForm email) =>
             Ok(await _userService.SendEmailToAllSubscribedUsers(email.Subject, email.Body, Language)); 
-        [HttpPost("/api/SendEmailToAllUsers")]
-        public async Task<ActionResult> SendEmailToAllUsers([FromBody] SendEmailForm email) =>
-            Ok(await _userService.SendEmailToAllUsers(email.Subject, email.Body, Language));
+        // [Authorize]
+        // [HttpPost("/api/SendEmailToAllUsers")]
+        // public async Task<ActionResult> SendEmailToAllUsers([FromBody] SendEmailForm email) =>
+        //     Ok(await _userService.SendEmailToAllUsers(email.Subject, email.Body, Language));
 
         [AllowAnonymous]
         [HttpPost("OTPverification")]
@@ -61,10 +64,11 @@ namespace Deli.Controllers{
         [HttpPost("RequestPasswordReset/{Email}")]
         public async Task<ActionResult> RequestPasswordReset(string Email) =>
             Ok(await _userService.RequestResetPassword(Email,Language));
-        
+        [Authorize]
         [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
         public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
             Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
+        [Authorize]
         [HttpPut("UpdatePassword")]
         [ProducesResponseType(200)]
         public async Task<ActionResult<UserDto>> UpdatePassword([FromBody] UpdatePasswordForm form)

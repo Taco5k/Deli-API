@@ -26,15 +26,15 @@ namespace Deli.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<PartnersDto>> GetById(Guid id) => Ok(await _partnersServices.GetById(id,Language));
 
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<Partners>> Create([FromBody] PartnersForm partnersForm) => Ok(await _partnersServices.Create(partnersForm,Language));
 
-        
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<Partners>> Update([FromBody] PartnersUpdate partnersUpdate, Guid id) => Ok(await _partnersServices.Update(id , partnersUpdate,Language));
 
-        
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult<Partners>> Delete(Guid id) =>  Ok( await _partnersServices.Delete(id,Language));
         

@@ -26,20 +26,22 @@ namespace Deli.Controllers
         [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<PackageDto>> GetById(Guid id) => Ok(await _packageServices.GetById(id,Language,Id));
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<Package>> Create([FromBody] PackageForm packageForm) => Ok(await _packageServices.Create(packageForm,Language));
 
-        
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<Package>> Update([FromBody] PackageUpdate packageUpdate, Guid id) => Ok(await _packageServices.Update(id , packageUpdate,Language));
 
-        
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult<Package>> Delete(Guid id) =>  Ok( await _packageServices.Delete(id,Language));
-        
+        [Authorize]
         [HttpPut("{id}/deactivate")]
+       
         public async Task<ActionResult<Package>> DeActivate(Guid id) => Ok(await _packageServices.DeActivate(id,Language));
+        [Authorize]
         [HttpPut("{id}/reactivate")]
         public async Task<ActionResult<Package>> ReActivate(Guid id,DateTime startDate, DateTime endDate) => Ok(await _packageServices.ReActivate(id,Language,startDate,endDate));
     }

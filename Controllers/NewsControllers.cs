@@ -26,16 +26,16 @@ namespace Deli.Controllers
         [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<Entities.News>> GetById(Guid id) => Ok(await _newsServices.GetById(id,Language));
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<Entities.News>> Create([FromBody] NewsForm newsForm) => Ok(await _newsServices.Create(newsForm,Language));
 
         
-        
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<Entities.News>> Update([FromBody] NewsUpdate newsUpdate, Guid id) => Ok(await _newsServices.Update(id , newsUpdate,Language));
 
-        
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult<Entities.News>> Delete(Guid id) =>  Ok( await _newsServices.Delete(id,Language));
         

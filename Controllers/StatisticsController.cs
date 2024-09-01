@@ -1,6 +1,7 @@
 using Deli.DATA;
 using Deli.Entities;
 using Deli.Helpers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,7 @@ public class StatisticsController : BaseController
     }
 
 [ProducesResponseType(typeof(StatisticsDto), 200)]
+[Authorize]
 [HttpGet]
 public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
 {

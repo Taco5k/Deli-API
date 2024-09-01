@@ -24,16 +24,18 @@ namespace Deli.Controllers
         [HttpGet]
         public async Task<ActionResult<List<GovernorateDto>>> GetAll([FromQuery] GovernorateFilter filter) => Ok(await _governorateServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<Governorate>> Create([FromBody] GovernorateForm governorateForm) => Ok(await _governorateServices.Create(governorateForm,Language));
+        
         [AllowAnonymous]
         [ HttpGet("{id}")]
         public async Task<ActionResult<GovernorateDto>> GetById(Guid id) => Ok(await _governorateServices.GetById(id,Language));
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<Governorate>> Update([FromBody] GovernorateUpdate governorateUpdate, Guid id) => Ok(await _governorateServices.Update(id , governorateUpdate,Language));
 
-        
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult<Governorate>> Delete(Guid id) =>  Ok( await _governorateServices.Delete(id,Language));
         /*[HttpPut]

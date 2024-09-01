@@ -19,22 +19,22 @@ namespace Deli.Controllers
             _deliveryguyServices = deliveryguyServices;
         }
 
-        
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<List<DeliveryGuyDto>>> GetAll([FromQuery] DeliveryGuyFilter filter) => Ok(await _deliveryguyServices.GetAll(filter) , filter.PageNumber , filter.PageSize);
 
-        
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<DeliveryGuy>> Create([FromBody] DeliveryGuyForm deliveryguyForm) => Ok(await _deliveryguyServices.Create(deliveryguyForm,Language));
 
-        
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult<DeliveryGuy>> Update([FromBody] DeliveryGuyUpdate deliveryguyUpdate, Guid id) => Ok(await _deliveryguyServices.Update(id , deliveryguyUpdate,Language));
 
-        
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<ActionResult<DeliveryGuy>> Delete(Guid id) =>  Ok( await _deliveryguyServices.Delete(id,Language));
-
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<DeliveryGuyDto>> GetById(Guid id) =>
             Ok(await _deliveryguyServices.GetById(id, Language));

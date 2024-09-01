@@ -22,7 +22,7 @@ namespace Deli.Controllers
             _appSettingServices = appSettingServices;
         }
         
-       
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<ActionResult> Update([FromBody] AppsettingsUpdate appsettingUpdate, Guid id) 
         { 
