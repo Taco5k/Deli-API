@@ -45,5 +45,7 @@ public interface IGenericRepository<T, TId>
         bool deleted = false);
 
     Task <T> Detach(T entity);
+    public IQueryable<T> Query();
+    Task<(List<TDto> data, int totalCount)> ExecuteQuery<TDto>(IQueryable<T> query, int pageNumber, int pageSize);
 
 }

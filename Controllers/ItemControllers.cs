@@ -30,6 +30,9 @@ namespace Deli.Controllers
         [HttpGet]
         public async Task<ActionResult<List<ItemDto>>> GetAll([FromQuery] ItemFilter filter) => Ok(await _itemServices.GetAll(Id,filter,Language) , filter.PageNumber , filter.PageSize);
         [AllowAnonymous]
+        [HttpGet("notOptimizedGetAll")]
+        public async Task<ActionResult<List<ItemDto>>> GetAll2([FromQuery] ItemFilter filter) => Ok(await _itemServices.GetAll2(Id,filter,Language) , filter.PageNumber , filter.PageSize);
+        [AllowAnonymous]
         [HttpGet("Search")]
         public async Task<ActionResult> Search([FromQuery]  int PageNumber , int PageSize,[FromQuery] bool? IsActive ,string Keyword="",[FromQuery]bool IsCategory=false)
         {
@@ -121,5 +124,7 @@ namespace Deli.Controllers
         [AllowAnonymous]
         [HttpGet("ItemsYouMayLike")]
         public async Task<ActionResult<List<ItemDto>>> ItemsYouMayLike([FromQuery]BaseFilter filter) => Ok(await _itemServices.ItemsYouMayLike(filter,Language));
+        
+        
     }
 }

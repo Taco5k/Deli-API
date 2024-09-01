@@ -23,6 +23,15 @@ namespace Deli.Repository
 
             return (data, totalCount);
         }
+        public async Task<float> AvgRating(Guid id) =>
+            await _dbContext.Reviews
+                .Where(e => e.ItemId == id)
+                .Select(e => (float?)e.Rating)
+                .AverageAsync() ?? 0f;
+        
+        public async Task<int> ReviewsCount(Guid id) =>
+            await _dbContext.Reviews
+                .CountAsync(e => e.ItemId == id && !e.Deleted);
         
     }
 }

@@ -27,7 +27,12 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
 
         return result;
     }
+    public IQueryable<T> Query()
+    {
+        return _dbContext.Set<T>().AsNoTracking()
+            .Where(i => i.Deleted == false);
 
+    }
 
     public async Task<(List<TDto> data, int totalCount)>GetAll<TDto>(int pageNumber = 0, int pageSize = 10,
         bool deleted = false)
@@ -155,6 +160,7 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
 
         return updatedData;
     }
+    
 
 
     public async Task<T> Get(Expression<Func<T, bool>> predicate, bool deleted = false)
@@ -238,7 +244,7 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
     }
 
     
-    private async Task<(List<TDto> data, int totalCount)> ExecuteQuery<TDto>(IQueryable<T> query, int pageNumber,
+   public async Task<(List<TDto> data, int totalCount)> ExecuteQuery<TDto>(IQueryable<T> query, int pageNumber,
         int pageSize)
     {
         var totalCount = await query.CountAsync();

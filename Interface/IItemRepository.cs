@@ -7,6 +7,7 @@ namespace Deli.Interface
     {
         public (List<ItemDto> data, int totalCount) ExecuteItemDtoQuery(IQueryable<ItemDto> query, int pageNumber,
             int pageSize);
-
+        Task<float> AvgRating(Guid id);
+        Task<int> ReviewsCount(Guid id);
     }
 }
