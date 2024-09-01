@@ -433,7 +433,9 @@ public class OrderServices : IOrderServices
                 order.AddStateName =
                     ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
                         language);
-            
+            var inventory = await _repositoryWrapper.Inventory.Get(x => x.Id == order.InventoryId);
+            if (inventory != null)
+                order.InventoryName = ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
         }
         
         return (orders.data, orders.totalCount, null);
@@ -485,7 +487,9 @@ public class OrderServices : IOrderServices
             resault.AddStateName =
                 ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
                     language);
-
+        var inventory = await _repositoryWrapper.Inventory.Get(x => x.Id == resault.InventoryId);
+        if (inventory != null)
+            resault.InventoryName = ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
 
         return (resault, null);
     }
@@ -567,7 +571,7 @@ public class OrderServices : IOrderServices
                             "احد العناصر غير متوفر", language));
                 var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                     x.InventoryId == order.InventoryId && x.ItemId == item.Id);
-                if (InventoryItem.Quantity < orderCar.Quantity)
+                if (InventoryItem==null|| InventoryItem.Quantity < orderCar.Quantity )
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
@@ -886,6 +890,9 @@ public class OrderServices : IOrderServices
             if (governorate != null)
                 order.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            var inventory = await _repositoryWrapper.Inventory.Get(x => x.Id == order.InventoryId);
+            if (inventory != null)
+                order.InventoryName = ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
         }
 
 
