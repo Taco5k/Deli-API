@@ -1394,8 +1394,11 @@ public class OrderServices : IOrderServices
         
        var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
            x.InventoryId ==ClosestInventory.Id&& x.ItemId == ItemId);
+       var InventoryItems= await _repositoryWrapper.InventoryItem.GetAll(x 
+           =>x.GovernorateId==inventoryItem.GovernorateId&&x.ItemId==ItemId);
+       var quantityInAllGovInventories = InventoryItems.data.Sum(x => x.Quantity);
        
-       if(inventoryItem==null||inventoryItem.Quantity<Quantity)
+       if(quantityInAllGovInventories<Quantity)
           ShowLateWarning = true;
        
        return (ClosestInventory.Id, ShowLateWarning);
