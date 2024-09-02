@@ -155,7 +155,7 @@ public class ItemServices : IItemServices
                     language));
         var date = DateTime.Now;
         var sale = await _repositoryWrapper.Sale.Get(s =>
-            s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+            s.ItemId == item.Id  && date <= s.EndDate);
         if (sale != null && sale.SalePrice!=item.Price)
         {
             item.SalePercintage = ((item.Price.GetValueOrDefault() - sale.SalePrice) / item.Price.GetValueOrDefault()) * 100;
@@ -173,8 +173,16 @@ public class ItemServices : IItemServices
         }
 
         var itemDto = _mapper.Map<ItemDto>(item);
-        if (itemDto.SalePrice != null) itemDto.IsSale = true;
-        else itemDto.IsSale = false;
+        if (itemDto.SalePrice != null)
+        {
+            if(sale.StartDate>date)
+                itemDto.SalePeriod = SalePeriod.Upcoming;
+            else itemDto.SalePeriod = SalePeriod.Current;
+          
+        }
+        else
+            itemDto.SalePeriod = SalePeriod.None;
+        
         var wishlistedItem =
             await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
         if (userId == null) itemDto.IsWishlist = null;
@@ -350,7 +358,7 @@ public class ItemServices : IItemServices
             
             var date=DateTime.Now;
             var sale = await _repositoryWrapper.Sale.Get(s =>
-                s.ItemId == itemDto.Id && date >= s.StartDate && date <= s.EndDate);
+                s.ItemId == itemDto.Id &&  date <= s.EndDate);
             
             if (sale != null && sale.SalePrice!=itemDto.Price)
             { 
@@ -359,7 +367,6 @@ public class ItemServices : IItemServices
                
                 itemDto.SaleStartDate = sale.StartDate;
                 itemDto.SaleEndDate = sale.EndDate;
-                itemDto.IsSale = true;
 
             }
             else
@@ -368,8 +375,16 @@ public class ItemServices : IItemServices
                 itemDto.SalePercintage = null;
                 itemDto.SaleStartDate = null;
                 itemDto.SaleEndDate = null;
-                itemDto.IsSale = false;
             }
+            if (itemDto.SalePrice != null)
+            {
+                if(sale.StartDate>date)
+                    itemDto.SalePeriod = SalePeriod.Upcoming;
+                else itemDto.SalePeriod = SalePeriod.Current;
+          
+            }
+            else
+                itemDto.SalePeriod = SalePeriod.None;
         }
         return (itemsDtos, totalCount, null);
 
@@ -744,14 +759,14 @@ public class ItemServices : IItemServices
             itemDto.IsWishlist = true;
             var date = DateTime.Now;
             var sale = await _repositoryWrapper.Sale.Get(s =>
-                s.ItemId == item.Id && date >= s.StartDate && date <= s.EndDate);
+                s.ItemId == item.Id  && date <= s.EndDate);
             if (sale != null)
             {
                 itemDto.SalePrice = sale.SalePrice;
                 itemDto.SalePercintage = sale.SalePercintage;
                 itemDto.SaleStartDate = sale.StartDate;
                 itemDto.SaleEndDate = sale.EndDate;
-                itemDto.IsSale = true;
+         
             }
             else
             {
@@ -759,8 +774,16 @@ public class ItemServices : IItemServices
                 itemDto.SalePercintage = null;
                 itemDto.SaleStartDate = null;
                 itemDto.SaleEndDate = null;
-                itemDto.IsSale = false;
             }
+            if (itemDto.SalePrice != null)
+            {
+                if(sale.StartDate>date)
+                    itemDto.SalePeriod = SalePeriod.Upcoming;
+                else itemDto.SalePeriod = SalePeriod.Current;
+          
+            }
+            else
+                itemDto.SalePeriod = SalePeriod.None;
             itemDto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
             itemDto.MainDetails =
                 ErrorResponseException.GenerateLocalizedResponse(item.MainDetails, item.ArMainDetails, language);
@@ -993,14 +1016,14 @@ public class ItemServices : IItemServices
         {
             var date = DateTime.Now;
             var sale = await _repositoryWrapper.Sale.Get(s =>
-                s.ItemId == itemDto.Id && date >= s.StartDate && date <= s.EndDate);
+                s.ItemId == itemDto.Id  && date <= s.EndDate);
             if (sale != null)
             {
                 itemDto.SalePrice = sale.SalePrice;
                 itemDto.SalePercintage = sale.SalePercintage;
                 itemDto.SaleStartDate = sale.StartDate;
                 itemDto.SaleEndDate = sale.EndDate;
-                itemDto.IsSale = true;
+             
             }
             else
             {
@@ -1008,8 +1031,16 @@ public class ItemServices : IItemServices
                 itemDto.SalePercintage = null;
                 itemDto.SaleStartDate = null;
                 itemDto.SaleEndDate = null;
-                itemDto.IsSale = false;
             }
+            if (itemDto.SalePrice != null)
+            {
+                if(sale.StartDate>date)
+                    itemDto.SalePeriod = SalePeriod.Upcoming;
+                else itemDto.SalePeriod = SalePeriod.Current;
+          
+            }
+            else
+                itemDto.SalePeriod = SalePeriod.None;
 
             var Item = await _repositoryWrapper.Item.Get(i => i.Id == itemDto.Id);
             itemDto.Name = ErrorResponseException.GenerateLocalizedResponse(Item.Name, Item.ArName, language);
