@@ -8,7 +8,10 @@ using Deli.Entities;
 using Deli.Services;
 
 namespace Deli.Controllers
+
+
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class NotificationsController : BaseController
     {
         private readonly INotificationServices _notificationServices;
@@ -26,13 +29,11 @@ namespace Deli.Controllers
         [HttpPost]
         public async Task<ActionResult<Notification>> Create([FromBody] NotificationForm notificationForm) => Ok(await _notificationServices.Create(notificationForm));
 
-        
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Notification>> Update([FromBody] NotificationUpdate notificationUpdate, Guid id) => Ok(await _notificationServices.Update(id , notificationUpdate));
+        [HttpGet("GetAllSentEmails")]
+        public async Task<ActionResult<List<EmailDto>> > GetAllSentEmails([FromQuery] EmailFilter filter) => Ok(await _notificationServices.GetAllSentEmails(filter));
 
         
-        [HttpDelete("{id}")]
-        public async Task<ActionResult<Notification>> Delete(Guid id) =>  Ok( await _notificationServices.Delete(id));
+       
         
     }
 }

@@ -4,6 +4,7 @@ using Deli.Repository;
 using Deli.Services;
 using Deli.DATA.DTOs;
 using Deli.Entities;
+using Deli.Helpers.OneSignal;
 using Deli.Interface;
 
 namespace Deli.Services;
@@ -13,8 +14,7 @@ public interface INotificationServices
 {
 Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm );
 Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(NotificationFilter filter);
-Task<(Notification? notification, string? error)> Update(Guid id , NotificationUpdate notificationUpdate);
-Task<(Notification? notification, string? error)> Delete(Guid id);
+Task<(List<EmailDto>? emails, int? totalCount, string? error)> GetAllSentEmails(EmailFilter filter);
 }
 
 public class NotificationServices : INotificationServices
@@ -34,25 +34,45 @@ public NotificationServices(
    
 public async Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm )
 {
-    throw new NotImplementedException();
+    var notification = _mapper.Map<Notification>(notificationForm);
+    notification.NotifyFor = "All";
+    
+    var result = await _repositoryWrapper.Notification.Add(notification);
+    
+    if (result == null)
+    {
+        return (null, "Failed to create notification");
+    }
+    var oneSignalNotification = new Notification
+    {
+        Title = notificationForm.Title,
+       Description = notificationForm.Description,
+    };
+    OneSignal.SendNoitications(oneSignalNotification, "All");
+    return (result, null);
       
 }
 
 public async Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(NotificationFilter filter)
     {
-        throw new NotImplementedException();
+        var notifications = await _repositoryWrapper.Notification.GetAll<NotificationDto>(n=>
+            (filter.UserId==null && n.NotifyFor == "All") || n.UserId == filter.UserId
+            
+            , filter.PageNumber, filter.PageSize);
+        return (notifications.data, notifications.totalCount, null);
     }
 
-public async Task<(Notification? notification, string? error)> Update(Guid id ,NotificationUpdate notificationUpdate)
+
+
+public async Task<(List<EmailDto>? emails, int? totalCount, string? error)> GetAllSentEmails(EmailFilter filter)
     {
-        throw new NotImplementedException();
-      
+       
+            var emails = await _repositoryWrapper.Email.GetAll<EmailDto>(e=>
+           (filter.SenderId==null|| e.SenderId == filter.SenderId), filter.PageNumber, filter.PageSize);
+            
+            return (emails.data, emails.totalCount, null);
+        
     }
 
-public async Task<(Notification? notification, string? error)> Delete(Guid id)
-    {
-        throw new NotImplementedException();
-   
-    }
 
 }

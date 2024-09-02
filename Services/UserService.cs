@@ -31,7 +31,7 @@ namespace Deli.Services
         Task<(UserDto? user, string? error)> AddAddressToUser(Guid userId, Guid addressId, string language);
         Task<(NewsSubscribedUser? newssubscribeduser, string? error)> SubscribeToNews(Guid userId,string email, string language);
         Task<(NewsSubscribedUser? newssubscribeduser, string? error)> UnSubscribeToNews(Guid userId,string email, string language);
-        Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language);
+        Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language,Guid SenderId);
         Task<(UserDto? user , string? error)> SignInWithGoogle(string idToken, string language);
         Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllUsers( string subject, string body,string language);
         Task<(object obj,string? error)> RequestResetPassword(string email, string language);
@@ -336,7 +336,7 @@ namespace Deli.Services
             return (newsSubscribedUser, null);
         }
 
-       public async Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language)
+       public async Task<(EmailSendingResultDto emailSendingResultDto , string? error)> SendEmailToAllSubscribedUsers( string subject, string body,string language,Guid SenderId)
         {
             var newsSubscribedUsers = await _repositoryWrapper.NewsSubscribedUser.GetAll();
             if (newsSubscribedUsers.totalCount == 0) return (null, ErrorResponseException.GenerateLocalizedResponse("No subscribed users", "لا يوجد مستخدمين مشتركين", language));
@@ -344,6 +344,13 @@ namespace Deli.Services
             {
                 await _emailService.SendEmail(newsSubscribedUser.Email, subject, body);
             }
+            await _repositoryWrapper.Email.Add(new Email
+            {
+                Body = body,
+                Subject = subject,
+                SenderId = SenderId,
+            });
+            
             return( new EmailSendingResultDto
             {
                 Subject = subject,

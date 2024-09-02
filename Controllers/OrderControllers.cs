@@ -43,28 +43,21 @@ namespace Deli.Controllers
         [Authorize]
         [HttpPut("ChangeStatus/{id}")]
         public async Task<ActionResult<string>> ChangeStatus(Guid id, [FromBody] OrderStatusForm orderStatusForm)
-        {   
+        {
             if(await _orderServices.CheckForChangeOrderStatusPermission( Id, orderStatusForm.OrderStatus) == false)
                 return BadRequest("You don't have permission to change this order status");
-            switch (orderStatusForm.OrderStatus)
+            return orderStatusForm.OrderStatus switch
             {
-                case OrderStatus.Pending:
-                    return "Cannot change status to pending";
-                case OrderStatus.Accepted:
-                    return Ok(await _orderServices.Approve(id, Id, Language));
-                case OrderStatus.Rejected:
-                    return Ok(await _orderServices.Reject(id, Id, Language));
-                case OrderStatus.Canceled:
-                    return Ok(await _orderServices.Cancel(id, Id, Language));
-                case OrderStatus.Delivered:
-                    return Ok(await _orderServices.Delivered(id, Id, Language));
-                case OrderStatus.PreparingToDeliver:
-                    return Ok(await _orderServices.PreparingForDelivery(id, Id, Language,orderStatusForm.DeliveryId));
-                case OrderStatus.Delivering:
-                    return Ok(await _orderServices.Delivering(id, Id,Language));
-                default:
-                    return BadRequest("Invalid status");
-            }
+                OrderStatus.Pending => "Cannot change status to pending",
+                OrderStatus.Accepted => Ok(await _orderServices.Approve(id, Id, Language)),
+                OrderStatus.Rejected => Ok(await _orderServices.Reject(id, Id, Language)),
+                OrderStatus.Canceled => Ok(await _orderServices.Cancel(id, Id, Language)),
+                OrderStatus.Delivered => Ok(await _orderServices.Delivered(id, Id, Language)),
+                OrderStatus.PreparingToDeliver => Ok(
+                    await _orderServices.PreparingForDelivery(id, Id, Language, orderStatusForm.DeliveryId)),
+                OrderStatus.Delivering => Ok(await _orderServices.Delivering(id, Id, Language)),
+                _ => BadRequest("Invalid status")
+            };
         }
         [Authorize]
         [HttpPut("Rating/{id}")]

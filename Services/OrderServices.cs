@@ -335,11 +335,15 @@ public class OrderServices : IOrderServices
             Description = "تم انشاء الطلب بنجاح",
             UserId = user.Id,
             NotifyFor = user.Id.ToString(),
-            Date = DateTime.Now,
 
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
-        OneSignal.SendNoitications(notificationForm, user.Id.ToString());
+        var oneSignalNotification = new Notification
+        {
+            Title = "تم الغاء الطلب",
+            Description = "تم الغاء الطلب",
+        };
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
         await _emailService.SendEmailForCreatedOrder(user.Email, updatedOrder,order.AddFullAddress);
 
         return (_mapper.Map<OrderDto>(updatedOrder), null);
@@ -594,7 +598,6 @@ public class OrderServices : IOrderServices
                 Description = "تمت الموافقة على الطلب",
                 UserId = order.UserId,
                 NotifyFor = order.UserId.ToString(),
-                Date = DateTime.Now,
 
             };
             await _repositoryWrapper.Notification.Add(notificationForm);
@@ -628,7 +631,7 @@ public class OrderServices : IOrderServices
             Title = "تمت الموافقة على الطلب",
             Description = "تمت الموافقة على الطلب",
         };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
@@ -651,6 +654,7 @@ public class OrderServices : IOrderServices
             Title = "تم اكمال الطلب",
             Description = "تم اكمال الطلب",
             UserId = order.UserId,
+            NotifyFor = order.UserId.ToString(),
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
         //OneSignal.SendNoitications(notificationForm, userId.ToString());
@@ -659,7 +663,7 @@ public class OrderServices : IOrderServices
             Title = "تم اكمال الطلب",
             Description = "تم اكمال الطلب",
         };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
 
         if (update == null)
             return (null,
@@ -733,6 +737,7 @@ public class OrderServices : IOrderServices
             Title = "الطلب في طريقه لك",
             Description = "الطلب في طريقه لك",
             UserId = order.UserId,
+            NotifyFor = order.UserId.ToString(),
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
         //OneSignal.SendNoitications(notificationForm, userId.ToString());
@@ -741,7 +746,7 @@ public class OrderServices : IOrderServices
             Title = "الطلب في طريقه لك",
             Description = "الطلب في طريقه لك",
         };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
         await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddFullAddress);
 
         if (update == null)
@@ -781,6 +786,7 @@ public class OrderServices : IOrderServices
             Title = "تم الغاء الطلب",
             Description = "تم الغاء الطلب",
             UserId = order.UserId,
+            NotifyFor = order.UserId.ToString(),
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
         //OneSignal.SendNoitications(notificationForm, userId.ToString());
@@ -789,7 +795,7 @@ public class OrderServices : IOrderServices
             Title = "تم الغاء الطلب",
             Description = "تم الغاء الطلب",
         };
-        OneSignal.SendNoitications(oneSignalNotification, userId.ToString());
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
 
         if (update == null)
             return (null,
@@ -822,6 +828,21 @@ public class OrderServices : IOrderServices
                     language));
         await _emailService.SendEmailForRejectedOrder(order.Email, order,order.AddFullAddress);
         
+        var notificationForm = new Notification
+        {
+            Title = "تم رفض الطلب",
+            Description = "تم رفض الطلب",
+            UserId = order.UserId,
+            NotifyFor = order.UserId.ToString(),
+        };
+        await _repositoryWrapper.Notification.Add(notificationForm);
+        //OneSignal.SendNoitications(notificationForm, userId.ToString());
+        var oneSignalNotification = new Notification
+        {
+            Title = "تم رفض الطلب",
+            Description = "تم رفض الطلب",
+        };
+        OneSignal.SendNoitications(oneSignalNotification, order.UserId.ToString());
         
 
         return (

@@ -15,6 +15,7 @@ public class DataContext : DbContext
 
 
     // here to add
+public DbSet<Email> Emails { get; set; }
 public DbSet<DeliveryOrder> DeliveryOrders { get; set; }
 public DbSet<Vehicle> Vehicles { get; set; }
 public DbSet<CashierCustomer> CashierCustomers { get; set; }

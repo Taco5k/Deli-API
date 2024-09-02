@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
+using AutoMapper;
 using Deli;
+using Deli.DATA.DTOs;
 using Deli.Entities;
 using Deli.Interface;
 
@@ -14,6 +16,7 @@ public class EmailService
     {
         _repositoryWrapper = repositoryWrapper;
     }
+   
   
     public async Task SendEmail(string? toEmail, string subject, string body)
     {
@@ -36,6 +39,7 @@ public class EmailService
 
         await smtpClient.SendMailAsync(mailMessage);
     }
+  
     public async Task<bool> SendEmailForCreatedOrder(string toEmail, Order order, string addressName)
 {
     var appSettings = await _repositoryWrapper.Appsettings.GetAll();

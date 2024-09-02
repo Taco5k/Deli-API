@@ -46,7 +46,7 @@ namespace Deli.Controllers{
         [Authorize]
         [HttpPost("/api/SendEmailToAllSubscribedUsers")]
         public async Task<ActionResult> SendEmailToSubscribedToNewsUsers([FromBody] SendEmailForm email) =>
-            Ok(await _userService.SendEmailToAllSubscribedUsers(email.Subject, email.Body, Language)); 
+            Ok(await _userService.SendEmailToAllSubscribedUsers(email.Subject, email.Body, Language,Id)); 
         // [Authorize]
         // [HttpPost("/api/SendEmailToAllUsers")]
         // public async Task<ActionResult> SendEmailToAllUsers([FromBody] SendEmailForm email) =>

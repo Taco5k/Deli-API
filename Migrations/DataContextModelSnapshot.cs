@@ -540,6 +540,34 @@ namespace Deli.Migrations
                     b.ToTable("DiscoverDelis");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Email", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("Emails");
+                });
+
             modelBuilder.Entity("Deli.Entities.FeedBack", b =>
                 {
                     b.Property<Guid>("Id")
@@ -970,13 +998,7 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
-
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("Date")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("Deleted")
@@ -985,16 +1007,7 @@ namespace Deli.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<bool>("IsRead")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("NotifyFor")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("NotifyId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Picture")
                         .HasColumnType("text");
 
                     b.Property<string>("Title")
@@ -1988,6 +2001,15 @@ namespace Deli.Migrations
                     b.Navigation("Delivery");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Email", b =>
+                {
+                    b.HasOne("Deli.Entities.AppUser", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("Deli.Entities.Inventory", b =>

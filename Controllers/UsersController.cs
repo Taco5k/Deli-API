@@ -45,20 +45,7 @@ public class UsersController : BaseController{
      [Authorize]
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
-    [Authorize]
-    [HttpPost("sendNotification")]
-    public async Task<ActionResult> SendNotification(string title, string description, string to)
-    {
-        var notification = new Notification
-        {
-            Title = title,
-            Description = description,
-            Date = DateTime.Now,
-            CreatedAt = DateTime.Now
-        };
-        var result = OneSignal.SendNoitications(notification, to);
-        return Ok(result);
-    }
+   
     
    
         

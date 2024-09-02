@@ -13,6 +13,16 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IEmailRepository _Email;
+
+public IEmailRepository Email {
+    get {
+        if(_Email == null) {
+            _Email = new EmailRepository(_context, _mapper);
+        }
+        return _Email;
+    }
+}
 private IDeliveryOrderRepository _DeliveryOrder;
 
 public IDeliveryOrderRepository DeliveryOrder {

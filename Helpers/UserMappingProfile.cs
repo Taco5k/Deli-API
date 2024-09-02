@@ -38,6 +38,9 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<Email, EmailDto>();
+CreateMap<EmailForm,Email>();
+CreateMap<EmailUpdate,Email>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<DeliveryOrder, DeliveryOrderDto>();
 CreateMap<Vehicle, VehicleDto>();
 CreateMap<VehicleFormDto,Vehicle>();
