@@ -357,7 +357,6 @@ CreateMap<CashierOrderLog, CashierOrderLogDto>();
 CreateMap<CashierOrderFormDto, Order>();
 CreateMap<OrderForm, Order>()
     .ForMember(e => e.OrderStatus, opt => opt.MapFrom(src => OrderStatus.Pending));
-CreateMap<OrderUpdate,Order>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<OrderItem, OrderItemDto>()
     .ForMember(dest=>dest.Id,opt=>opt.MapFrom(src=>src.Id))
     .ForMember(dest=>dest.ItemId,

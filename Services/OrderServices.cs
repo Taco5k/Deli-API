@@ -27,7 +27,7 @@ public interface IOrderServices
         string language);
     
     Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language,Guid? governorateId);
-    Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
+   // Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
     Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> PreparingForDelivery(Guid id, Guid userId, string language,Guid? DeliveryId);
@@ -497,11 +497,7 @@ public class OrderServices : IOrderServices
         return (resault, null);
     }
 
-    public async Task<(Order? order, string? error)> Update(Guid id, OrderUpdate orderUpdate, string language)
-    {
-        throw new NotImplementedException();
-
-    }
+   
 
      public async Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language)
     {
@@ -703,6 +699,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
         order.OrderStatus = OrderStatus.PreparingToDeliver;
+        order.DateOfPreparingToDeliver = DateTime.Now;
         order.DeliveryId = DeliveryId;
         var update = await _repositoryWrapper.Order.Update(order);
        
@@ -729,7 +726,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not preparing for delivery", "الطلب ليس في حالة التوصيل", language));
         order.OrderStatus = OrderStatus.Delivering;
-        order.DateOfShipped = DateTime.Now;
+        order.DateOfDelivering = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
         var notificationForm = new Notification
         {
@@ -816,6 +813,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         order.OrderStatus = OrderStatus.Rejected;
+        order.DateOfRejected = DateTime.Now;
 
         var update = await _repositoryWrapper.Order.Update(order);
         if (update == null)
