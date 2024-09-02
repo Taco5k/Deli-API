@@ -7,10 +7,6 @@ namespace Deli.DATA.DTOs.User
         public Guid? RoleId { get; set; }
         public string? RoleName { get; set; }
         public string? Role { get; set; }
-        
-        public Guid? GovernorateId { get; set; }
-        public string? GovernorateName { get; set; }
-        
         public Guid? InventoryId { get; set; }
         public string? InventoryName { get; set; }
         

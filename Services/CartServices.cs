@@ -77,16 +77,7 @@ namespace Deli.Services
                         
                       
                     }
-                    cart.deliveryPrice = await GetDeliveryPrice(user.GovernorateId);
-                  
-                  
                     
-                    
-                    
-                
-            
-
-         
             return (cart, null);
         }
         public async Task<(string? message, string? error)> AddToCart(Guid userId, CartForm cartForm,string language)

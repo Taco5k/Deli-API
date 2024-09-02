@@ -9,9 +9,6 @@ namespace Deli.Entities
         
         public Inventory? Inventory { get; set; }
         
-        public Governorate? Governorate { get; set; }
-        public Guid? GovernorateId { get; set; }
-        
         public List<Address>? Addresses { get; set; }
 
         public Cart Cart { get; set; }

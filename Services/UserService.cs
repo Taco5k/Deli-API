@@ -148,11 +148,6 @@ namespace Deli.Services
                     ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل",
                         language));
             if (user != null && user.OTPrequired) await _repositoryWrapper.User.SoftDelete(user.Id);
-            var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == registerForm.GovernorateId);
-            if (governorate == null)
-                return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("Governorate not found", "المحافظة غير متوفرة",
-                        language));
             var Role = await _repositoryWrapper.Role.Get(r => r.Name == "User");
 
             var newUser = new AppUser
@@ -160,7 +155,6 @@ namespace Deli.Services
                 Email = registerForm.Email,
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
-                GovernorateId = registerForm.GovernorateId,
                 OTPrequired = true,
                 UserType = UserType.USER,
                 RoleId = Role.Id,

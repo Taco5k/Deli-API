@@ -96,9 +96,6 @@ namespace Deli.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("GovernorateId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Image")
                         .HasColumnType("text");
 
@@ -142,8 +139,6 @@ namespace Deli.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("GovernorateId");
 
                     b.HasIndex("InventoryId");
 
@@ -1943,10 +1938,6 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
-                    b.HasOne("Deli.Entities.Governorate", "Governorate")
-                        .WithMany()
-                        .HasForeignKey("GovernorateId");
-
                     b.HasOne("Deli.Entities.Inventory", "Inventory")
                         .WithMany()
                         .HasForeignKey("InventoryId");
@@ -1954,8 +1945,6 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId");
-
-                    b.Navigation("Governorate");
 
                     b.Navigation("Inventory");
 
