@@ -20,7 +20,7 @@ public interface IItemServices
 Task<(Item? item, string? error)> Create(ItemForm itemForm, string language,Guid id);
 Task<(ItemDto? item, string? error)> GetById(Guid userId,Guid id, string language);
 Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll(Guid userId,ItemFilter filter, string language);
-Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll2(Guid userId,ItemFilter filter, string language);
+//Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll2(Guid userId,ItemFilter filter, string language);
  
 Task<(ItemDto? item, string? error)> Update(Guid id , ItemUpdate itemUpdate, string language);
 Task<(Item? item, string? error)> Delete(Guid id, string language);
@@ -375,141 +375,141 @@ public class ItemServices : IItemServices
 
     }
 
-    public async Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll2(Guid userId, ItemFilter filter,
-        string language)
-    {
-        
-            var user = await _repositoryWrapper.User.Get(i => i.Id == userId);
-            if(user!=null)
-            if (user.InventoryId != null) filter.InventoryId = user.InventoryId;
-        
-    
-    
-    filter.Name = filter.Name?.ToLower();
-        var (item, totalCount) = await _repositoryWrapper.Item.GetAll<ItemDto>(
-            x => (string.IsNullOrEmpty(filter.Name) || (x.Name.ToLower().Contains(filter.Name) ||
-                                                        x.ArName.ToLower().Contains(filter.Name)
-                                                        || x.ItemTags.Any(t =>
-                                                            t.Tag.Name.ToLower().Contains(filter.Name)) ||
-                                                        x.RefNumber.ToLower().Contains(filter.Name))) &&
-                 (filter.IsActive == null || x.IsActive == filter.IsActive) &&
-    
-                 (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
-                 (filter.CategoryIds == null || filter.CategoryIds.Contains((Guid)x.CategoryId)) &&
-                 (filter.Quantity == null || x.Quantity >= filter.Quantity));
-        if(filter.GetMostSold==true)
-            item=item.Take(20).OrderByDescending(i=>i.TimesSold).ToList();
-            
-                
-    
-        var result = new List<ItemDto>();
-        foreach (var itemDto in item)
-        {
-            var tempPrice = itemDto.Price;
-            var reviews = await _repositoryWrapper.Review.GetAll(r => r.ItemId == itemDto.Id);
-            if (reviews.data != null && reviews.data.Count > 0)
-            {
-                itemDto.AvgRating = (float)reviews.data.Average(r => r.Rating);
-            }
-            else
-            {
-                itemDto.AvgRating = 0;
-            }
-    
-            if (itemDto.AvgRating < filter.AvgRating)
-            {
-                continue;
-            }
-    
-            var date = DateTime.Now;
-            var sale = await _repositoryWrapper.Sale.Get(s =>
-                s.ItemId == itemDto.Id && date >= s.StartDate && date <= s.EndDate);
-            if (sale != null && sale.SalePrice!=itemDto.Price)
-            { 
-                itemDto.SalePercintage = itemDto.Price != 0 ? (itemDto.Price - sale.SalePrice) / itemDto.Price * 100 : 0;
-                itemDto.SalePrice = sale.SalePrice;
-                tempPrice = sale.SalePrice;
-               
-                itemDto.SaleStartDate = sale.StartDate;
-                itemDto.SaleEndDate = sale.EndDate;
-                itemDto.IsSale = true;
-    
-            }
-            else
-            {   
-                itemDto.SalePrice = null;
-                itemDto.SalePercintage = null;
-                itemDto.SaleStartDate = null;
-                itemDto.SaleEndDate = null;
-                itemDto.IsSale = false;
-            }
-    
-            if (filter.IsSale == true && itemDto.SalePrice == null)
-            {
-                continue;
-    
-            }
-    
-            if (filter.EndPrice != null && (tempPrice > filter.EndPrice || tempPrice < filter.StartPrice))
-            {
-                continue;
-            }
-            if(filter.InventoryId!=null){
-                var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemDto.Id && i.InventoryId == filter.InventoryId);
-                if (inventoryItem == null)
-                {
-                    continue;
-                }
-                itemDto.Quantity = inventoryItem.Quantity;
-            }
-    
-            var wishlistedItem =
-                await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
-            if (userId == null) itemDto.IsWishlist = null;
-            else itemDto.IsWishlist = wishlistedItem != null;
-    
-            itemDto.ReviewsCount = reviews.data.Count;
-            var originalItem = await _repositoryWrapper.Item.Get(x => x.Id == itemDto.Id);
-            var category = await _repositoryWrapper.Category.Get(c => c.Id == originalItem.CategoryId);
-            if(category!=null)
-            itemDto.CategoryName =
-                ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
-            /*var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == originalItem.InventoryId);
-            itemDto.InventoryName =
-                ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
-            var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == inventory.GovernorateId);
-            itemDto.GovernorateName =
-                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);*/
-            itemDto.Name =
-                ErrorResponseException.GenerateLocalizedResponse(originalItem.Name, originalItem.ArName, language);
-            itemDto.MainDetails =
-                ErrorResponseException.GenerateLocalizedResponse(originalItem.MainDetails, originalItem.ArMainDetails,
-                    language);
-            itemDto.Description =
-                ErrorResponseException.GenerateLocalizedResponse(originalItem.Description, originalItem.ArDescription,
-                    language);
-            itemDto.IsAddedToCart =
-                await _repositoryWrapper.Cart.Get(c =>
-                    c.UserId == userId && c.ItemOrders.Any(i => i.ItemId == itemDto.Id)) != null;
-            if (itemDto.IsAddedToCart == true)
-            {
-                var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
-    
-                var itemOrder =
-                    await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.ItemId == itemDto.Id);
-                itemDto.QuantityAddedToCart = itemOrder.Quantity;
-            }
-    
-            result.Add(itemDto);
-    
-    
-        }
-    
-        var query = result.AsQueryable();
-        var (data, totalcount) = _repositoryWrapper.Item.ExecuteItemDtoQuery(query, filter.PageNumber, filter.PageSize);
-        return (data, totalcount, null);
-    
-    }
+    // public async Task<(List<ItemDto> items, int? totalCount, string? error)> GetAll2(Guid userId, ItemFilter filter,
+    //     string language)
+    // {
+    //     
+    //         var user = await _repositoryWrapper.User.Get(i => i.Id == userId);
+    //         if(user!=null)
+    //         if (user.InventoryId != null) filter.InventoryId = user.InventoryId;
+    //     
+    //
+    //
+    // filter.Name = filter.Name?.ToLower();
+    //     var (item, totalCount) = await _repositoryWrapper.Item.GetAll<ItemDto>(
+    //         x => (string.IsNullOrEmpty(filter.Name) || (x.Name.ToLower().Contains(filter.Name) ||
+    //                                                     x.ArName.ToLower().Contains(filter.Name)
+    //                                                     || x.ItemTags.Any(t =>
+    //                                                         t.Tag.Name.ToLower().Contains(filter.Name)) ||
+    //                                                     x.RefNumber.ToLower().Contains(filter.Name))) &&
+    //              (filter.IsActive == null || x.IsActive == filter.IsActive) &&
+    //
+    //              (filter.CategoryId == null || x.CategoryId == filter.CategoryId) &&
+    //              (filter.CategoryIds == null || filter.CategoryIds.Contains((Guid)x.CategoryId)) &&
+    //              (filter.Quantity == null || x.Quantity >= filter.Quantity));
+    //     if(filter.GetMostSold==true)
+    //         item=item.Take(20).OrderByDescending(i=>i.TimesSold).ToList();
+    //         
+    //             
+    //
+    //     var result = new List<ItemDto>();
+    //     foreach (var itemDto in item)
+    //     {
+    //         var tempPrice = itemDto.Price;
+    //         var reviews = await _repositoryWrapper.Review.GetAll(r => r.ItemId == itemDto.Id);
+    //         if (reviews.data != null && reviews.data.Count > 0)
+    //         {
+    //             itemDto.AvgRating = (float)reviews.data.Average(r => r.Rating);
+    //         }
+    //         else
+    //         {
+    //             itemDto.AvgRating = 0;
+    //         }
+    //
+    //         if (itemDto.AvgRating < filter.AvgRating)
+    //         {
+    //             continue;
+    //         }
+    //
+    //         var date = DateTime.Now;
+    //         var sale = await _repositoryWrapper.Sale.Get(s =>
+    //             s.ItemId == itemDto.Id && date >= s.StartDate && date <= s.EndDate);
+    //         if (sale != null && sale.SalePrice!=itemDto.Price)
+    //         { 
+    //             itemDto.SalePercintage = itemDto.Price != 0 ? (itemDto.Price - sale.SalePrice) / itemDto.Price * 100 : 0;
+    //             itemDto.SalePrice = sale.SalePrice;
+    //             tempPrice = sale.SalePrice;
+    //            
+    //             itemDto.SaleStartDate = sale.StartDate;
+    //             itemDto.SaleEndDate = sale.EndDate;
+    //             itemDto.IsSale = true;
+    //
+    //         }
+    //         else
+    //         {   
+    //             itemDto.SalePrice = null;
+    //             itemDto.SalePercintage = null;
+    //             itemDto.SaleStartDate = null;
+    //             itemDto.SaleEndDate = null;
+    //             itemDto.IsSale = false;
+    //         }
+    //
+    //         if (filter.IsSale == true && itemDto.SalePrice == null)
+    //         {
+    //             continue;
+    //
+    //         }
+    //
+    //         if (filter.EndPrice != null && (tempPrice > filter.EndPrice || tempPrice < filter.StartPrice))
+    //         {
+    //             continue;
+    //         }
+    //         if(filter.InventoryId!=null){
+    //             var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemDto.Id && i.InventoryId == filter.InventoryId);
+    //             if (inventoryItem == null)
+    //             {
+    //                 continue;
+    //             }
+    //             itemDto.Quantity = inventoryItem.Quantity;
+    //         }
+    //
+    //         var wishlistedItem =
+    //             await _repositoryWrapper.Liked.Get(l => l.UserId == userId && l.ItemsIds.Contains(itemDto.Id));
+    //         if (userId == null) itemDto.IsWishlist = null;
+    //         else itemDto.IsWishlist = wishlistedItem != null;
+    //
+    //         itemDto.ReviewsCount = reviews.data.Count;
+    //         var originalItem = await _repositoryWrapper.Item.Get(x => x.Id == itemDto.Id);
+    //         var category = await _repositoryWrapper.Category.Get(c => c.Id == originalItem.CategoryId);
+    //         if(category!=null)
+    //         itemDto.CategoryName =
+    //             ErrorResponseException.GenerateLocalizedResponse(category.Name, category.ArName, language);
+    //         /*var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == originalItem.InventoryId);
+    //         itemDto.InventoryName =
+    //             ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
+    //         var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == inventory.GovernorateId);
+    //         itemDto.GovernorateName =
+    //             ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);*/
+    //         itemDto.Name =
+    //             ErrorResponseException.GenerateLocalizedResponse(originalItem.Name, originalItem.ArName, language);
+    //         itemDto.MainDetails =
+    //             ErrorResponseException.GenerateLocalizedResponse(originalItem.MainDetails, originalItem.ArMainDetails,
+    //                 language);
+    //         itemDto.Description =
+    //             ErrorResponseException.GenerateLocalizedResponse(originalItem.Description, originalItem.ArDescription,
+    //                 language);
+    //         itemDto.IsAddedToCart =
+    //             await _repositoryWrapper.Cart.Get(c =>
+    //                 c.UserId == userId && c.ItemOrders.Any(i => i.ItemId == itemDto.Id)) != null;
+    //         if (itemDto.IsAddedToCart == true)
+    //         {
+    //             var cart = await _repositoryWrapper.Cart.Get(c => c.UserId == userId);
+    //
+    //             var itemOrder =
+    //                 await _repositoryWrapper.ItemOrder.Get(i => i.CartId == cart.Id && i.ItemId == itemDto.Id);
+    //             itemDto.QuantityAddedToCart = itemOrder.Quantity;
+    //         }
+    //
+    //         result.Add(itemDto);
+    //
+    //
+    //     }
+    //
+    //     var query = result.AsQueryable();
+    //     var (data, totalcount) = _repositoryWrapper.Item.ExecuteItemDtoQuery(query, filter.PageNumber, filter.PageSize);
+    //     return (data, totalcount, null);
+    //
+    // }
 
     public async Task<(ItemDto? item, string? error)> Update(Guid id, ItemUpdate itemUpdate, string language)
     {
