@@ -81,10 +81,12 @@ namespace Deli.Services
             var user = await _repositoryWrapper.User.Get(u => u.Email == loginForm.Email);
             if (user == null)
                 return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+                    ErrorResponseException.GenerateLocalizedResponse("Error in either email or password",
+                        "خطأ في البريد الالكتروني او الرقم السري", language));
             if (!BCrypt.Net.BCrypt.Verify(loginForm.Password, user.Password))
                 return (null,
-                    ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language));
+                    ErrorResponseException.GenerateLocalizedResponse("Error in either email or password",
+                        "خطأ في البريد الالكتروني او الرقم السري", language));
 
             var userDto = _mapper.Map<UserDto>(user);
             if (user.OTPrequired == true)
@@ -141,10 +143,11 @@ namespace Deli.Services
         public async Task<(UserDto? UserDto, string? error)> Register(RegisterForm registerForm, string language)
         {
             var user = await _repositoryWrapper.User.Get(u => u.Email == registerForm.Email);
-            if (user != null)
+            if (user != null && user.OTPrequired == false)
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل",
                         language));
+            if (user != null && user.OTPrequired) await _repositoryWrapper.User.SoftDelete(user.Id);
             var governorate = await _repositoryWrapper.Governorate.Get(g => g.Id == registerForm.GovernorateId);
             if (governorate == null)
                 return (null,
