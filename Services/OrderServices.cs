@@ -769,17 +769,24 @@ public class OrderServices : IOrderServices
 
     public async Task<(string? done, string? error)> Cancel(Guid id, Guid userId, string language)
     {
+        bool ReturnQuantityToInv= false;
         var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.Pending)
+        var user=await _repositoryWrapper.User.Get(x => x.Id == userId);
+        if (user == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+        var role = await _repositoryWrapper.Role.Get(x => x.Id == user.RoleId);
+        if(order.OrderStatus!=OrderStatus.Pending && role.Name!="Super Admin" && user.InventoryId==null )
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
+        if(order.OrderStatus!=OrderStatus.Pending) ReturnQuantityToInv = true;
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
         
-            if (order.UserId != userId )
+            if (order.UserId != userId &&  role.Name!="Super Admin" && user.InventoryId==null )
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("You are not authorized to cancel this order",
                         "غير مصرح لك بالغاء هذا الطلب", language));
@@ -807,7 +814,42 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
                     language));
-        
+        if (ReturnQuantityToInv)
+        {
+            var orderItems = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
+            foreach (var orderItem in orderItems.data)
+            {
+                if (orderItem.IsPackage)
+                {
+                    var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItem.PackageId,
+                        i => i.Include(s => s.Items));
+                    if (package == null)
+                        continue;
+                    foreach (var item in package.Items)
+                    {
+                        var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                            x.InventoryId == order.InventoryId && x.ItemId == item.Id);
+                        item.Quantity += orderItem.Quantity;
+                        InventoryItem.Quantity += orderItem.Quantity;
+                        await _repositoryWrapper.InventoryItem.Update(InventoryItem);
+                        await _repositoryWrapper.Item.Update(item);
+                    }
+                }
+                else
+                {
+                    var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItem.ItemId);
+                    if (item == null)
+                       continue;
+                    var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                        x.InventoryId == order.InventoryId && x.ItemId == item.Id);
+                    item.Quantity += orderItem.Quantity;
+                    InventoryItem.Quantity += orderItem.Quantity;
+                    await _repositoryWrapper.InventoryItem.Update(InventoryItem);
+                    await _repositoryWrapper.Item.Update(item);
+                }
+            }
+        }
+
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been canceled", "تم الغاء الطلب", language),
@@ -1445,6 +1487,8 @@ public class OrderServices : IOrderServices
             return false;
         var role = await _repositoryWrapper.Role.Get(x => x.Id == user.RoleId);
         if (role == null)
+            return false;
+        if((role.Name!="Delivery") &&orderStatus==OrderStatus.Delivering || orderStatus==OrderStatus.Delivered)
             return false;
         if((role.Name=="Delivery") && orderStatus!=OrderStatus.Delivering && orderStatus!=OrderStatus.Delivered)
             return false;

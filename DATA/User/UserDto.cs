@@ -29,7 +29,7 @@ namespace Deli.DATA.DTOs.User
         public Guid? VehicleId { get; set; }
         public VehicleDto? Vehicle { get; set; }
         public decimal? financialstatement { get; set; }
-        public List<ItemOrderDto>? OrderItems { get; set; }
+        public bool? HasNoDeliveryOrders { get; set; }=true;
         
        
     }

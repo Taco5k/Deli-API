@@ -223,6 +223,8 @@ namespace Deli.Services
         {
             var userdto = await _repositoryWrapper.User.Get<UserDto>(u => u.Id == id);
             if (userdto == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            var deliveryOrders = await _repositoryWrapper.Order.GetAll(o => o.DeliveryId == userdto.Id && o.OrderStatus == OrderStatus.Delivering);
+            if(deliveryOrders.totalCount>0)   userdto.HasNoDeliveryOrders = false;
             return (userdto, null);
         }
 
@@ -248,7 +250,11 @@ namespace Deli.Services
                 var originalInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId);
                 if(originalInventory!=null)
                 user.InventoryName=ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
-                
+               var deliveryOrders = await _repositoryWrapper.Order.GetAll(o => o.DeliveryId == user.Id && o.OrderStatus == OrderStatus.Delivering);
+               if(deliveryOrders.totalCount>0)   user.HasNoDeliveryOrders = false;
+               
+                 
+               
             }
             return (users, totalCount, null);
         }
@@ -257,6 +263,8 @@ namespace Deli.Services
         {
             var user = await _repositoryWrapper.User.Get<UserDto>(u => u.Id == id);
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            var deliveryOrders = await _repositoryWrapper.Order.GetAll(o => o.DeliveryId == user.Id && o.OrderStatus == OrderStatus.Delivering);
+            if(deliveryOrders.totalCount>0)   user.HasNoDeliveryOrders = false;
             return (user, null);
         }
         public async Task<(UserDto? user, string? error)> AddAddressToUser(Guid userId, Guid addressId, string language)
