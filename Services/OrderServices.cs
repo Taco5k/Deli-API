@@ -399,7 +399,8 @@ public class OrderServices : IOrderServices
                  (filter.Rating == null || x.Rating >= filter.Rating)) &&
                 (filter.DeliveryId == null || x.DeliveryId == filter.DeliveryId)&&
                 (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId)&&
-            (filter.IsRequestedForTransfer == null || x.IsRequestedForTransfer == filter.IsRequestedForTransfer),
+            (filter.IsRequestedForTransfer == null || x.IsRequestedForTransfer == filter.IsRequestedForTransfer)&&
+            (!filter.ShowPreparingForDeliveryAndDeliveringOnly || (x.OrderStatus == OrderStatus.PreparingToDeliver || x.OrderStatus == OrderStatus.Delivering)),
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
