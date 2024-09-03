@@ -6,6 +6,7 @@ using Deli.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Deli.DATA.DTOs.User;
+using Deli.DATA.User;
 using Deli.Entities;
 using Deli.Helpers;
 using Deli.Helpers.OneSignal;
@@ -45,6 +46,10 @@ public class UsersController : BaseController{
      [Authorize]
     [HttpGet("/api/MyProfile")]
     public async Task<ActionResult> GetMyProfile() => OkObject(await _userService.GetMyProfile(Id,Language));
+    [Authorize]
+    [HttpPut("/api/PayFinancialStatement")] 
+    public async Task<ActionResult> PayFinancialStatement([FromBody] FinancialStatementForm form) =>
+        Ok(await _userService.PayFinancialStatement(form.DeliveryId, form.Amount,Language));
    
     
    

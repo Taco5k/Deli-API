@@ -39,6 +39,7 @@ namespace Deli.Services
         Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
         Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language);
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
+        Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
 
 
 
@@ -491,6 +492,17 @@ namespace Deli.Services
             //    // The token could not be validated
             //    return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
            // }
+           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language)
+           {
+               var delivery = await _repositoryWrapper.User.Get(e => e.Id == deliveryId);
+               if (delivery == null)
+                   return (null,ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير متوفر", language));
+               if (delivery.financialstatement < amount)
+                   return (null,ErrorResponseException.GenerateLocalizedResponse("financial statement is less than the amount", "الذمة الحالية اقل من المبلغ", language));
+               delivery.financialstatement -= amount;
+               await _repositoryWrapper.User.Update(delivery);
+               return (_mapper.Map<UserDto>(delivery), null);
+           }
         }
 
     }
