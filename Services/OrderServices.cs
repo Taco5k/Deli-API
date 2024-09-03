@@ -679,6 +679,12 @@ public class OrderServices : IOrderServices
             _context.DeliveryOrders.Remove(deliveryOrder);
             await _context.SaveChangesAsync();
         }
+        var delivery = await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
+        if (delivery != null)
+        {
+            delivery.financialstatement += order.TotalPrice;
+            await _repositoryWrapper.User.Update(delivery);
+        }
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been delivered", "تم توصيل الطلب", language),
