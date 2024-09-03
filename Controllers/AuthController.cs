@@ -64,7 +64,7 @@ namespace Deli.Controllers{
         [HttpPost("RequestPasswordReset/{Email}")]
         public async Task<ActionResult> RequestPasswordReset(string Email) =>
             Ok(await _userService.RequestResetPassword(Email,Language));
-        [Authorize]
+    
         [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
         public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
             Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));

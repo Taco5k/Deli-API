@@ -396,9 +396,9 @@ namespace Deli.Services
         public async Task<(UserDto user, string error)> ResetPassword(string email, string OTP, string newPassword, string language)
         {
             var user = await _repositoryWrapper.User.Get(e => e.Email == email);
-            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+            if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("either email or otp is incorrect", "البريد الالكتروني او الرمز غير صحيح", language));
             
-            if (user.ResetPasswordToken != OTP) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is incorrect", "الرمز غير صحيح", language));
+            if (user.ResetPasswordToken != OTP) return (null, ErrorResponseException.GenerateLocalizedResponse("either email or otp is incorrect", "البريد الالكتروني او الرمز غير صحيح", language));
             user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
             user.ResetPasswordToken = null;
             await _repositoryWrapper.User.Update(user, user.Id);
