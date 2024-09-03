@@ -48,7 +48,7 @@ public async Task<(Notification? notification, string? error)> Create(Notificati
         Title = notificationForm.Title,
        Description = notificationForm.Description,
     };
-    OneSignal.SendNoitications(oneSignalNotification, "All");
+    OneSignal.SendNoitications(oneSignalNotification, ["All"]);
     return (result, null);
       
 }

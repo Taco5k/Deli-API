@@ -24,7 +24,7 @@ public class RoleSeeder
         var per = _context.Permissions.ToList();
 
 
-        if (role == null)
+        if (role==null)
         {
             Role newRole = new Role()
             {
@@ -55,7 +55,7 @@ public class RoleSeeder
                 Password = BCrypt.Net.BCrypt.HashPassword("12345678"),
                 FullName = "Super Admin"
             });
-           
+            _context.SaveChanges();
             }
         var user = _context.Roles.FirstOrDefault(u => u.Name == "User");
         if (user == null)

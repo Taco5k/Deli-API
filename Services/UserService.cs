@@ -252,10 +252,10 @@ namespace Deli.Services
                 user.InventoryName=ErrorResponseException.GenerateLocalizedResponse(originalInventory.Name, originalInventory.ArName, language);
                var deliveryOrders = await _repositoryWrapper.Order.GetAll(o => o.DeliveryId == user.Id && o.OrderStatus == OrderStatus.Delivering);
                if(deliveryOrders.totalCount>0)   user.HasNoDeliveryOrders = false;
-               
-                 
-               
             }
+            
+          
+            
             return (users, totalCount, null);
         }
 

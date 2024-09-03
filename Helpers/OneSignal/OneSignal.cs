@@ -5,7 +5,7 @@ namespace Deli.Helpers.OneSignal;
 
 public class OneSignal
 {
-    public static bool SendNoitications(Notification notification, string to)
+    public static bool SendNoitications(Notification notification, string [] to)
     {
         var configuration = ConfigurationProvider.Configuration;
 
@@ -21,7 +21,7 @@ public class OneSignal
                 app_id = configuration["onesginel:app_id"],
                 headings = new { en = notification.Title, ar = notification.Title },
                 contents = new { en = notification.Description, ar = notification.Description },
-                included_segments = new[] { to }
+                include_external_user_ids = to
             };
             request.AddJsonBody(body);
             client.Execute(request);
