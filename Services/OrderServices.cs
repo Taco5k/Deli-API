@@ -1486,9 +1486,9 @@ public class OrderServices : IOrderServices
         if (user == null)
             return false;
         var role = await _repositoryWrapper.Role.Get(x => x.Id == user.RoleId);
-        if (role == null)
+        if (role == null)   
             return false;
-        if((role.Name!="Delivery") &&orderStatus==OrderStatus.Delivering || orderStatus==OrderStatus.Delivered)
+        if((role.Name!="Delivery") &&(orderStatus==OrderStatus.Delivering || orderStatus==OrderStatus.Delivered))
             return false;
         if((role.Name=="Delivery") && orderStatus!=OrderStatus.Delivering && orderStatus!=OrderStatus.Delivered)
             return false;
