@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Deli.Entities
 {
     public class AppUser : BaseEntity<Guid>
@@ -41,6 +43,11 @@ namespace Deli.Entities
         public string? FacebookAccessToken { get; set; }
         
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
+        [ForeignKey(nameof(VehicleId))]
+        public Guid? VehicleId { get; set; }
+        
+        public Vehicle? Vehicle { get; set; }
+        public decimal? financialstatement { get; set; }
     }
     public enum UserType
     {

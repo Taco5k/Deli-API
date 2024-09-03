@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Deli.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,9 @@ namespace Deli.Entities
         public string? Model { get; set; }
         public string? ChassicNumber { get; set; }
         public string? Color { get; set; }
+        [ForeignKey(nameof(UserId))]
+        public Guid? UserId { get; set; }
+        public AppUser? User { get; set; }
     }
 
 }

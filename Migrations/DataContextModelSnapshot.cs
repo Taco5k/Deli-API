@@ -138,6 +138,12 @@ namespace Deli.Migrations
                     b.Property<int>("UserType")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("financialstatement")
+                        .HasColumnType("numeric");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InventoryId");
@@ -1839,9 +1845,15 @@ namespace Deli.Migrations
                     b.Property<string>("Number")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GovernorateId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Vehicles");
                 });
@@ -2283,7 +2295,13 @@ namespace Deli.Migrations
                         .HasForeignKey("GovernorateId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Deli.Entities.AppUser", "User")
+                        .WithOne("Vehicle")
+                        .HasForeignKey("Deli.Entities.Vehicle", "UserId");
+
                     b.Navigation("Governorate");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ItemPackage", b =>
@@ -2309,6 +2327,8 @@ namespace Deli.Migrations
                         .IsRequired();
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("Deli.Entities.Cart", b =>

@@ -25,7 +25,7 @@ namespace Deli.DATA.DTOs.Item
         public bool? IsWishlist { get; set; }
         public double? SalePrice { get; set; }
         public double? SalePercintage { get; set; }
-        public bool? IsSale { get; set; }
+        public SalePeriod? SalePeriod { get; set; }
         public bool? IsAddedToCart { get; set; }
         public int? QuantityAddedToCart { get; set; }=0;
         public DateTime? SaleStartDate { get; set; }
@@ -38,5 +38,11 @@ namespace Deli.DATA.DTOs.Item
       //  public string? GovernorateName { get; set; }
         public List<string> Tags { get; set; }
 
+    }
+    public enum SalePeriod
+    {
+        None=1,
+        Current=2,
+        Upcoming=3,
     }
 }

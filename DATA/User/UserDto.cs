@@ -26,6 +26,11 @@ namespace Deli.DATA.DTOs.User
         public bool? OTPRequired { get; set; }
         public int? SuccessfullOrders { get; set; }=0;
         public UserType UserType { get; set; }
+        public Guid? VehicleId { get; set; }
+        public VehicleDto? Vehicle { get; set; }
+        public decimal? financialstatement { get; set; }
+        public List<ItemOrderDto>? OrderItems { get; set; }
+        
        
     }
 }

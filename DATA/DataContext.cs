@@ -68,6 +68,10 @@ public DbSet<Transfer> Transfers { get; set; }
     {
         modelBuilder.Entity<RolePermission>().HasKey(rp => new { rp.RoleId, rp.PermissionId });
         modelBuilder.Entity<Transfer>().OwnsMany(t => t.ItemOrders);
+        modelBuilder.Entity<AppUser>()
+            .HasOne(u => u.Vehicle)
+            .WithOne(v => v.User)
+            .HasForeignKey<Vehicle>(v => v.UserId);
 
         // new DbInitializer(modelBuilder).Seed();
     }
