@@ -220,10 +220,9 @@ namespace Deli.Services
 
         public async Task<(UserDto? user, string? error)> GetUserById(Guid id, string language)
         {
-            var user = await _repositoryWrapper.User.Get(u => u.Id == id,u=>u.Include(u=>u.Role));
-            if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
-            var userDto = _mapper.Map<UserDto>(user);
-            return (userDto, null);
+            var userdto = await _repositoryWrapper.User.Get<UserDto>(u => u.Id == id);
+            if (userdto == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+            return (userdto, null);
         }
 
         public async Task<(List<UserDto>? user, int? totalCount, string? error)> GetAll(UserFilter filter, string language)
@@ -255,10 +254,9 @@ namespace Deli.Services
 
         public async Task<(UserDto? user, string? error)> GetMyProfile(Guid id, string language)
         {
-            var user = await _repositoryWrapper.User.Get(u => u.Id == id,u=>u.Include(u=>u.Role));
+            var user = await _repositoryWrapper.User.Get<UserDto>(u => u.Id == id);
             if (user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
-            var userDto = _mapper.Map<UserDto>(user);
-            return (userDto, null);
+            return (user, null);
         }
         public async Task<(UserDto? user, string? error)> AddAddressToUser(Guid userId, Guid addressId, string language)
         {
@@ -471,6 +469,8 @@ namespace Deli.Services
             var Role = await _repositoryWrapper.Role.Get(r => r.Name == "Delivery");
             user.RoleId = Role.Id;
             await _repositoryWrapper.User.Add(user);
+            vehicle.UserId = user.Id;
+            await _repositoryWrapper.Vehicle.Update(vehicle);
             var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
             return (dto, null);
         }
