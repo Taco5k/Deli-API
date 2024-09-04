@@ -9,6 +9,7 @@ namespace Deli.DATA.DTOs
         public string? Model { get; set; }
         public string? ChassicNumber { get; set; }
         public string? Color { get; set; }
+        public bool? ShowNonOwnedVehiclesOnly { get; set; }
     }
 
 }
