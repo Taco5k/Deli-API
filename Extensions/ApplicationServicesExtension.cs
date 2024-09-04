@@ -87,8 +87,8 @@ services.AddScoped<GoogleTokenInfo>();
         
         var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
         appsettingsSeeder.SeedAppsettings();
-       var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
-       govermantSeeder.SeedGovernorates();
+       //var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
+      // govermantSeeder.SeedGovernorates();
 
 
         return services;
