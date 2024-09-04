@@ -5,7 +5,7 @@ using Deli.DATA.DTOs.User;
 using Deli.Entities;
 using Deli.Helpers;
 using Deli.Interface;
-using Deli.Migrations;
+
 using Deli.Repository;
 using Deli.Respository;
 using Deli.Services;
@@ -81,14 +81,14 @@ services.AddScoped<GoogleTokenInfo>();
 
         var permissionSeeder = serviceProvider.GetService<PermissionSeeder>();
         permissionSeeder.SeedPermissions();
-
+        
         var roles = serviceProvider.GetService<RoleSeeder>();
         roles.AddRole();
         
         var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
         appsettingsSeeder.SeedAppsettings();
-       // var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
-      //  govermantSeeder.SeedGovernorates();
+       var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
+       govermantSeeder.SeedGovernorates();
 
 
         return services;
