@@ -38,7 +38,7 @@ Log.Logger = new LoggerConfiguration()
 // 	options => options.UseNpgsql(builder.Configuration.GetConnectionString("server")));
 // #endif
 builder.Services.AddDbContext<DataContext>(
-	options => options.UseNpgsql(builder.Configuration.GetConnectionString("serverd")));
+	options => options.UseNpgsql(builder.Configuration.GetConnectionString("server")));
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 //builder.Services.AddSignalR();
