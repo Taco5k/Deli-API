@@ -68,7 +68,9 @@ public async Task<(List<EmailDto>? emails, int? totalCount, string? error)> GetA
     {
        
             var emails = await _repositoryWrapper.Email.GetAll<EmailDto>(e=>
-           (filter.SenderId==null|| e.SenderId == filter.SenderId), filter.PageNumber, filter.PageSize);
+           (filter.SenderId==null|| e.SenderId == filter.SenderId),
+                
+                filter.PageNumber, filter.PageSize);
             
             return (emails.data, emails.totalCount, null);
         

@@ -32,7 +32,7 @@ namespace Deli.Controllers
         
         [Authorize]
         [HttpGet("GetAllSentEmails")]
-        public async Task<ActionResult<List<EmailDto>> > GetAllSentEmails([FromQuery] EmailFilter filter) => Ok(await _notificationServices.GetAllSentEmails(filter));
+        public async Task<ActionResult<List<EmailDto>> > GetAllSentEmails([FromQuery] EmailFilter filter) => Ok(await _notificationServices.GetAllSentEmails(filter), filter.PageNumber, filter.PageSize);
 
         
        

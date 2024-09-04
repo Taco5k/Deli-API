@@ -144,6 +144,9 @@ namespace Deli.Migrations
                     b.Property<decimal?>("financialstatement")
                         .HasColumnType("numeric");
 
+                    b.Property<int?>("language")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InventoryId");

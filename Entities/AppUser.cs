@@ -48,12 +48,19 @@ namespace Deli.Entities
         
         public Vehicle? Vehicle { get; set; }
         public decimal? financialstatement { get; set; }
+        public Language? language { get; set; } = Language.en;
+        
     }
     public enum UserType
     {
         USER,
         DELIVERY,
         ADMIN,
+    }
+    public enum Language
+    {
+        ar,
+        en
     }
 
     

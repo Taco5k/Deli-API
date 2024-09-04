@@ -30,7 +30,8 @@ namespace Deli.DATA.DTOs.User
         public VehicleDto? Vehicle { get; set; }
         public decimal? financialstatement { get; set; }
         public bool? HasNoDeliveryOrders { get; set; }=true;
-        
-       
+        public Language? language { get; set; }
+
+
     }
 }

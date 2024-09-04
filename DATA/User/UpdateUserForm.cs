@@ -11,9 +11,10 @@ namespace Deli.DATA.DTOs.User
         public string? PhoneNumber { get; set; }
         public Guid? InventoryId { get; set; }
         public Inventory? Inventory { get; set; }
-        
+        public Language? language { get; set; }
 
-        
+
+
         public bool? IsActive { get; set; }
         
     }
