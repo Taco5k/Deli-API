@@ -68,8 +68,9 @@ public class NotificationServices : INotificationServices
         
         var notifications = await _repositoryWrapper.Notification.GetAll<NotificationDto>(n =>
           
-                (n.UserId == filter.UserId) 
-                ||(n.UserIds.Contains(filter.UserId.ToString()))&&
+                ((n.UserId == filter.UserId) 
+                ||(n.UserIds.Contains(filter.UserId.ToString())))&&
+                
                    (filter.UserType == null || n.NotifyFor == filter.UserType.ToString())
                                                           
             

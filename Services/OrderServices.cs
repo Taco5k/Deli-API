@@ -634,6 +634,7 @@ public class OrderServices : IOrderServices
             Description = ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", user.language.ToString()),
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
@@ -730,6 +731,7 @@ public class OrderServices : IOrderServices
             Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
+        await _repositoryWrapper.Notification.Add(notificationForm);
        
     
         if (update == null)
@@ -773,6 +775,7 @@ public class OrderServices : IOrderServices
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
         await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddFullAddress);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         if (update == null)
             return (null,
@@ -828,6 +831,7 @@ public class OrderServices : IOrderServices
             Description = ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء الطلب", orderUser.language.ToString()),
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         if (update == null)
             return (null,
@@ -911,6 +915,7 @@ public class OrderServices : IOrderServices
             Description = ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", user.language.ToString()),
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
         
 
         return (

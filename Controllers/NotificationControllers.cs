@@ -34,7 +34,7 @@ namespace Deli.Controllers
         [HttpGet("GetAllSentEmails")]
         public async Task<ActionResult<List<EmailDto>> > GetAllSentEmails([FromQuery] EmailFilter filter) => Ok(await _notificationServices.GetAllSentEmails(filter), filter.PageNumber, filter.PageSize);
         [Authorize]
-        [HttpPost("SendNotifcationForAspecficUser/{userId}/{NotifyFor}")]
+        [HttpPost("SendNotifcationForAspecficUser/{userId}")]
         public async Task<ActionResult<Notification>> SendNotifcationForAspecficUser([FromBody] NotificationForm notificationForm, Guid userId) => Ok(await _notificationServices.SendNotifcationForAspecficUser(notificationForm, userId));
         
        

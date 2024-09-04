@@ -1032,7 +1032,6 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string[]>("UserIds")
-                        .IsRequired()
                         .HasColumnType("text[]");
 
                     b.HasKey("Id");
