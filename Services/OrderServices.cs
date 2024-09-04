@@ -401,6 +401,7 @@ public class OrderServices : IOrderServices
                 (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId)&&
             (filter.IsRequestedForTransfer == null || x.IsRequestedForTransfer == filter.IsRequestedForTransfer)&&
             (!filter.ShowPreparingForDeliveryAndDeliveringOnly || (x.OrderStatus == OrderStatus.PreparingToDeliver || x.OrderStatus == OrderStatus.Delivering)),
+            
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
@@ -965,7 +966,8 @@ public class OrderServices : IOrderServices
             (filter.Note == null || x.Note.Contains(filter.Note)) &&
             (filter.OrderNumber == null || x.OrderNumber == filter.OrderNumber) &&
             (filter.AddressId == null || x.AddId == filter.AddressId) &&
-            (filter.Rating == null || x.Rating >= filter.Rating));
+            (filter.Rating == null || x.Rating >= filter.Rating)
+            , filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
         {
             foreach (var orderitemdto in order.OrderItemDto)
