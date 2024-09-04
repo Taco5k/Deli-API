@@ -159,7 +159,9 @@ namespace Deli.Services
                 OTPrequired = true,
                 UserType = UserType.USER,
                 RoleId = Role.Id,
-                OTP = GenerateOTP()
+                OTP = GenerateOTP(),
+                OTPExpiration = DateTime.Now.AddMinutes(60)
+                
             };
 
 
@@ -284,6 +286,7 @@ namespace Deli.Services
             
             var user = await _repositoryWrapper.User.Get(u =>u.Email == email);
             if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("error in either email or otp", "خطأ في البريد الالكتروني او الرمز", language));
+            if(user.OTPExpiration<DateTime.Now) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP expired", "انتهت صلاحية الرمز", language));
             if (user.OTP == otp)
             {
                 user.OTP = null;
@@ -397,6 +400,7 @@ namespace Deli.Services
             var user = await _repositoryWrapper.User.Get(e => e.Email == email);
             if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
             user.ResetPasswordToken = GenerateOTP();
+            user.ResetPasswordExpiration = DateTime.Now.AddMinutes(60);
             await _emailService.SendPasswordResetEmailWithOTP(user.Email,user.FullName , user.ResetPasswordToken);
             await _repositoryWrapper.User.Update(user, user.Id);
             return ( new{ Message=ErrorResponseException.GenerateLocalizedResponse("OTP sent successfully", "تم إرسال الرمز بنجاح", language)}, null);
@@ -407,6 +411,7 @@ namespace Deli.Services
             if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("either email or otp is incorrect", "البريد الالكتروني او الرمز غير صحيح", language));
             
             if (user.ResetPasswordToken != OTP) return (null, ErrorResponseException.GenerateLocalizedResponse("either email or otp is incorrect", "البريد الالكتروني او الرمز غير صحيح", language));
+            if (user.ResetPasswordExpiration < DateTime.Now) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP expired", "انتهت صلاحية الرمز", language));
             user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
             user.ResetPasswordToken = null;
             await _repositoryWrapper.User.Update(user, user.Id);

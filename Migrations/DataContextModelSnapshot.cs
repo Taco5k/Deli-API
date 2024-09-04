@@ -114,6 +114,9 @@ namespace Deli.Migrations
                     b.Property<string>("OTP")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("OTPExpiration")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("OTPrequired")
                         .HasColumnType("boolean");
 
@@ -122,6 +125,9 @@ namespace Deli.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("ResetPasswordExpiration")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("ResetPasswordToken")
                         .HasColumnType("text");

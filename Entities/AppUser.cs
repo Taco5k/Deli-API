@@ -30,7 +30,9 @@ namespace Deli.Entities
         
         
         public string? OTP { get; set; }
+        public DateTime? OTPExpiration { get; set; }
         public string? ResetPasswordToken { get; set; }
+        public DateTime? ResetPasswordExpiration { get; set; }
         public bool OTPrequired { get; set; } = true;
 
 
