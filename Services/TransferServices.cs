@@ -113,15 +113,17 @@ public class TransferServices : ITransferServices
                 ErrorResponseException.GenerateLocalizedResponse("Failed to Create Transfer Request",
                     "حصل خطا في انشاء طلب المناقلة", lang));
         }
+        var superAdminRole=await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
+        var superAdmins = await _repositoryWrapper.User.GetAll(u => u.RoleId == superAdminRole.Id);
+        string[] superAdminIds = superAdmins.data.Select(u => u.Id.ToString()).ToArray();
         var oneSignalNotification = new Notification
         {
             Title = "New Transfer Request",
             Description = "New Transfer Request",
+            UserIds = superAdminIds
         };
-        var superAdminRole=await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
-        var superAdmins = await _repositoryWrapper.User.GetAll(u => u.RoleId == superAdminRole.Id);
-        string[] superAdminIds = superAdmins.data.Select(u => u.Id.ToString()).ToArray();
-        
+     
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
         
         OneSignal.SendNoitications(oneSignalNotification, superAdminIds);
         if (transferForm.ToInventoryId != null)
@@ -132,8 +134,10 @@ public class TransferServices : ITransferServices
             {
                 Title = "New Transfer Request To Deliver",
                 Description = "New Transfer Request To Deliver",
+                UserIds=adminIds
             };
             OneSignal.SendNoitications(oneSignalNotification2, adminIds);
+            await _repositoryWrapper.Notification.Add(oneSignalNotification2);
         }
         
 
@@ -231,22 +235,26 @@ public class TransferServices : ITransferServices
         }
 
         var resultDto = _mapper.Map<TransferDto>(result);
-        var FromInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == result.FromInventoryId);
-        var ToInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == result.ToInventoryId);
         var ToAdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == result.ToInventoryId);
         string[] ToAdminIds = ToAdminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
         var oneSignalNotification = new Notification
         {
             Title = "Your Transfer Request Has Been  Approved",
             Description = "Your Transfer Request Has Been Approved",
+            UserIds = ToAdminIds
         };
+        OneSignal.SendNoitications(oneSignalNotification, ToAdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
         var FromAdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == result.FromInventoryId);
         string[] FromAdminIds = FromAdminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
         var oneSignalNotification2 = new Notification
         {
             Title = "New Transfer Request To Deliver",
             Description = "New Transfer Request To Deliver",
+            UserIds = FromAdminIds
         };
+        OneSignal.SendNoitications(oneSignalNotification2, FromAdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification2);
         
         //Todo: Send Notification
         return (resultDto, null);
@@ -285,8 +293,10 @@ public class TransferServices : ITransferServices
         {
             Title = "Your Transfer Request Has Been  Rejected",
             Description = "Your Transfer Request Has Been Rejected",
+            UserIds = adminIds
         };
         OneSignal.SendNoitications(oneSignalNotification, adminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
         
         return (resultDto, null);
     }
@@ -406,8 +416,10 @@ public class TransferServices : ITransferServices
         {
             Title = "Your Transfer Request Is Being Delivered And Is On The Way",
             Description = "Your Transfer Request Is Being Delivered And Is On The Way",
+            UserIds = ToAdminIds
         };
         OneSignal.SendNoitications(oneSignalNotification, ToAdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
         
         return (resultDto, null);
     }
@@ -479,12 +491,16 @@ public class TransferServices : ITransferServices
         var superAdminRole=await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
         var superAdmins = await _repositoryWrapper.User.GetAll(u => u.RoleId == superAdminRole.Id);
         string[] superAdminIds = superAdmins.data.Select(u => u.Id.ToString()).ToArray();
+        
         var oneSignalNotification = new Notification
         {
             Title = "Transfer Request Has Been Completed",
             Description = "Transfer Request Has Been Completed",
+            UserIds=superAdminIds
         };
+        
         OneSignal.SendNoitications(oneSignalNotification, superAdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         return (_mapper.Map<TransferDto>(result), null);
     }
@@ -500,7 +516,7 @@ public class TransferServices : ITransferServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not in pending state",
                     "الطلب ليس في حالة الانتظار", lang));
-       
+        var fromInvetoryId = order.InventoryId;
         order.InventoryId = toInventoryId;
         var result = await _repositoryWrapper.Order.Update(order);
         if (result == null)
@@ -515,16 +531,20 @@ public class TransferServices : ITransferServices
         {
             Title = $"New Order {order.OrderNumber} Has Been Transferred To Your Inventory",
             Description = $"New Order {order.OrderNumber} Has Been Transferred To Your Inventory",
+            UserIds = ToAdminIds
         };
         OneSignal.SendNoitications(oneSignalNotification, ToAdminIds);
-        var FromAdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == order.InventoryId);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
+        var FromAdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == fromInvetoryId);
         string[] FromAdminIds = FromAdminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
         oneSignalNotification = new Notification
         {
             Title = $"Your Order{order.OrderNumber} Has Been Transferred To Another Inventory",
             Description = $"Your Order{order.OrderNumber} Has Been Transferred To Another Inventory",
+            UserIds = FromAdminIds
         };
         OneSignal.SendNoitications(oneSignalNotification, FromAdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
       
         
         

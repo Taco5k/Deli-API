@@ -329,21 +329,21 @@ public class OrderServices : IOrderServices
             await _repositoryWrapper.Coupon.Update(coupon);
         }
         await _repositoryWrapper.Cart.Delete(cart.Id);
-        var notificationForm = new Notification
-        {
-            Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-            Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-            UserId = user.Id,
-            NotifyFor = user.Id.ToString(),
-
-        };
-        await _repositoryWrapper.Notification.Add(notificationForm);
-        var oneSignalNotification = new Notification
-        {
-            Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-            Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        // // var notificationForm = new Notification
+        // // {
+        // //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
+        // //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
+        // //     UserId = user.Id,
+        // //     NotifyFor = user.Id.ToString(),
+        // //
+        // // };
+        // await _repositoryWrapper.Notification.Add(notificationForm);
+        // var oneSignalNotification = new Notification
+        // {
+        //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
+        //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
+        // };
+        // OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
         await _emailService.SendEmailForCreatedOrder(user.Email, updatedOrder,order.AddFullAddress);
 
         return (_mapper.Map<OrderDto>(updatedOrder), null);
@@ -633,7 +633,7 @@ public class OrderServices : IOrderServices
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", user.language.ToString()),
             Description = ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", user.language.ToString()),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
@@ -666,7 +666,7 @@ public class OrderServices : IOrderServices
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "تم توصيل الطلب", language),
             Description = ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "تم توصيل الطلب", language),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
 
         if (update == null)
             return (null,
@@ -729,7 +729,7 @@ public class OrderServices : IOrderServices
             Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
             Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
        
     
         if (update == null)
@@ -771,7 +771,7 @@ public class OrderServices : IOrderServices
             Title = ErrorResponseException.GenerateLocalizedResponse("Order is being delivered", "الطلب في طريقه لك", language),
             Description = ErrorResponseException.GenerateLocalizedResponse("Order is being delivered", "الطلب في طريقه لك", language),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
         await _emailService.SendEmailForOrderDelivering(order.Email, order,order.AddFullAddress);
 
         if (update == null)
@@ -827,7 +827,7 @@ public class OrderServices : IOrderServices
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء الطلب", orderUser.language.ToString()),
             Description = ErrorResponseException.GenerateLocalizedResponse("Order Canceled", "تم الغاء الطلب", orderUser.language.ToString()),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
 
         if (update == null)
             return (null,
@@ -910,7 +910,7 @@ public class OrderServices : IOrderServices
             Title = ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", user.language.ToString()),
             Description = ErrorResponseException.GenerateLocalizedResponse("The order has been rejected", "تم رفض الطلب", user.language.ToString()),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
         
 
         return (
