@@ -5,7 +5,7 @@ namespace Deli.Helpers.OneSignal;
 
 public class OneSignal
 {
-    public static bool SendNoitications(Notification notification, string [] to)
+    public static bool SendNoitications(Notification notification, string [] to ,bool? SendToAllUsers=false)
     {
         var configuration = ConfigurationProvider.Configuration;
 
@@ -15,14 +15,29 @@ public class OneSignal
         request.AddHeader("Content-Type", "application/json");
         request.AddHeader("Cookie", "__cfduid=d8a2aa2f8395ad68b8fd27b63127834571600976869");
         try
-        {
-            var body = new
+        {   
+            object body;
+            if (SendToAllUsers!=true)
             {
-                app_id = configuration["onesginel:app_id"],
-                headings = new { en = notification.Title, ar = notification.Title },
-                contents = new { en = notification.Description, ar = notification.Description },
-                include_external_user_ids = to
-            };
+                 body = new
+                {
+                    app_id = configuration["onesginel:app_id"],
+                    headings = new { en = notification.Title, ar = notification.Title },
+                    contents = new { en = notification.Description, ar = notification.Description },
+                    include_external_user_ids = to
+                };
+            }
+            else
+            {
+                 body = new
+                {
+                    app_id = configuration["onesginel:app_id"],
+                    headings = new { en = notification.Title, ar = notification.Title },
+                    contents = new { en = notification.Description, ar = notification.Description },
+                    included_segments = new string[] { "All" }
+                };
+            }
+
             request.AddJsonBody(body);
             client.Execute(request);
 

@@ -51,7 +51,7 @@ public class NotificationServices : INotificationServices
             Title = notificationForm.Title,
             Description = notificationForm.Description,
         };
-        OneSignal.SendNoitications(oneSignalNotification, ["All"]);
+        OneSignal.SendNoitications(oneSignalNotification, ["All"], true);
         return (result, null);
 
     }
