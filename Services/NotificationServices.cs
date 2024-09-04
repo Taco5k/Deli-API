@@ -56,7 +56,7 @@ public async Task<(Notification? notification, string? error)> Create(Notificati
 public async Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(NotificationFilter filter)
     {
         var notifications = await _repositoryWrapper.Notification.GetAll<NotificationDto>(n=>
-            (filter.UserId==null && n.NotifyFor == "All") || n.UserId == filter.UserId
+            (n.NotifyFor=="All") || (n.UserId == filter.UserId)
             
             , filter.PageNumber, filter.PageSize);
         return (notifications.data, notifications.totalCount, null);
