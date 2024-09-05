@@ -3,6 +3,7 @@ using AutoMapper;
 using Deli.Repository;
 using Deli.Services;
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.User;
 using Deli.Entities;
 using Deli.Helpers.OneSignal;
 using Deli.Interface;
@@ -12,10 +13,10 @@ namespace Deli.Services;
 
 public interface INotificationServices
 {
-Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm );
+Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm, UserType NotifyFor);
 Task<(Notification? notification, string? error)> SendNotifcationForAspecficUser(NotificationForm notificationForm,Guid? userId);
 
-Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(NotificationFilter filter);
+Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(NotificationFilter filter,Guid userId);
 Task<(List<EmailDto>? emails, int? totalCount, string? error)> GetAllSentEmails(EmailFilter filter);
 }
 
@@ -34,10 +35,10 @@ public class NotificationServices : INotificationServices
     }
 
 
-    public async Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm)
+    public async Task<(Notification? notification, string? error)> Create(NotificationForm notificationForm, UserType NotifyFor)
     {
         var notification = _mapper.Map<Notification>(notificationForm);
-        notification.NotifyFor = "All";
+        notification.NotifyFor = NotifyFor.ToString();
 
         var result = await _repositoryWrapper.Notification.Add(notification);
 
@@ -51,17 +52,28 @@ public class NotificationServices : INotificationServices
             Title = notificationForm.Title,
             Description = notificationForm.Description,
         };
-        OneSignal.SendNoitications(oneSignalNotification, ["All"], true);
+        var users = await _repositoryWrapper.User.GetAll(u=>u.UserType == NotifyFor);
+        var userIds = users.data.Select(u => u.Id.ToString()).ToArray();
+       
+        OneSignal.SendNoitications(oneSignalNotification, userIds, NotifyFor == UserType.ADMIN? true : false);
         return (result, null);
 
     }
-
-
+    
+    
     public async Task<(List<NotificationDto> notifications, int? totalCount, string? error)> GetAll(
-        NotificationFilter filter)
+        NotificationFilter filter,Guid userId)
     {
+        
+        
         var notifications = await _repositoryWrapper.Notification.GetAll<NotificationDto>(n =>
-                (n.NotifyFor == "All") || (n.UserId == filter.UserId)
+          
+                ((n.UserId == filter.UserId) 
+                ||(n.UserIds.Contains(filter.UserId.ToString())))&&
+                
+                   (filter.UserType == null || n.NotifyFor == filter.UserType.ToString())
+                                                          
+            
 
             , filter.PageNumber, filter.PageSize);
         return (notifications.data, notifications.totalCount, null);
@@ -87,6 +99,12 @@ public class NotificationServices : INotificationServices
         var notification = _mapper.Map<Notification>(notificationForm);
         notification.UserId = userId;
         notification.NotifyFor = userId.ToString();
+        var user = await _repositoryWrapper.User.Get(u=>u.Id == userId);
+        if (user == null)
+        {
+            return (null, "User not found");
+        }
+        var NotifyFor = user.UserType;
 
         var result = await _repositoryWrapper.Notification.Add(notification);
 
@@ -100,7 +118,7 @@ public class NotificationServices : INotificationServices
             Title = notificationForm.Title,
             Description = notificationForm.Description,
         };
-        OneSignal.SendNoitications(oneSignalNotification, [userId.ToString()]);
+        OneSignal.SendNoitications(oneSignalNotification, [userId.ToString()], NotifyFor == UserType.ADMIN? true : false);
         return (result, null);
 
 
