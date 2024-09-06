@@ -106,11 +106,19 @@ public async Task<(Inventory? inventory, string? error)> Update(Guid id ,Invento
     }
 
 public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string language)
-    {
+    { //todo delete all invetnoryItems
         var inventory = await _repositoryWrapper.Inventory.Get(x => x.Id == id);
         if (inventory == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "لم يتم العثور على المخزن", language));
         var result = await _repositoryWrapper.Inventory.SoftDelete(id);
         if (result == null) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in deleting inventory", "خطأ في حذف المخزن", language));
+        var inventoryItems = await _repositoryWrapper.InventoryItem.GetAll(x => x.InventoryId == inventory.Id);
+        foreach (var inventoryItem in inventoryItems.data)
+        {
+            await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItem.Id);
+            var item = await _repositoryWrapper.Item.Get(x => x.Id == inventoryItem.ItemId);
+            item.Quantity -= inventoryItem.Quantity;
+            await _repositoryWrapper.Item.Update(item);
+        }
         return (result, null);
     }
  public async Task<(ItemDto? item, string? error)> AddItemToInventory(Guid itemId, int quantity,

@@ -70,6 +70,7 @@ services.AddScoped<ModelValidation>();
 services.AddScoped<IGovernorateServices, GovernorateServices>();
 services.AddScoped<AppsettingsSeeder>();
 services.AddScoped<GoogleTokenInfo>();
+ services.AddScoped<GovernorateSeeder>();
 
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();
@@ -87,8 +88,8 @@ services.AddScoped<GoogleTokenInfo>();
         
         var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
         appsettingsSeeder.SeedAppsettings();
-       //var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
-      // govermantSeeder.SeedGovernorates();
+         var govermantSeeder = serviceProvider.GetService<GovernorateSeeder>();
+         govermantSeeder.SeedGovernorates();
 
 
         return services;

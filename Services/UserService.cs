@@ -40,6 +40,7 @@ namespace Deli.Services
         Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language);
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
         Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
+        Task<(object obj, string? error)> ResendOTP(string email, string language);
 
 
 
@@ -515,6 +516,40 @@ namespace Deli.Services
                delivery.financialstatement -= amount;
                await _repositoryWrapper.User.Update(delivery);
                return (_mapper.Map<UserDto>(delivery), null);
+           }
+           public async Task<(object obj, string? error)> ResendOTP(string email, string language)
+           {
+               var user = await _repositoryWrapper.User.Get(e => e.Email == email);
+               if(user == null) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+               if(user.OTPrequired == false) return (null, ErrorResponseException.GenerateLocalizedResponse("User already verified", "المستخدم مفعل بالفعل", language));
+               if(language!="ar")
+                   await _emailService.SendEmail(user.Email, 
+                       "Your OTP for Deli Account Registration",
+                       $"Dear {user.FullName},<br><br>Thank you for choosing Deli," +
+                       " your trusted source for working equipment." +
+                       " To complete your account registration," +
+                       " please use the One-Time Password (OTP)" +
+                       " provided below. This OTP is valid for a limited time," +
+                       $" so be sure to enter it promptly.<br><br>Your OTP: {user.OTP}<br><br>If you did not request this registration," +
+                       " please disregard this email.<br><br>We appreciate your business and look forward to serving you" +
+                       ".<br>Best regards,<br>The Deli Team");
+               else
+               {
+                   await _emailService.SendEmail(user.Email, 
+                       "رمز التحقق لتسجيل حسابك في دلي",
+                       $"<div style='direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif;'>" +
+                       $"<p>عزيزي {user.FullName}،</p>" +
+                       $"<p>شكراً لاختيارك  دلي، المصدر الموثوق للمعدات العملية.</p>" +
+                       $"<p>لإكمال تسجيل حسابك، يرجى استخدام رمز التحقق الموجود أدناه.</p>" +
+                       $"<p>هذا الرمز صالح لفترة محدودة، لذا يرجى إدخاله في أسرع وقت.</p>" +
+                       $"<p><strong>رمز التحقق الخاص بك:</strong> {user.OTP}</p>" +
+                       $"<p>إذا لم تطلب هذا التسجيل، يرجى تجاهل هذا البريد الإلكتروني.</p>" +
+                       $"<p>نحن نقدر اختيارك ونتطلع لخدمتك.</p>" +
+                       $"<p>مع تحيات،<br>فريق دلي</p>" +
+                       $"</div>"
+                   );
+               }
+               return ( new{ Message=ErrorResponseException.GenerateLocalizedResponse("OTP sent successfully", "تم إرسال الرمز بنجاح", language)}, null);
            }
         }
 

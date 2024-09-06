@@ -36,10 +36,11 @@ public ReviewServices(
    
 public async Task<(ReviewDto? review, string? error)> Create(ReviewForm reviewForm , Guid userId, string language)
 {
+    //todo change 0 to 1
     
-    if (reviewForm.Rating < 0 || reviewForm.Rating > 5)
+    if (reviewForm.Rating < 1 || reviewForm.Rating > 5)
     {
-        return (null, ErrorResponseException.GenerateLocalizedResponse("Rating must be between 0 and 5", "يجب أن يكون التقييم بين 0 و 5", language));
+        return (null, ErrorResponseException.GenerateLocalizedResponse("Rating must be between 1 and 5", "يجب أن يكون التقييم بين 1 و 5", language));
     }
     var item = await _repositoryWrapper.Item.GetById(reviewForm.ItemId);
     if (item == null)

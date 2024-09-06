@@ -12,14 +12,14 @@ public class AppsettingsSeeder
         _dbContext = dbContext;
     }
    
-    public async Task SeedAppsettings(bool ignoreExistingRecords = false)
+    public void SeedAppsettings(bool ignoreExistingRecords = false)
     {
         if (!ignoreExistingRecords)
-            if (await _dbContext.Appsettingss.AnyAsync())
+            if ( _dbContext.Appsettingss.Any())
                 return;
 
         var appsettings = new Appsettings();
-        await _dbContext.Appsettingss.AddAsync(appsettings);
-        await _dbContext.SaveChangesAsync();
+         _dbContext.Appsettingss.Add(appsettings);
+         _dbContext.SaveChanges();
     }
 }
