@@ -240,20 +240,30 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
                 : query.Skip(pageSize * (pageNumber - 1))
                     .Take(pageSize)
                     .ToListAsync()),
-            await query.CountAsync());
+            await query.CountAsync());  
     }
 
     
-   public async Task<(List<TDto> data, int totalCount)> ExecuteQuery<TDto>(IQueryable<T> query, int pageNumber,
-        int pageSize)
+    public async Task<(List<TDto> data, int totalCount)> ExecuteQuery<TDto>(IQueryable<T> query, int pageNumber, int pageSize)
     {
         var totalCount = await query.CountAsync();
-        var data = pageNumber == 0
-            ? await query.ProjectTo<TDto>(_mapper.ConfigurationProvider).ToListAsync()
-            : await query.Skip(pageSize * (pageNumber - 1)).Take(pageSize)
-                .ProjectTo<TDto>(_mapper.ConfigurationProvider).ToListAsync();
+    
+        // If pageSize is 0, return all data without pagination
+        if (pageSize == 0)
+        {
+            var data = await query.ProjectTo<TDto>(_mapper.ConfigurationProvider).ToListAsync();
+            return (data, totalCount);
+        }
 
-        return (data, totalCount);
+        // If pageSize is greater than 0, apply pagination logic
+        var pagedData = pageNumber == 0
+            ? await query.ProjectTo<TDto>(_mapper.ConfigurationProvider).ToListAsync()
+            : await query.Skip(pageSize * (pageNumber - 1))
+                .Take(pageSize)
+                .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+
+        return (pagedData, totalCount);
     }
 
     public async Task<T> Get(Func<IQueryable<T>, IIncludableQueryable<T, object>> include, bool deleted = false)

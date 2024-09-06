@@ -53,21 +53,26 @@ public abstract class BaseController : ControllerBase
             : base.Ok(result.data);
     }
 
-    protected ObjectResult Ok<T>((List<T>? data, int? totalCount, string? error) result,
-        int pageNumber, int pageSize = 10
-    )
+   protected ObjectResult Ok<T>((List<T>? data, int? totalCount, string? error) result, int pageNumber, int pageSize = 10)
+{
+    if (result.error != null)
     {
-        return result.error != null
-            ? base.BadRequest(new { Message = result.error })
-            : base.Ok(new Respons<T>
-            {
-                Data = result.data,
-                PagesCount = (result.totalCount - 1) / pageSize + 1,
-                CurrentPage = pageNumber,
-                TotalCount = result.totalCount
-                
-            });
+        return base.BadRequest(new { Message = result.error });
     }
+
+    // Determine the number of pages
+    var pagesCount = pageSize == 0
+        ? 1 // If pageSize is 0, there is only one page
+        : (result.totalCount - 1) / pageSize + 1;
+
+    return base.Ok(new Respons<T>
+    {
+        Data = result.data,
+        PagesCount = pagesCount,
+        CurrentPage = pageNumber,
+        TotalCount = result.totalCount
+    });
+}
 
     protected ObjectResult Ok<T>((T obj, string? error) result)
     {

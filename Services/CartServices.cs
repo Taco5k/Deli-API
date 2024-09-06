@@ -48,7 +48,7 @@ namespace Deli.Services
                     foreach (var cartorderdto in cart.CartOrderDto)
                     {
                         var item = await _repositoryWrapper.Item.Get(i => i.Id == cartorderdto.ItemId);
-                        var package = await _repositoryWrapper.Package.Get(i => i.Id == cartorderdto.ItemId);
+                        var package = await _repositoryWrapper.Package.Get(i => i.Id == cartorderdto.ItemId, i => i.Include(x => x.Items));
                         if (item == null && package == null)
                         {
                            continue;
@@ -68,9 +68,12 @@ namespace Deli.Services
                             if(cartorderdto.Quantity!=0)
                             cart.TotalPrice = cart.TotalPrice+ (decimal)(item.Price * cartorderdto.Quantity);
                             cartorderdto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
+                            cartorderdto.MaxQuantity = (int)item.Quantity;
                         }
                         else
-                        {   if(cartorderdto.Quantity!=0)
+                        {   
+                            if(cartorderdto.Quantity!=0)
+                                cartorderdto.MaxQuantity = (int)package.Items.Min(x => x.Quantity);
                             cart.TotalPrice = cart.TotalPrice + (decimal)(package.Price * cartorderdto.Quantity);
                             cartorderdto.Name = ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
                         }
@@ -282,6 +285,7 @@ namespace Deli.Services
             if(cartProduct.IsPackage==true)
             {
                 var package = await _repositoryWrapper.Package.Get(x => x.Id == itemId, i => i.Include(x => x.Items));
+                
                 foreach (var item in package.Items)
                 {
                     if (item.Quantity < quantity)

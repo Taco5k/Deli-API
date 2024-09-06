@@ -70,6 +70,7 @@ services.AddScoped<ModelValidation>();
 services.AddScoped<IGovernorateServices, GovernorateServices>();
 services.AddScoped<AppsettingsSeeder>();
 services.AddScoped<GoogleTokenInfo>();
+ services.AddScoped<GovernorateSeeder>();
 
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();
@@ -79,16 +80,16 @@ services.AddScoped<GoogleTokenInfo>();
 
 
 
-        var permissionSeeder = serviceProvider.GetService<PermissionSeeder>();
-        permissionSeeder.SeedPermissions();
-        
-        var roles = serviceProvider.GetService<RoleSeeder>();
-        roles.AddRole();
-        
-        var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
-        appsettingsSeeder.SeedAppsettings();
-       //var govermantSeeder = serviceProvider.GetService<GovenorateSeeder>();
-      // govermantSeeder.SeedGovernorates();
+        // var permissionSeeder = serviceProvider.GetService<PermissionSeeder>();
+        // permissionSeeder.SeedPermissions();
+        //
+        // var roles = serviceProvider.GetService<RoleSeeder>();
+        // roles.AddRole();
+        //
+        // var appsettingsSeeder = serviceProvider.GetService<AppsettingsSeeder>();
+        // appsettingsSeeder.SeedAppsettings();
+        //  var govermantSeeder = serviceProvider.GetService<GovernorateSeeder>();
+        //  govermantSeeder.SeedGovernorates();
 
 
         return services;

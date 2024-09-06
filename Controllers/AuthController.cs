@@ -75,5 +75,9 @@ namespace Deli.Controllers{
         {
             return Ok(await _userService.UpdatePassword(form, Id,Language));
         }
+        [AllowAnonymous]
+        [HttpPost("ResendOTP/{Email}")]
+        public async Task<ActionResult> ResendOTP(string Email) =>
+            Ok(await _userService.ResendOTP(Email,Language));
     }
 }//
