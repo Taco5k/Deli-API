@@ -22,6 +22,6 @@ public class ApplicationInitializer
         govermantSeeder?.SeedGovernorates();
 
         // Ensure database is created and migrations are applied
-        await dbContext.Database.MigrateAsync();
+      //  await dbContext.Database.MigrateAsync();
     }
 }
