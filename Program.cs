@@ -200,6 +200,7 @@ app.Use(async (context, next) =>
 
 app.MapControllers();
 //app.MapHubs(); // Assuming you have SignalR hubs configured
+await ApplicationInitializer.InitializeAsync(app.Services);
 
 app.Run();
 //

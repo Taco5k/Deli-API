@@ -68,7 +68,7 @@ public class ExcelServices : IExcelServices
         }
        public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId)
 {
-    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, new ItemFilter(), "en");
+    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, new ItemFilter{PageSize = 0}, "en");
     var items = _mapper.Map<List<ExcelItemDto>>(itemsDto);
     string fileName = $"Items_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
     string attachmentsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Attachments");
