@@ -79,7 +79,8 @@ public async Task<(List<InventoryDto> inventorys, int? totalCount, string? error
     {
         var (inventorys,totalCount) = await _repositoryWrapper.Inventory.GetAll<InventoryDto>(
             x => (string.IsNullOrEmpty(filter.Name) || x.Name.Contains(filter.Name))&&
-                 (string.IsNullOrEmpty(filter.ArName) || x.ArName.Contains(filter.ArName)),
+                 (string.IsNullOrEmpty(filter.ArName) || x.ArName.Contains(filter.ArName))&&
+                 (filter.InventoryId == null || x.Id == filter.InventoryId),
             filter.PageNumber,
             filter.PageSize
         );
