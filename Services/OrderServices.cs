@@ -730,7 +730,7 @@ public class OrderServices : IOrderServices
             Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
             Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
         };
-        OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
+        OneSignal.SendNoitications(oneSignalNotification, [order.DeliveryId.ToString()], false);
         await _repositoryWrapper.Notification.Add(notificationForm);
        
     

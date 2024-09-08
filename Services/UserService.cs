@@ -66,9 +66,12 @@ namespace Deli.Services
         public async Task<(UserDto? user, string? error)> LoginForDelivery(DeliveryLoginForm form, string language)
         {
             var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == form.PhoneNumber);
+            if (user == null)
+                return (null, ErrorResponseException.GenerateLocalizedResponse("error in either email or password", "خطأ في رقم الهاتف او الرقم السري", language));
 
             if (!BCrypt.Net.BCrypt.Verify(form.Password, user.Password))
-                ErrorResponseException.GenerateLocalizedResponse("Wrong password", "خطأ في الرقم السري", language);
+                return (null,  ErrorResponseException.GenerateLocalizedResponse("error in either email or password", "خطأ في رقم الهاتف او الرقم السري", language));
+
             
 
             var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
@@ -478,7 +481,9 @@ namespace Deli.Services
             if (userexist != null)
                 return (null,ErrorResponseException.GenerateLocalizedResponse("User already exists", "المستخدم موجود بالفعل", language));
             
+            
             var user = _mapper.Map<AppUser>(form);
+            user.Password = BCrypt.Net.BCrypt.HashPassword(form.Password);
             user.UserType = UserType.DELIVERY;
             user.OTPrequired = false;
             var Role = await _repositoryWrapper.Role.Get(r => r.Name == "Delivery");
