@@ -103,6 +103,7 @@ public class TransferServices : ITransferServices
         else //superadmin
         {
             transfer.ToInventoryId = transferForm.ToInventoryId;
+            transfer.FromInventoryId = transferForm.FromInventoryId;
             transfer.Status = TransferStatus.Approved;
         }
 
