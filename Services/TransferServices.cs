@@ -304,6 +304,7 @@ public class TransferServices : ITransferServices
         else 
         {
             transfer.Status = TransferStatus.Pending;
+            transfer.FromInventoryId=null;
        
             var result = await _repositoryWrapper.Transfer.Update(transfer);
             if (result == null)
