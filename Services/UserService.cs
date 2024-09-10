@@ -37,7 +37,7 @@ namespace Deli.Services
         Task<(object obj,string? error)> RequestResetPassword(string email, string language);
         Task<(UserDto user, string error)> ResetPassword(string email, string OTP, string newPassword, string language);
         Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
-        Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language);
+        Task<(UserDto? user, string? error)> CreateDelivery(DeliveryForm form, string language);
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
         Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
         Task<(object obj, string? error)> ResendOTP(string email, string language);
@@ -472,7 +472,7 @@ namespace Deli.Services
             return (userDto, null);
 
         }
-        public async Task<(UserDto? user, string? error)> CreateDelivery(DeliveryGuyForm form, string language)
+        public async Task<(UserDto? user, string? error)> CreateDelivery(DeliveryForm form, string language)
         {
           var vehicle =   await _repositoryWrapper.Vehicle.Get(e => e.Id == form.VehicleId);
           if(vehicle == null)

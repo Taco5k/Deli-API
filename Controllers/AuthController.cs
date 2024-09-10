@@ -35,7 +35,7 @@ namespace Deli.Controllers{
             Ok(await _userService.LoginForDelivery(loginForm, Language));
         [Authorize]
         [HttpPost("/api/createDelivery")]
-        public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
+        public async Task<ActionResult> CreateDelivery(DeliveryForm createDeliveryForm) =>
             Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
         [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
