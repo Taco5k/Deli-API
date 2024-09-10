@@ -47,15 +47,15 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     }
 
     dto.NumNewUsers = await _dataContext.Users
-        .Where(u => u.CreationDate >= startDate && u.CreationDate < endDate)
+        .Where(u => u.CreationDate >= startDate && u.CreationDate < endDate && u.UserType == UserType.USER &&u.OTPrequired==false)
         .CountAsync();
 
     dto.NumTodayOrders = await _dataContext.Orders
-        .Where(o => o.OrderDate >= startDate && o.OrderDate < endDate)
+        .Where(o => o.CreationDate >= startDate && o.CreationDate < endDate)
         .CountAsync();
 
     dto.NumOrderTypePending = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Pending && o.OrderDate >= startDate)
+        .Where(o => o.OrderStatus == OrderStatus.Pending && o.CreationDate >= startDate)
         .CountAsync();
     dto.NumOrderTypeAccepted = await _dataContext.Orders
         .Where(o => o.OrderStatus == OrderStatus.Accepted)
@@ -74,16 +74,16 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     {
         StatisticsGraphType.LastMonth => Enumerable.Range(1, DateTime.DaysInMonth(startDate.Year, startDate.Month))
             .Select(day => _dataContext.Orders
-                .Count(o => o.OrderDate >= startDate.AddDays(day - 1) && o.OrderDate < startDate.AddDays(day)))
+                .Count(o => o.CreationDate >= startDate.AddDays(day - 1) && o.CreationDate < startDate.AddDays(day)))
             .ToList(),
         StatisticsGraphType.LastWeek => Enumerable.Range(0, 7)
             .Select(dayOffset => _dataContext.Orders
-                .Count(o => o.OrderDate >= startDate.AddDays(dayOffset) &&
-                            o.OrderDate < startDate.AddDays(dayOffset + 1)))
+                .Count(o => o.CreationDate >= startDate.AddDays(dayOffset) &&
+                            o.CreationDate < startDate.AddDays(dayOffset + 1)))
             .ToList(),
         StatisticsGraphType.LastDay => Enumerable.Range(0, 24)
             .Select(hour => _dataContext.Orders
-                .Count(o => o.OrderDate >= startDate.AddHours(hour) && o.OrderDate < startDate.AddHours(hour + 1)))
+                .Count(o => o.CreationDate >= startDate.AddHours(hour) && o.CreationDate < startDate.AddHours(hour + 1)))
             .ToList(),
         _ => new List<int>()
     };
