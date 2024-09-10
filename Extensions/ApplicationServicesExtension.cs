@@ -71,6 +71,7 @@ services.AddScoped<IGovernorateServices, GovernorateServices>();
 services.AddScoped<AppsettingsSeeder>();
 services.AddScoped<GoogleTokenInfo>();
  services.AddScoped<GovernorateSeeder>();
+ services.AddScoped<RefNumberSeeder>();
 
         services.AddScoped<IMessageServices, MessageServices>();
         services.AddScoped<IFileService, FileService>();
