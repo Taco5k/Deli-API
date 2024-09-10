@@ -30,8 +30,6 @@ public class UserMappingProfile : Profile
                 opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-        CreateMap<DeliveryGuyForm,AppUser>().ForMember(dest=>dest.Password,
-            opt=>opt.MapFrom(src=>BCrypt.Net.BCrypt.HashPassword(src.Password)));
 
       
         CreateMap<AppUser, AppUser>();
