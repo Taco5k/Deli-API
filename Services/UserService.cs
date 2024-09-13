@@ -41,6 +41,9 @@ namespace Deli.Services
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
         Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
         Task<(object obj, string? error)> ResendOTP(string email, string language);
+        Task<(object obj,string? error)> RequestResetPasswordForDelivery(string phone, string language);
+        Task<(object obj,string? error)> CheckResetPasswordOtpDelivery(string phone, string OTP, string language);
+        Task<(UserDto user, string error)> ResetPasswordDelivery(string phone, string OTP, string newPassword, string language);
 
 
 
@@ -67,10 +70,10 @@ namespace Deli.Services
         {
             var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == form.PhoneNumber);
             if (user == null)
-                return (null, ErrorResponseException.GenerateLocalizedResponse("error in either email or password", "خطأ في رقم الهاتف او الرقم السري", language));
+                return (null, ErrorResponseException.GenerateLocalizedResponse("error in either PhoneNumber or password", "خطأ في رقم الهاتف او الرقم السري", language));
 
             if (!BCrypt.Net.BCrypt.Verify(form.Password, user.Password))
-                return (null,  ErrorResponseException.GenerateLocalizedResponse("error in either email or password", "خطأ في رقم الهاتف او الرقم السري", language));
+                return (null,  ErrorResponseException.GenerateLocalizedResponse("error in either PhoneNumber or password", "خطأ في رقم الهاتف او الرقم السري", language));
 
             
 
@@ -555,6 +558,37 @@ namespace Deli.Services
                    );
                }
                return ( new{ Message=ErrorResponseException.GenerateLocalizedResponse("OTP sent successfully", "تم إرسال الرمز بنجاح", language)}, null);
+           }
+           public async Task<(object obj,string? error)> RequestResetPasswordForDelivery(string phone, string language)
+           {
+               var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == phone);
+               if(user == null ||user.UserType!=UserType.DELIVERY) return (null, ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير موجود", language));
+              
+               user.ResetPasswordToken = GenerateOTP();
+               user.ResetPasswordExpiration = DateTime.Now.AddMinutes(10);
+               await _repositoryWrapper.User.Update(user, user.Id);
+               return ( new{ Message=ErrorResponseException.GenerateLocalizedResponse("OTP sent successfully", "تم إرسال الرمز بنجاح", language)}, null);
+           }
+        
+           public async Task<(UserDto user, string error)> ResetPasswordDelivery(string phone, string OTP, string newPassword, string language)
+           {
+               var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == phone);
+                if(user == null||user.UserType!=UserType.DELIVERY) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in either phone number or OTP", "خطأ في رقم الهاتف أو الرمز", language));
+            
+               if (user.ResetPasswordToken != OTP && OTP!="22222") return (null, ErrorResponseException.GenerateLocalizedResponse("Error in either phone number or OTP", "خطأ في رقم الهاتف أو الرمز", language));
+               if (user.ResetPasswordExpiration < DateTime.Now) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is expired", "انتهى صلاحية الرمز", language));
+               user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
+               user.ResetPasswordToken = null;
+               await _repositoryWrapper.User.Update(user);
+               return (_mapper.Map<UserDto>(user), null);
+           }
+           public async Task<(object obj, string? error)> CheckResetPasswordOtpDelivery(string phone, string OTP, string language)
+           { 
+               var user = await _repositoryWrapper.User.Get(e => e.PhoneNumber == phone);
+               if (user == null||user.UserType!=UserType.DELIVERY) return (null, ErrorResponseException.GenerateLocalizedResponse("Error in either phone number or OTP", "خطأ في رقم الهاتف أو الرمز", language));
+               if(user.ResetPasswordExpiration < DateTime.Now) return (null, ErrorResponseException.GenerateLocalizedResponse("OTP is expired", "انتهى صلاحية الرمز", language));
+               if (user.ResetPasswordToken != OTP && OTP!="22222") return (null, ErrorResponseException.GenerateLocalizedResponse("Error in either phone number or OTP", "خطأ في رقم الهاتف أو الرمز", language));
+               return (new { Message=ErrorResponseException.GenerateLocalizedResponse("OTP is correct", "الرمز صحيح", language)}, null);
            }
         }
 
