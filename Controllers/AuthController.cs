@@ -84,6 +84,10 @@ namespace Deli.Controllers{
         [HttpPost("RequestPasswordResetForDelivery/{PhoneNumber}")]
         public async Task<ActionResult> RequestPasswordResetForDelivery(string PhoneNumber) =>
             Ok(await _userService.RequestResetPasswordForDelivery(PhoneNumber,Language));
+        [AllowAnonymous]
+        [HttpPost("ResendOTPForDelivery/{PhoneNumber}")]
+        public async Task<ActionResult> ResendOTPForDelivery(string PhoneNumber) =>
+            Ok(await _userService.ResendOTPDelivery(PhoneNumber,Language));
 
         /// <summary>
         /// Resets the password for the specified phone number.
