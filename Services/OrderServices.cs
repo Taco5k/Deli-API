@@ -721,16 +721,16 @@ public class OrderServices : IOrderServices
         var user=await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
         var notificationForm = new Notification
         {
-            Title = ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
-            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
+            Title = ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
             UserId = order.DeliveryId,
             NotifyFor = order.DeliveryId.ToString(),
         };
         await _repositoryWrapper.Notification.Add(notificationForm);
         var oneSignalNotification = new Notification
         {
-            Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
-            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", user.language.ToString()),
+            Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
             UserId = order.DeliveryId
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.DeliveryId.ToString()], false);
