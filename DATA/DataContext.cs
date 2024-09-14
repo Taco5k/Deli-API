@@ -73,6 +73,10 @@ public DbSet<Transfer> Transfers { get; set; }
             .HasOne(u => u.Vehicle)
             .WithOne(v => v.User)
             .HasForeignKey<Vehicle>(v => v.UserId);
+        modelBuilder.Entity<DeliveryGuy>()
+            .HasOne(d => d.Vehicle)
+            .WithOne(v => v.DeliveryGuy)
+            .HasForeignKey<Vehicle>(v => v.DeliveryGuyId); // Assuming Vehicle has a DeliveryGuyId foreign key property
 
         // new DbInitializer(modelBuilder).Seed();
     }

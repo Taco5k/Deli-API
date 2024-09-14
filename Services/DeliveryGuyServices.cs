@@ -36,6 +36,13 @@ public DeliveryGuyServices(
    
 public async Task<(DeliveryGuy? deliveryguy, string? error)> Create(DeliveryGuyForm deliveryguyForm,string lang)
 {
+    var vehicleexist = await _repositoryWrapper.Vehicle.Get(x => x.Id == deliveryguyForm.VehicleId);
+    if (vehicleexist == null)
+    {
+        return (null,
+            ErrorResponseException.GenerateLocalizedResponse("Vehicle not found",
+                "المركبة غير موجودة", lang));
+    }
     var deliveryguyexist = await _repositoryWrapper.DeliveryGuy.Get(x => x.PhoneNumber == deliveryguyForm.PhoneNumber);
     if (deliveryguyexist != null)
     {
@@ -46,6 +53,13 @@ public async Task<(DeliveryGuy? deliveryguy, string? error)> Create(DeliveryGuyF
 
     var deliveryguy = _mapper.Map<DeliveryGuy>(deliveryguyForm);
     var result = await _repositoryWrapper.DeliveryGuy.Add(deliveryguy);
+   
+    
+        vehicleexist.DeliveryGuyId = result.Id;
+        vehicleexist.DeliveryGuy= result;
+        await _repositoryWrapper.Vehicle.Update(vehicleexist);
+    
+    
     return (result, null);
       
 }

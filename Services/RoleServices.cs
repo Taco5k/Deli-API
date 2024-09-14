@@ -14,7 +14,7 @@ namespace Deli.Services
 {
     public interface IRoleService
     {
-        Task<(List<RoleDto>? roles, int? totalCount, string? error)> GetAll();
+        Task<(List<RoleDto>? roles, int? totalCount, string? error)> GetAll(bool ExcludeUserAndDelivery);
 
         Task<(RoleDto? role, string? error)> Add(RoleForm role);
 
@@ -42,9 +42,11 @@ namespace Deli.Services
             _dataContext = dataContext;
         }
 
-        public async Task<(List<RoleDto>? roles, int? totalCount, string? error)> GetAll()
+        public async Task<(List<RoleDto>? roles, int? totalCount, string? error)> GetAll(bool ExcludeUserAndDelivery)
         {
-            var (data, totalCount) = await _repositoryWrapper.Role.GetAll<RoleDto>(0);
+            var (data, totalCount) = await _repositoryWrapper.Role.GetAll<RoleDto>(r=>
+                ExcludeUserAndDelivery ? r.Name != "User" && r.Name != "Delivery" : true, 
+                1, 0);
             return (_mapper.Map<List<RoleDto>>(data), totalCount, null);
         }
 

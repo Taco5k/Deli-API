@@ -37,7 +37,7 @@ public class VehiclesService : IVehiclesService
                    ( filter.Model == null || e.Model.ToLower().Contains(filter.Model.ToLower())) &&
                     (filter.Color == null || e.Color.ToLower().Contains(filter.Color.ToLower())) &&
                     (filter.ChassicNumber == null || e.ChassicNumber.ToLower().Contains(filter.ChassicNumber.ToLower()))&&
-                    (filter.ShowNonOwnedVehiclesOnly == null || e.UserId == null)
+                    (filter.ShowNonOwnedVehiclesOnly == null || (e.UserId == null&&e.DeliveryGuyId == null))
                     ),
             filter.PageNumber, filter.PageSize);
 

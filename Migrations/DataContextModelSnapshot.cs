@@ -449,6 +449,9 @@ namespace Deli.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("DeliveryGuys");
@@ -1848,8 +1851,14 @@ namespace Deli.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("DeliveryGuyId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("GovernorateId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsOwned")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Model")
                         .HasColumnType("text");
@@ -1861,6 +1870,9 @@ namespace Deli.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeliveryGuyId")
+                        .IsUnique();
 
                     b.HasIndex("GovernorateId");
 
@@ -2302,6 +2314,10 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.Vehicle", b =>
                 {
+                    b.HasOne("Deli.Entities.DeliveryGuy", "DeliveryGuy")
+                        .WithOne("Vehicle")
+                        .HasForeignKey("Deli.Entities.Vehicle", "DeliveryGuyId");
+
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
                         .WithMany()
                         .HasForeignKey("GovernorateId")
@@ -2310,6 +2326,8 @@ namespace Deli.Migrations
                     b.HasOne("Deli.Entities.AppUser", "User")
                         .WithOne("Vehicle")
                         .HasForeignKey("Deli.Entities.Vehicle", "UserId");
+
+                    b.Navigation("DeliveryGuy");
 
                     b.Navigation("Governorate");
 
@@ -2366,6 +2384,8 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.DeliveryGuy", b =>
                 {
                     b.Navigation("Transfer");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("Deli.Entities.Governorate", b =>

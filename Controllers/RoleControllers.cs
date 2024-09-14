@@ -21,7 +21,7 @@ namespace Deli.Controllers
         }
         [Authorize]
         [HttpGet]
-        public async Task<ActionResult<Respons<RoleDto>>> GetAll() => Ok(await _roleService.GetAll(),0);
+        public async Task<ActionResult<Respons<RoleDto>>> GetAll([FromQuery] bool ExcludeUserAndDelivery) => Ok(await _roleService.GetAll(ExcludeUserAndDelivery),0);
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<RoleDto>> Create(RoleForm roleForm) => Ok(await _roleService.Add(roleForm));
