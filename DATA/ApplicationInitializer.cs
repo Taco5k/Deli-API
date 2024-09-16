@@ -20,6 +20,8 @@ public class ApplicationInitializer
         
         var govermantSeeder = scope.ServiceProvider.GetService<GovernorateSeeder>();
         govermantSeeder?.SeedGovernorates();
+        var refNumberSeeder = scope.ServiceProvider.GetService<RefNumberSeeder>();
+        refNumberSeeder?.AddRefNumber();
 
         // Ensure database is created and migrations are applied
       //  await dbContext.Database.MigrateAsync();

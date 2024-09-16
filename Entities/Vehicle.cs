@@ -18,6 +18,9 @@ namespace Deli.Entities
         [ForeignKey(nameof(UserId))]
         public Guid? UserId { get; set; }
         public AppUser? User { get; set; }
+        public Guid? DeliveryGuyId { get; set; }
+        public DeliveryGuy? DeliveryGuy { get; set; }
+        public bool IsOwned { get; set; }
     }
 
 }

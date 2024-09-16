@@ -35,7 +35,7 @@ namespace Deli.Controllers{
             Ok(await _userService.LoginForDelivery(loginForm, Language));
         [Authorize]
         [HttpPost("/api/createDelivery")]
-        public async Task<ActionResult> CreateDelivery(DeliveryGuyForm createDeliveryForm) =>
+        public async Task<ActionResult> CreateDelivery(DeliveryForm createDeliveryForm) =>
             Ok(await _userService.CreateDelivery(createDeliveryForm,Language));
         [AllowAnonymous]
         [HttpPost("/api/SubscribeToNews/{email}")]
@@ -64,7 +64,7 @@ namespace Deli.Controllers{
         [HttpPost("RequestPasswordReset/{Email}")]
         public async Task<ActionResult> RequestPasswordReset(string Email) =>
             Ok(await _userService.RequestResetPassword(Email,Language));
-    
+        [AllowAnonymous]
         [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
         public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
             Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
@@ -79,5 +79,32 @@ namespace Deli.Controllers{
         [HttpPost("ResendOTP/{Email}")]
         public async Task<ActionResult> ResendOTP(string Email) =>
             Ok(await _userService.ResendOTP(Email,Language));
+        
+        [AllowAnonymous]
+        [HttpPost("RequestPasswordResetForDelivery/{PhoneNumber}")]
+        public async Task<ActionResult> RequestPasswordResetForDelivery(string PhoneNumber) =>
+            Ok(await _userService.RequestResetPasswordForDelivery(PhoneNumber,Language));
+        [AllowAnonymous]
+        [HttpPost("ResendOTPForDelivery/{PhoneNumber}")]
+        public async Task<ActionResult> ResendOTPForDelivery(string PhoneNumber) =>
+            Ok(await _userService.ResendOTPDelivery(PhoneNumber,Language));
+
+        /// <summary>
+        /// Resets the password for the specified phone number.
+        /// </summary>
+        /// <remarks>
+        /// Required Static Roles: None
+        /// 
+        /// This endpoint resets the password for the specified phone number using the provided OTP and new password.
+        /// </remarks>
+        /// <returns>A task that represents the asynchronous operation. The task result contains an ActionResult.</returns>
+        [AllowAnonymous]
+        [HttpPost("CheckResetPasswordOTPForDelivery/{PhoneNumber}/{OTP}")]
+        public async Task<ActionResult> CheckResetPasswordOTPForDelivery(string PhoneNumber, string OTP) =>
+            Ok(await _userService.CheckResetPasswordOtpDelivery(PhoneNumber, OTP,Language));
+        [AllowAnonymous]
+        [HttpPut("ResetPasswordForDelivery/{PhoneNumber}/{OTP}/{NewPassword}")]
+        public async Task<ActionResult> ResetPasswordForDelivery(string PhoneNumber, string OTP, string NewPassword) =>
+            Ok(await _userService.ResetPasswordDelivery(PhoneNumber, OTP, NewPassword,Language));
     }
 }//

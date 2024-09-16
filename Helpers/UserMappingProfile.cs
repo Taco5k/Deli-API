@@ -6,6 +6,7 @@ using Deli.DATA.DTOs.CashierOrderLog;
 using Deli.DATA.DTOs.Item;
 using Deli.DATA.DTOs.roles;
 using Deli.DATA.DTOs.User;
+using Deli.DATA.User;
 using Deli.Entities;
 using OneSignalApi.Model;
 using Notification = Deli.Entities.Notification;
@@ -21,7 +22,7 @@ public class UserMappingProfile : Profile
         var baseUrl = "";
             //"http://db.example.internal:3387/";
 
-            
+            CreateMap<DeliveryForm, AppUser>();
         CreateMap<UserDto, AppUser>();
         CreateMap<UpdateUserForm, AppUser>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<AppUser, UserDto>()
@@ -30,8 +31,6 @@ public class UserMappingProfile : Profile
                 opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-        CreateMap<DeliveryGuyForm,AppUser>().ForMember(dest=>dest.Password,
-            opt=>opt.MapFrom(src=>BCrypt.Net.BCrypt.HashPassword(src.Password)));
 
       
         CreateMap<AppUser, AppUser>();

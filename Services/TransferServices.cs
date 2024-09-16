@@ -103,6 +103,7 @@ public class TransferServices : ITransferServices
         else //superadmin
         {
             transfer.ToInventoryId = transferForm.ToInventoryId;
+            transfer.FromInventoryId = transferForm.FromInventoryId;
             transfer.Status = TransferStatus.Approved;
         }
 
@@ -276,29 +277,62 @@ public class TransferServices : ITransferServices
                     "المناقلة ليست في حالة الانتظار", lang));
         }
 
-        transfer.Status = TransferStatus.Rejected;
-        transfer.DateOfRejection = DateTime.Now;
-        var result = await _repositoryWrapper.Transfer.Update(transfer);
-        if (result == null)
+        if (transfer.Status == TransferStatus.Pending)
         {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
-                    "حصل خطا في تحديث المناقلة", lang));
+            transfer.Status = TransferStatus.Rejected;
+            transfer.DateOfRejection = DateTime.Now;
+            var result = await _repositoryWrapper.Transfer.Update(transfer);
+            if (result == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                        "حصل خطا في تحديث المناقلة", lang));
+            }
+
+            var resultDto = _mapper.Map<TransferDto>(result);
+            var adminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == result.ToInventoryId);
+            string[] adminIds = adminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
+            var oneSignalNotification = new Notification
+            {
+                Title = "Your Transfer Request Has Been  Rejected",
+                Description = "Your Transfer Request Has Been Rejected",
+                UserIds = adminIds
+            };
+            OneSignal.SendNoitications(oneSignalNotification, adminIds);
+            await _repositoryWrapper.Notification.Add(oneSignalNotification);
+            return (resultDto, null);
+        }
+        else 
+        {
+            transfer.Status = TransferStatus.Pending;
+            transfer.FromInventoryId=null;
+       
+            var result = await _repositoryWrapper.Transfer.Update(transfer);
+            if (result == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("Failed to update Transfer",
+                        "حصل خطا في تحديث المناقلة", lang));
+            }
+
+            var resultDto = _mapper.Map<TransferDto>(result);
+            var superAdminRole=await _repositoryWrapper.Role.Get(r => r.Name == "Super Admin");
+            var superAdmins = await _repositoryWrapper.User.GetAll(u => u.RoleId == superAdminRole.Id);
+            string[] superAdminIds = superAdmins.data.Select(u => u.Id.ToString()).ToArray();
+            var oneSignalNotification = new Notification
+            {
+                Title = "The Inventory Manager Has Rejected The Transfer Request",
+                Description = "The Inventory Manager Has Rejected The Transfer Request",
+                UserIds = superAdminIds
+            };
+     
+            await _repositoryWrapper.Notification.Add(oneSignalNotification);
+        
+            OneSignal.SendNoitications(oneSignalNotification, superAdminIds);
+            return (resultDto, null);
         }
 
-        var resultDto = _mapper.Map<TransferDto>(result);
-        var adminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == result.ToInventoryId);
-        string[] adminIds = adminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
-        var oneSignalNotification = new Notification
-        {
-            Title = "Your Transfer Request Has Been  Rejected",
-            Description = "Your Transfer Request Has Been Rejected",
-            UserIds = adminIds
-        };
-        OneSignal.SendNoitications(oneSignalNotification, adminIds);
-        await _repositoryWrapper.Notification.Add(oneSignalNotification);
-        
-        return (resultDto, null);
+       
     }
 
     public async Task<(TransferDto? transfer, string? error)> CancelTransfer(Guid id, string lang, Guid userId)

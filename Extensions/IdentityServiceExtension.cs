@@ -17,6 +17,7 @@ public static class IdentityServiceExtension
 
             AddAuthorizationHeader(option);
             AddAcceptLanguageHeader(option);
+            
         });
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

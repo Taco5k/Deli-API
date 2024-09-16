@@ -145,6 +145,7 @@ AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var app = builder.Build();
 
 // Swagger setup
+app.UseMiddleware<BasicAuthMiddleware>(builder.Configuration);
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
