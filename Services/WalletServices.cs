@@ -35,20 +35,19 @@ public class WalletServices : IWalletServices
 
     public async Task<(WalletDto? wallet, string? error)> Create(WalletForm walletForm, string language)
     {
-        if(walletForm.WalletName == null && walletForm.OwnerId == null)
+        if(walletForm.WalletName == null && walletForm.WalletOwnerId == null)
         {
             return (null, ErrorResponseException.GenerateLocalizedResponse("Wallet Name or Owner Id is required","اسم المحفظة او رقم المستخدم مطلوب", language));
         }
         var wallet = _mapper.Map<Wallet>(walletForm);
-        if (walletForm.OwnerId != null)
+        if (walletForm.WalletOwnerId != null)
         {
-            var owner = await GetOwner(walletForm.OwnerId.Value);
+            var owner = await GetOwner(walletForm.WalletOwnerId.Value);
             if (owner == null)
             {
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("Wallet Owner Not Found", "صاحب المحفظة غير موجود", language));
             }
-            wallet.Owner = owner;
             if(walletForm.WalletName == null)
             {
                 wallet.WalletName = owner.FullName;

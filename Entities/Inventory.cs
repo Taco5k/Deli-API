@@ -7,12 +7,13 @@ namespace Deli.Entities
         {
             OwnerType = WalletOwnerType.Inventory;
         }
-        public string? Name { get; set; }
         public override string FullName
         {
             get { return this.Name; }
             set { this.Name = value; }
         }
+        public string? Name { get; set; }
+      
         public string? ArName { get; set; }
         public Guid? GovernorateId { get; set; }
         

@@ -24,15 +24,14 @@ namespace Deli.Controllers
 
         
         [HttpPost]
-        public async Task<ActionResult<Transaction>> Create([FromBody] TransactionForm transactionForm) => Ok(await _transactionServices.Create(transactionForm));
+        public async Task<ActionResult<Transaction>> Create([FromBody] TransactionForm transactionForm) => Ok(await _transactionServices.Create(transactionForm, Language));
 
         
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Transaction>> Update([FromBody] TransactionUpdate transactionUpdate, Guid id) => Ok(await _transactionServices.Update(id , transactionUpdate));
+        [HttpGet("{id}")]
+        public async Task<ActionResult<TransactionDto>> Get(Guid id) => Ok(await _transactionServices.GetById(id, Language));
 
         
-        [HttpDelete("{id}")]
-        public async Task<ActionResult<Transaction>> Delete(Guid id) =>  Ok( await _transactionServices.Delete(id));
+      
         
     }
 }

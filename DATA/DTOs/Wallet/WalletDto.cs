@@ -1,10 +1,10 @@
 namespace Deli.DATA.DTOs
 {
 
-    public class WalletDto
+    public class WalletDto :BaseDto<Guid>
     {
-        public Guid? OwnerId { get; set; }
-        public OwnerDto Owner { get; set; }
+        public Guid? WalletOwnerId { get; set; }
+        public WalletOwnerDto WalletOwner { get; set; }
         public decimal Balance { get; set; }
         public string? WalletName { get; set; }
     }

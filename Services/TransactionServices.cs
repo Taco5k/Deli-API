@@ -34,21 +34,38 @@ public class TransactionServices : ITransactionServices
     public async Task<(TransactionDto? transaction, string? error)> Create(TransactionForm transactionForm,
         string? language)
     {
-        var walletFrom = await _repositoryWrapper.Wallet.Get(t => t.Id == transactionForm.FromWalletId);
-        var walletTo = await _repositoryWrapper.Wallet.Get(t => t.Id == transactionForm.ToWalletId);
-        if (walletFrom == null || walletTo == null)
+        if (transactionForm.FromWalletId != null)
         {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("WalletNotFound", "لمحفظة غير موجودة", language));
-        }
+            var walletFrom = await _repositoryWrapper.Wallet.Get(t => t.Id == transactionForm.FromWalletId);
+            var walletTo = await _repositoryWrapper.Wallet.Get(t => t.Id == transactionForm.ToWalletId);
+            if (walletFrom == null || walletTo == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("WalletNotFound", "لمحفظة غير موجودة", language));
+            }
 
-        var transaction = _mapper.Map<Transaction>(transactionForm);
-        walletFrom.Balance -= transactionForm.Amount;
-        walletTo.Balance += transactionForm.Amount;
-        var resault = await _repositoryWrapper.Transaction.Add(transaction);
-        await _repositoryWrapper.Wallet.Update(walletFrom);
-        await _repositoryWrapper.Wallet.Update(walletTo);
-        return (_mapper.Map<TransactionDto>(resault), null);
+            var transaction = _mapper.Map<Transaction>(transactionForm);
+            walletFrom.Balance -= transactionForm.Amount;
+            walletTo.Balance += transactionForm.Amount;
+            var resault = await _repositoryWrapper.Transaction.Add(transaction);
+            await _repositoryWrapper.Wallet.Update(walletFrom);
+            await _repositoryWrapper.Wallet.Update(walletTo);
+            return (_mapper.Map<TransactionDto>(resault), null);
+        }
+        else
+        {
+            var walletTo = await _repositoryWrapper.Wallet.Get(t => t.Id == transactionForm.ToWalletId);
+            if (walletTo == null)
+            {
+                return (null,
+                    ErrorResponseException.GenerateLocalizedResponse("WalletNotFound", "لمحفظة غير موجودة", language));
+            }
+            var transaction = _mapper.Map<Transaction>(transactionForm);
+            walletTo.Balance += transactionForm.Amount;
+            var resault = await _repositoryWrapper.Transaction.Add(transaction);
+            await _repositoryWrapper.Wallet.Update(walletTo);
+            return (_mapper.Map<TransactionDto>(resault), null);
+        }
 
 
     }

@@ -37,6 +37,7 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+        CreateMap<WalletOwner, WalletOwnerDto>();
 CreateMap<Transaction, TransactionDto>();
 CreateMap<TransactionForm,Transaction>();
 CreateMap<TransactionUpdate,Transaction>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));

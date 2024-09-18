@@ -1,7 +1,7 @@
 namespace Deli.DATA.DTOs
 {
 
-    public class TransactionDto
+    public class TransactionDto :BaseDto<Guid>
     {
         public Guid? FromWalletId { get; set; }
         public TransactionWalletDto? FromWallet { get; set; }

@@ -20,19 +20,18 @@ namespace Deli.Controllers
 
         
         [HttpGet]
-        public async Task<ActionResult<List<WalletDto>>> GetAll([FromQuery] WalletFilter filter) => Ok(await _walletServices.GetAll(filter) , filter.PageNumber , filter.PageSize);
+        public async Task<ActionResult<List<WalletDto>>> GetAll([FromQuery] WalletFilter filter) => Ok(await _walletServices.GetAll(filter,Language) , filter.PageNumber , filter.PageSize);
 
         
         [HttpPost]
-        public async Task<ActionResult<Wallet>> Create([FromBody] WalletForm walletForm) => Ok(await _walletServices.Create(walletForm));
+        public async Task<ActionResult<Wallet>> Create([FromBody] WalletForm walletForm) => Ok(await _walletServices.Create(walletForm, Language));
 
         
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Wallet>> Update([FromBody] WalletUpdate walletUpdate, Guid id) => Ok(await _walletServices.Update(id , walletUpdate));
+        
 
         
         [HttpDelete("{id}")]
-        public async Task<ActionResult<Wallet>> Delete(Guid id) =>  Ok( await _walletServices.Delete(id));
+        public async Task<ActionResult<Wallet>> Delete(Guid id) =>  Ok( await _walletServices.Delete(id, Language));
         
     }
 }

@@ -2,7 +2,7 @@
 
 public class TransactionWalletDto
 {
-    public Guid? OwnerId { get; set; }
-    public OwnerDto Owner { get; set; }
+    public Guid? WalletOwnerId { get; set; }
+    public WalletOwnerDto WalletOwner { get; set; }
     public string? WalletName { get; set; }
 }
