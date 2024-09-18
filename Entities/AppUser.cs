@@ -2,8 +2,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Deli.Entities
 {
-    public class AppUser : BaseEntity<Guid>
+    public class AppUser : WalletOwner
     {
+        public AppUser()
+        {
+            OwnerType = WalletOwnerType.User;
+        }
         public Role? Role { get; set; }
         public Guid? RoleId { get; set; }
         
@@ -18,8 +22,6 @@ namespace Deli.Entities
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Password { get; set; }
-        
-        public string FullName { get; set; }
         public string? Image { get; set; }
         public UserType UserType { get; set; }
         
