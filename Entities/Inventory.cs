@@ -1,8 +1,18 @@
 namespace Deli.Entities
 {
-    public class Inventory : BaseEntity<Guid>
+    public class Inventory : WalletOwner
     {
+       
+        public Inventory()
+        {
+            OwnerType = WalletOwnerType.Inventory;
+        }
         public string? Name { get; set; }
+        public override string FullName
+        {
+            get { return this.Name; }
+            set { this.Name = value; }
+        }
         public string? ArName { get; set; }
         public Guid? GovernorateId { get; set; }
         
