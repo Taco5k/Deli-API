@@ -31,6 +31,7 @@ namespace Deli.DATA.DTOs.User
         public decimal? financialstatement { get; set; }
         public bool? HasNoDeliveryOrders { get; set; }=true;
         public Language? language { get; set; }
+        public WalletDto? Wallet { get; set; }
 
 
     }

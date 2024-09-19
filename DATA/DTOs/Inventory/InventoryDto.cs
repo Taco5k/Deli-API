@@ -11,7 +11,7 @@ namespace Deli.DATA.DTOs
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
         public int? NumberOfItems { get; set; }
-        
+        public WalletDto? Wallet { get; set; }
         
         
     }

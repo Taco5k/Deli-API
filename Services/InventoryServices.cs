@@ -60,6 +60,15 @@ public async Task<(Inventory? inventory, string? error)> Create(InventoryForm in
         };
         await _repositoryWrapper.InventoryItem.Add(inventoryItem);
     }
+    var wallet = new Wallet
+    {
+        WalletOwnerId = result.Id,
+        WalletName = result.Name,
+        Balance = 0,
+        walletType = WalletType.Inventory
+    };
+    await _repositoryWrapper.Wallet.Add(wallet);
+    
     return (result, null);
 }
 public async Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)

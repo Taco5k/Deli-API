@@ -29,6 +29,7 @@ public static class ApplicationServicesExtension
         services.AddScoped<IRepositoryWrapper, RepositoryWrapper>();
         services.AddScoped<IUserService, UserService>();
         // here to add
+services.AddScoped<IShareHolderServices, ShareHolderServices>();
 services.AddScoped<ITransactionServices, TransactionServices>();
 services.AddScoped<IWalletServices, WalletServices>();
 services.AddScoped<IVehiclesService, VehiclesService>();

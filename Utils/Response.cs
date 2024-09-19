@@ -14,6 +14,15 @@ public class Respons<T>
         TotalCount = totalCount;
 
     }
+    public Respons(bool status, string message, List<T> data, int pagesCount, int currentPage, int totalCount, decimal totalAmount)
+    {
+        Data = data;
+        PagesCount = pagesCount;
+        CurrentPage = currentPage;
+        TotalCount = totalCount;
+        TotalAmount = totalAmount;
+    }
+  
     
 
     public List<T> Data { get; set; }
@@ -21,4 +30,5 @@ public class Respons<T>
     public int CurrentPage { get; set; }
     public string Type { get; set; } = typeof(T).Name;
     public int? TotalCount { get; set; }
+    public decimal? TotalAmount { get; set; }
 }

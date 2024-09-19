@@ -66,7 +66,9 @@ public class WalletServices : IWalletServices
         string language)
     {
         var wallets = await _repositoryWrapper.Wallet.GetAll<WalletDto>(w=>
-            filter.MinBalance == null || w.Balance >= filter.MinBalance
+            (filter.MinBalance == null || w.Balance >= filter.MinBalance)&&
+            (filter.MaxBalance == null || w.Balance <= filter.MaxBalance)&&
+            (filter.walletType == null || w.walletType == filter.walletType)
             
             ,filter.PageNumber,filter.PageSize);
         return (wallets.data, wallets.totalCount, null);

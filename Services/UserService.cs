@@ -496,6 +496,15 @@ namespace Deli.Services
             vehicle.UserId = user.Id;
             await _repositoryWrapper.Vehicle.Update(vehicle);
             var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
+            var wallet = new Wallet
+            {
+                WalletName = user.FullName,
+                WalletOwnerId = user.Id,
+                Balance = 0,
+                walletType = WalletType.Delivery
+                
+            };
+            await _repositoryWrapper.Wallet.Add(wallet);
             return (dto, null);
         }
         public async Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language)

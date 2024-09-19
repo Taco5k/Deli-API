@@ -5,6 +5,7 @@ public interface IRepositoryWrapper
     IUserRepository User { get; }
 
     // here to add
+IShareHolderRepository ShareHolder{get;}
 ITransactionRepository Transaction{get;}
 IWalletRepository Wallet{get;}
 IEmailRepository Email{get;}

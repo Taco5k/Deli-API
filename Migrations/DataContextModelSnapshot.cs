@@ -1808,12 +1808,16 @@ namespace Deli.Migrations
                     b.Property<string>("WalletName")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("WalletOwnerId")
+                    b.Property<Guid?>("WalletOwnerId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("walletType")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("WalletOwnerId");
+                    b.HasIndex("WalletOwnerId")
+                        .IsUnique();
 
                     b.ToTable("Wallets");
                 });
@@ -1836,6 +1840,9 @@ namespace Deli.Migrations
 
                     b.Property<int>("OwnerType")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("WalletId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("WalletOwnerType")
                         .IsRequired()
@@ -2007,6 +2014,12 @@ namespace Deli.Migrations
 
                     b.HasIndex("RoleId");
 
+                    b.ToTable("WalletOwner", t =>
+                        {
+                            t.Property("PhoneNumber")
+                                .HasColumnName("AppUser_PhoneNumber");
+                        });
+
                     b.HasDiscriminator().HasValue("AppUser");
                 });
 
@@ -2032,6 +2045,16 @@ namespace Deli.Migrations
                     b.HasIndex("GovernorateId");
 
                     b.HasDiscriminator().HasValue("Inventory");
+                });
+
+            modelBuilder.Entity("Deli.Entities.ShareHolder", b =>
+                {
+                    b.HasBaseType("Deli.Entities.WalletOwner");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.HasDiscriminator().HasValue("ShareHolder");
                 });
 
             modelBuilder.Entity("Deli.Entities.Address", b =>
@@ -2400,10 +2423,8 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Wallet", b =>
                 {
                     b.HasOne("Deli.Entities.WalletOwner", "WalletOwner")
-                        .WithMany()
-                        .HasForeignKey("WalletOwnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithOne("Wallet")
+                        .HasForeignKey("Deli.Entities.Wallet", "WalletOwnerId");
 
                     b.Navigation("WalletOwner");
                 });
@@ -2508,6 +2529,11 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Tag", b =>
                 {
                     b.Navigation("ItemTags");
+                });
+
+            modelBuilder.Entity("Deli.Entities.WalletOwner", b =>
+                {
+                    b.Navigation("Wallet");
                 });
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>

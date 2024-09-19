@@ -73,6 +73,28 @@ public abstract class BaseController : ControllerBase
         TotalCount = result.totalCount
     });
 }
+   protected ObjectResult Ok<T>((List<T>? data, int? totalCount, string? error, decimal totalAmount) result, int pageNumber, int pageSize = 10)
+   {
+       if (result.error != null)
+       {
+           return base.BadRequest(new { Message = result.error });
+       }
+
+       // Determine the number of pages
+       var pagesCount = pageSize == 0
+           ? 1 // If pageSize is 0, there is only one page
+           : (result.totalCount - 1) / pageSize + 1;
+
+       return base.Ok(new Respons<T>
+       {
+           Data = result.data,
+           PagesCount = pagesCount,
+           CurrentPage = pageNumber,
+           TotalCount = result.totalCount,
+           TotalAmount = result.totalAmount
+       });
+   }
+  
 
     protected ObjectResult Ok<T>((T obj, string? error) result)
     {

@@ -12,7 +12,7 @@ namespace Deli.Services;
 public interface ITransactionServices
 {
     Task<(TransactionDto? transaction, string? error)> Create(TransactionForm transactionForm, string? language);
-    Task<(List<TransactionDto> transactions, int? totalCount, string? error)> GetAll(TransactionFilter filter);
+    Task<(List<TransactionDto> transactions, int? totalCount, string? error,decimal totalAmount)> GetAll(TransactionFilter filter);
 Task<(TransactionDto? transaction, string? error)> GetById(Guid id,string? language);
 }
 
@@ -70,15 +70,27 @@ public class TransactionServices : ITransactionServices
 
     }
 
-    public async Task<(List<TransactionDto> transactions, int? totalCount, string? error)> GetAll(
+    public async Task<(List<TransactionDto> transactions, int? totalCount, string? error,decimal totalAmount)> GetAll(
         TransactionFilter filter)
     {
+        if (filter.InvetoryId != null)
+        {
+            var wallet = await _repositoryWrapper.Wallet.Get(t => t.WalletOwnerId == filter.InvetoryId);
+            if(wallet != null)
+            filter.WalletId = wallet.Id;
+            
+        }
         var transactions = await _repositoryWrapper.Transaction.GetAll<TransactionDto>(t =>
                 (filter.WalletId == null || t.FromWalletId == filter.WalletId || t.ToWalletId == filter.WalletId) &&
+                (filter.StartDate == null || t.CreationDate >= filter.StartDate) &&
+                (filter.EndDate == null || t.CreationDate <= filter.EndDate) &&
+                (filter.MaxAmount == null || t.Amount <= filter.MaxAmount) &&
+                
                 (filter.MinAmount == null || t.Amount >= filter.MinAmount)
 
             , filter.PageNumber, filter.PageSize);
-        return (transactions.data, transactions.totalCount, null);
+        var totalAmount = transactions.data.Sum(t => t.Amount);
+        return (transactions.data, transactions.totalCount,null,totalAmount);
 
     }
 

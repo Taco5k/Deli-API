@@ -37,6 +37,9 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<ShareHolder, ShareHolderDto>();
+CreateMap<ShareHolderForm,ShareHolder>();
+CreateMap<ShareHolderUpdate,ShareHolder>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<WalletOwner, WalletOwnerDto>();
 CreateMap<Transaction, TransactionDto>();
 CreateMap<TransactionForm,Transaction>();
