@@ -12,5 +12,5 @@ public class MyOrderFilter : BaseFilter
     public double? Rating { get; set; }
  
     public Guid? AddressId { get; set; }
-    public long? OrderNumber { get; set; }
+    public string? OrderNumber { get; set; }
 }

@@ -54,7 +54,7 @@ namespace Deli.Entities
         public string? PhoneNumber { get; set; }
        public Guid? InventoryId { get; set; }
        public Inventory? Inventory { get; set; }
-        public long OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
 
         public bool IsCashierOrder { get; set; } = false;
         public bool? IsCashierOrderCompleted { get; set; }=false;

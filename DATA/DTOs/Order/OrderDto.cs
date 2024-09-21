@@ -50,7 +50,7 @@ namespace Deli.DATA.DTOs
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         
-        public long OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
 
         public string? orderstatus { get; set; }
 

@@ -16,7 +16,7 @@ namespace Deli.DATA.DTOs
         public double? Rating { get; set; }
  
         public Guid? AddressId { get; set; }
-        public long? OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
         public bool? IsCashierOrder { get; set; }
         public bool? IsCashierOrderCompleted { get; set; }
         public Guid? InventoryId { get; set; }

@@ -1019,8 +1019,8 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("OrderDate")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<long>("OrderNumber")
-                        .HasColumnType("bigint");
+                    b.Property<string>("OrderNumber")
+                        .HasColumnType("text");
 
                     b.Property<int?>("OrderStatus")
                         .HasColumnType("integer");

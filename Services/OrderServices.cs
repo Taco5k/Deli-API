@@ -1432,21 +1432,29 @@ public class OrderServices : IOrderServices
 
     
 
-    private long GenerateOrderNumber()
+    private string GenerateOrderNumber()
     {
+        // Step 1: Retrieve the current date and format it as yyyyMMdd
+        string currentDate = DateTime.Now.ToString("yyyyMMdd");
 
-        var OrderNumber = _context.RefNumbers.FirstOrDefault();
-        if (OrderNumber == null)
+        // Step 2: Retrieve the current order number from the database
+        var orderNumberEntity = _context.RefNumbers.FirstOrDefault();
+        if (orderNumberEntity == null)
         {
-            var orderNumber = new SequentialNumbers();
-            _context.RefNumbers.Add(orderNumber);
+            // Step 3: If no order number exists, create a new SequentialNumbers entry
+            orderNumberEntity = new SequentialNumbers();
+            _context.RefNumbers.Add(orderNumberEntity);
         }
 
-        OrderNumber.LastOrderNumber++;
+        // Step 4: Increment the order number
+        orderNumberEntity.LastOrderNumber++;
         _context.SaveChanges();
-        return +OrderNumber.LastOrderNumber;
 
+        // Step 5: Concatenate the formatted date with the order number
+        string newOrderNumber = currentDate + orderNumberEntity.LastOrderNumber;
 
+        // Step 6: Return the concatenated order number
+        return newOrderNumber;
     }
 
     private async Task<(decimal,bool IsPercentage,bool IsFreeShipping, string? error)> CheckCoupon(string code, Guid userId,string language)
