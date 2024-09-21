@@ -1641,6 +1641,9 @@ namespace Deli.Migrations
                     b.Property<Guid>("ToWalletId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FromWalletId");
@@ -2003,9 +2006,6 @@ namespace Deli.Migrations
 
                     b.Property<Guid?>("VehicleId")
                         .HasColumnType("uuid");
-
-                    b.Property<decimal?>("financialstatement")
-                        .HasColumnType("numeric");
 
                     b.Property<int?>("language")
                         .HasColumnType("integer");

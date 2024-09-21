@@ -16,6 +16,7 @@ Task<(List<WalletDto> wallets, int? totalCount, string? error)> GetAll(WalletFil
 //Task<(WalletDto? wallet, string? error)> Update(Guid id , WalletUpdate walletUpdate,string language);
 Task<(WalletDto? wallet, string? error)> Delete(Guid id,string language);
 Task<WalletDto?> GetById(Guid id,string language);
+Task<(WalletDto? wallet, string? error)> GetMyWallet(Guid ownerId,string language);
 }
 
 public class WalletServices : IWalletServices
@@ -99,6 +100,15 @@ public class WalletServices : IWalletServices
         }
         return (_mapper.Map<WalletDto>(wallet), null);
 
+    }
+    public async Task<(WalletDto? wallet, string? error)> GetMyWallet(Guid ownerId, string language)
+    {
+        var wallet = await _repositoryWrapper.Wallet.Get(w => w.WalletOwnerId == ownerId);
+        if (wallet == null)
+        {
+            return (null, ErrorResponseException.GenerateLocalizedResponse("Wallet Not Found","المحفظة غير موجودة", language));
+        }
+        return (_mapper.Map<WalletDto>(wallet), null);
     }
 
     private async Task<WalletOwner> GetOwner(Guid ownerId)

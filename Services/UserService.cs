@@ -526,14 +526,17 @@ namespace Deli.Services
            // }
            public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language)
            {
-               var delivery = await _repositoryWrapper.User.Get(e => e.Id == deliveryId);
-               if (delivery == null)
-                   return (null,ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير متوفر", language));
-               if (delivery.financialstatement < amount)
-                   return (null,ErrorResponseException.GenerateLocalizedResponse("financial statement is less than the amount", "الذمة الحالية اقل من المبلغ", language));
-               delivery.financialstatement -= amount;
-               await _repositoryWrapper.User.Update(delivery);
-               return (_mapper.Map<UserDto>(delivery), null);
+               var wallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == deliveryId);
+                if (wallet == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Wallet not found", "المحفظة غير متوفرة", language));
+                if(wallet.Balance<amount)  //todo check if this is needed
+                    return (null,ErrorResponseException.GenerateLocalizedResponse("Insufficient balance", "الرصيد غير كافي", language));
+                wallet.Balance -= amount;
+                await _repositoryWrapper.Wallet.Update(wallet);
+                var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == deliveryId);
+                
+                return (dto, null);
+                
            }
            public async Task<(object obj, string? error)> ResendOTP(string email, string language)
            {

@@ -25,13 +25,13 @@ namespace Deli.Controllers
         
         [HttpPost]
         public async Task<ActionResult<Wallet>> Create([FromBody] WalletForm walletForm) => Ok(await _walletServices.Create(walletForm, Language));
-
-        
-        
-
         
         [HttpDelete("{id}")]
         public async Task<ActionResult<Wallet>> Delete(Guid id) =>  Ok( await _walletServices.Delete(id, Language));
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Wallet>> GetById(Guid id) => Ok(await _walletServices.GetById(id, Language));
+        [HttpGet("MyWallet")]
+        public async Task<ActionResult<Wallet>> GetMyWallet() => Ok(await _walletServices.GetMyWallet(Id, Language));
         
     }
 }

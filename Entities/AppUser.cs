@@ -51,7 +51,7 @@ namespace Deli.Entities
         public Guid? VehicleId { get; set; }
         
         public Vehicle? Vehicle { get; set; }
-        public decimal? financialstatement { get; set; }=0;
+      //  public decimal? financialstatement { get; set; }=0;
         public Language? language { get; set; } = Language.en;
     }
     public enum UserType

@@ -688,8 +688,9 @@ public class OrderServices : IOrderServices
         var delivery = await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
         if (delivery != null)
         {
-            delivery.financialstatement += order.TotalPrice;
-            await _repositoryWrapper.User.Update(delivery);
+            var wallet = await _repositoryWrapper.Wallet.Get(x => x.WalletOwnerId == delivery.Id);
+            wallet.Balance += order.TotalPrice;
+            await _repositoryWrapper.Wallet.Update(wallet);
         }
 
         return (

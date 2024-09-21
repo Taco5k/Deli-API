@@ -8,7 +8,15 @@ namespace Deli.Entities
         public Wallet ToWallet { get; set; }
         public decimal Amount { get; set; }
         public string? Description { get; set; }
+        public TransactionType TransactionType { get; set; }=TransactionType.Custom;
         
+    }
+    public enum TransactionType
+    {
+        FromCustomerToDelegator,
+        FromDelegatorToInventory,
+        FromCashierSystemToInventory,
+        Custom
     }
     
 }

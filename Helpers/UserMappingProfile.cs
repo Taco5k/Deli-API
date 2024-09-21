@@ -28,7 +28,9 @@ public class UserMappingProfile : Profile
         CreateMap<AppUser, UserDto>()
             .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name))
             .ForMember(dest => dest.Image,
-                opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null));
+                opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null))
+            .ForMember(dest => dest.financialstatement,
+                opt => opt.MapFrom(src => src.Wallet.Balance));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
