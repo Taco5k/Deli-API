@@ -9,5 +9,6 @@ namespace Deli.DATA.DTOs
         public TransactionWalletDto ToWallet { get; set; }
         public decimal Amount { get; set; }
         public string? Description { get; set; }
+        public string? TransactionType { get; set; }
     }
 }

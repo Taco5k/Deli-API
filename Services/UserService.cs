@@ -39,7 +39,7 @@ namespace Deli.Services
         Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
         Task<(UserDto? user, string? error)> CreateDelivery(DeliveryForm form, string language);
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
-        Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
+        Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId);
         Task<(object obj, string? error)> ResendOTP(string email, string language);
         Task<(object obj,string? error)> RequestResetPasswordForDelivery(string phone, string language);
         Task<(object obj,string? error)> CheckResetPasswordOtpDelivery(string phone, string OTP, string language);
@@ -524,8 +524,17 @@ namespace Deli.Services
             //    // The token could not be validated
             //    return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
            // }
-           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language)
+           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId)
            {
+               var user= await _repositoryWrapper.User.Get(e => e.Id == userId);
+                if(user==null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+                var inventory = await _repositoryWrapper.Inventory.Get(e => e.Id == user.InventoryId);
+                if(inventory == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "المخزن غير متوفر", language));
+                var InventoryWallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == inventory.Id);
+                if(InventoryWallet == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Wallet not found", "المحفظة غير متوفرة", language));
                var wallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == deliveryId);
                 if (wallet == null)
                      return (null,ErrorResponseException.GenerateLocalizedResponse("Wallet not found", "المحفظة غير متوفرة", language));
@@ -533,6 +542,16 @@ namespace Deli.Services
                     return (null,ErrorResponseException.GenerateLocalizedResponse("Insufficient balance", "الرصيد غير كافي", language));
                 wallet.Balance -= amount;
                 await _repositoryWrapper.Wallet.Update(wallet);
+                var transaction = new Transaction
+                {
+                    Amount = amount,
+                    TransactionType = TransactionType.FromDelegatorToInventory,
+                    FromWalletId = wallet.Id,
+                    ToWalletId = InventoryWallet.Id,
+                    CreationDate = DateTime.Now,
+                    Description = $"Payment for {user.FullName} financial statement"
+                };
+                await _repositoryWrapper.Transaction.Add(transaction);
                 var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == deliveryId);
                 
                 return (dto, null);

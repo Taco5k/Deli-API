@@ -427,17 +427,19 @@ public class OrderServices : IOrderServices
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.AddGovernorateId); ;
        
             state = await _repositoryWrapper.State.Get(x => x.Id ==order.AddStateId);
-        
-           
+
+
 
             if (governorate != null)
+            {
                 order.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
-        
-            
-            order.AddGovernorateName =
-                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
-            
+
+
+                order.AddGovernorateName =
+                    ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            }
+
             if(state!=null && state.Name!=null)
                 order.AddStateName =
                     ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
@@ -686,12 +688,24 @@ public class OrderServices : IOrderServices
             await _context.SaveChangesAsync();
         }
         var delivery = await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
+        Wallet deliveryWallet = new Wallet();
         if (delivery != null)
         {
             var wallet = await _repositoryWrapper.Wallet.Get(x => x.WalletOwnerId == delivery.Id);
             wallet.Balance += order.TotalPrice;
             await _repositoryWrapper.Wallet.Update(wallet);
+            deliveryWallet = wallet;
         }
+        var transaction = new Transaction
+        {
+            Amount = order.TotalPrice,
+            CreationDate= DateTime.Now,
+            Description =$"Order {order.OrderNumber} Delivered",
+            TransactionType = TransactionType.FromCustomerToDelegator,
+            FromWalletId = null,
+            ToWalletId = deliveryWallet.Id,
+        };
+        await _repositoryWrapper.Transaction.Add(transaction);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been delivered", "تم توصيل الطلب", language),
@@ -1337,6 +1351,7 @@ public class OrderServices : IOrderServices
             
             }
         }
+       
         
 
         var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
@@ -1349,6 +1364,16 @@ public class OrderServices : IOrderServices
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+        var inventory = await _repositoryWrapper.Inventory.Get(e => e.Id == user.InventoryId);
+        if (inventory == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You don't have an inventory", "أنت لا تمتلك مخزن",
+                    language));
+        var wallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == inventory.Id);
+        if (wallet == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You don't have a wallet", "ليس لديك محفظة",
+                    language));
         
         var order = await _context.Orders.FirstOrDefaultAsync(e => e.Id == id);
         if (order == null)
@@ -1357,10 +1382,7 @@ public class OrderServices : IOrderServices
         if (order.OrderStatus != OrderStatus.Delivered)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not delivered", "الطلب ليس مسلم", language));
-        if (order.RemainingPrice < paidPrice)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Paid price is more than remaining price",
-                    "المبلغ المدفوع اكبر من المبلغ المتبقي", language));
+      
         if (order.IsCashierOrderCompleted == true)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is already paid", "الطلب مدفوع بالفعل",
@@ -1374,7 +1396,7 @@ public class OrderServices : IOrderServices
             TotalPaidPrice = (decimal)(order.TotalPrice - order.RemainingPrice),
             RemainingPrice = (decimal)order.RemainingPrice
         });
-        if (order.RemainingPrice == 0)
+        if (order.RemainingPrice <= 0)
         {
            order.IsCashierOrderCompleted = true;
            order.DateOfCashierOrderCompleted = DateTime.Now;
@@ -1382,6 +1404,16 @@ public class OrderServices : IOrderServices
 
         _context.Orders.Update(order);
         await _context.SaveChangesAsync();
+        var transaction = new Transaction()
+        {
+            Amount = paidPrice,
+            CreationDate = DateTime.Now,
+            TransactionType = TransactionType.FromCustomerToCashier,
+            FromWalletId = null,
+            ToWalletId = wallet.Id,
+            Description = $"Order {order.OrderNumber} Payment",
+        };
+        await _repositoryWrapper.Transaction.Add(transaction);
         var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
         
         return (orderDto, null);

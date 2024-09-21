@@ -15,7 +15,7 @@ namespace Deli.Entities
     {
         FromCustomerToDelegator,
         FromDelegatorToInventory,
-        FromCashierSystemToInventory,
+        FromCustomerToCashier,
         Custom
     }
     

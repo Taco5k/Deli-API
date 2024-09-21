@@ -43,7 +43,8 @@ CreateMap<ShareHolder, ShareHolderDto>();
 CreateMap<ShareHolderForm,ShareHolder>();
 CreateMap<ShareHolderUpdate,ShareHolder>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
         CreateMap<WalletOwner, WalletOwnerDto>();
-CreateMap<Transaction, TransactionDto>();
+CreateMap<Transaction, TransactionDto>().ForMember(dest=>dest.TransactionType,
+    opt=>opt.MapFrom(src=>src.TransactionType.ToString()));
 CreateMap<TransactionForm,Transaction>();
 CreateMap<TransactionUpdate,Transaction>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Wallet, TransactionWalletDto>();
