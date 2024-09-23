@@ -91,7 +91,7 @@ public abstract class BaseController : ControllerBase
            PagesCount = pagesCount,
            CurrentPage = pageNumber,
            TotalCount = result.totalCount,
-           TotalAmount = result.totalAmount
+           NetProfitFromTransactions = result.totalAmount
        });
    }
   

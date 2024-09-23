@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using Deli.Entities;
 
 namespace Deli.DATA.DTOs
 {
@@ -12,6 +13,7 @@ namespace Deli.DATA.DTOs
         public Guid? WalletId { get; set; }
             public decimal? MinAmount { get; set; }
             public decimal? MaxAmount { get; set; }
+            public TransactionType? TransactionType { get; set; }
             
     }
 }

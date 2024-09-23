@@ -14,13 +14,13 @@ public class Respons<T>
         TotalCount = totalCount;
 
     }
-    public Respons(bool status, string message, List<T> data, int pagesCount, int currentPage, int totalCount, decimal totalAmount)
+    public Respons(bool status, string message, List<T> data, int pagesCount, int currentPage, int totalCount, decimal netProfitFromTransactions)
     {
         Data = data;
         PagesCount = pagesCount;
         CurrentPage = currentPage;
         TotalCount = totalCount;
-        TotalAmount = totalAmount;
+        NetProfitFromTransactions = netProfitFromTransactions;
     }
   
     
@@ -30,5 +30,5 @@ public class Respons<T>
     public int CurrentPage { get; set; }
     public string Type { get; set; } = typeof(T).Name;
     public int? TotalCount { get; set; }
-    public decimal? TotalAmount { get; set; }
+    public decimal? NetProfitFromTransactions { get; set; }
 }

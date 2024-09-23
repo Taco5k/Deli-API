@@ -86,10 +86,19 @@ public class TransactionServices : ITransactionServices
                 (filter.EndDate == null || t.CreationDate <= filter.EndDate) &&
                 (filter.MaxAmount == null || t.Amount <= filter.MaxAmount) &&
                 
-                (filter.MinAmount == null || t.Amount >= filter.MinAmount)
+                (filter.MinAmount == null || t.Amount >= filter.MinAmount)&&
+                (filter.TransactionType == null || t.TransactionType == filter.TransactionType)
 
             , filter.PageNumber, filter.PageSize);
-        var totalAmount = transactions.data.Sum(t => t.Amount);
+        decimal totalAmount = 0;
+        if (filter.WalletId != null)
+        {
+            var totalAmountSpent =transactions.data.Where
+                    (t => t.FromWalletId == filter.WalletId).Sum(t => t.Amount);
+                var totalAmountReceived = transactions.data.Where
+                    (t => t.ToWalletId == filter.WalletId).Sum(t => t.Amount);
+                     totalAmount = totalAmountReceived - totalAmountSpent;
+        }
         return (transactions.data, transactions.totalCount,null,totalAmount);
 
     }
