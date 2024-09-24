@@ -556,6 +556,9 @@ namespace Deli.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("AvailableQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -571,7 +574,10 @@ namespace Deli.Migrations
                     b.Property<Guid>("ItemId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("Quantity")
+                    b.Property<int?>("ReservedQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TotalQuantity")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -602,6 +608,9 @@ namespace Deli.Migrations
                     b.Property<string>("ArName")
                         .HasColumnType("text");
 
+                    b.Property<int?>("AvailableQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<float?>("AvgRating")
                         .HasColumnType("real");
 
@@ -616,9 +625,6 @@ namespace Deli.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
-
-                    b.Property<List<Guid>>("InventoryIds")
-                        .HasColumnType("uuid[]");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -636,11 +642,11 @@ namespace Deli.Migrations
                     b.Property<double?>("Price")
                         .HasColumnType("double precision");
 
-                    b.Property<int?>("Quantity")
-                        .HasColumnType("integer");
-
                     b.Property<string>("RefNumber")
                         .HasColumnType("text");
+
+                    b.Property<int?>("ReservedQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("SaleEndDate")
                         .HasColumnType("timestamp without time zone");

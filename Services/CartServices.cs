@@ -68,12 +68,12 @@ namespace Deli.Services
                             if(cartorderdto.Quantity!=0)
                             cart.TotalPrice = cart.TotalPrice+ (decimal)(item.Price * cartorderdto.Quantity);
                             cartorderdto.Name = ErrorResponseException.GenerateLocalizedResponse(item.Name, item.ArName, language);
-                            cartorderdto.MaxQuantity = (int)item.Quantity;
+                            cartorderdto.MaxQuantity = (int)item.AvailableQuantity;
                         }
                         else
                         {   
                             if(cartorderdto.Quantity!=0)
-                                cartorderdto.MaxQuantity = (int)package.Items.Min(x => x.Quantity);
+                                cartorderdto.MaxQuantity = (int)package.Items.Min(x => x.AvailableQuantity);
                             cart.TotalPrice = cart.TotalPrice + (decimal)(package.Price * cartorderdto.Quantity);
                             cartorderdto.Name = ErrorResponseException.GenerateLocalizedResponse(package.Name, package.ArName, language);
                         }
@@ -112,7 +112,7 @@ namespace Deli.Services
                 if (product != null)
                 {
                     // Check if the quantity is available
-                    if (product.Quantity < cartOrder.Quantity)
+                    if (product.AvailableQuantity < cartOrder.Quantity)
                     {
                        return (null,
                                 ErrorResponseException.GenerateLocalizedResponse("Quantity is not available for the product",
@@ -144,7 +144,7 @@ namespace Deli.Services
                 {
                     foreach (var item in package.Items)
                     {
-                        if (item.Quantity < cartOrder.Quantity)
+                        if (item.AvailableQuantity < cartOrder.Quantity)
                         {
                             return (null,
                                 ErrorResponseException.GenerateLocalizedResponse(
@@ -288,7 +288,7 @@ namespace Deli.Services
                 
                 foreach (var item in package.Items)
                 {
-                    if (item.Quantity < quantity)
+                    if (item.AvailableQuantity < quantity)
                     {
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
@@ -300,7 +300,7 @@ namespace Deli.Services
             else
             {
                 var product = await _repositoryWrapper.Item.Get(x => x.Id == itemId);
-                if (product.Quantity < quantity)
+                if (product.AvailableQuantity < quantity)
                 {
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("Quantity is not available for the product",

@@ -7,6 +7,9 @@ namespace Deli.Entities
         public Guid InventoryId { get; set; }
         public Inventory? Inventory { get; set; }
         public Guid? GovernorateId { get; set; }
-        public int? Quantity { get; set; }
+        public int? AvailableQuantity { get; set; }=0;
+        public int? ReservedQuantity { get; set; }=0;
+        public int? TotalQuantity { get; set; }=0;
+        
     }
 }

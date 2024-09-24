@@ -22,8 +22,8 @@ namespace Deli.Entities
         public int? TimesSold { get; set; }=0;
         public DateTime? SaleStartDate { get; set; }
         public DateTime? SaleEndDate { get; set; }
-        public int? Quantity { get; set; }
-        public List<Guid>? InventoryIds { get; set; }=new List<Guid>();
+        public int? AvailableQuantity { get; set; }=0;
+        public int? ReservedQuantity { get; set; }=0;
        // public List<InventoryItem>? InventoryItems { get; set; }=new List<InventoryItem>();
         //public List<Inventory>? Inventorys { get; set; }
         public Guid? CategoryId { get; set; }

@@ -420,14 +420,14 @@ public class TransferServices : ITransferServices
 
             var inventoryItem = await _repositoryWrapper.InventoryItem.Get(i =>
                 i.InventoryId == transfer.FromInventoryId && i.ItemId == itemOrder.ItemId);
-            if (inventoryItem == null || inventoryItem.Quantity < itemOrder.Quantity)
+            if (inventoryItem == null || inventoryItem.AvailableQuantity < itemOrder.Quantity)
             {
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("Requested quantity not available in inventory",
                         "الكمية المطلوبة غير متوفرة في المخزن", lang));
             }
 
-            inventoryItem.Quantity -= itemOrder.Quantity;
+            inventoryItem.AvailableQuantity -= itemOrder.Quantity;
             var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
             if (resultInventoryItem == null)
                 return (null,
@@ -503,13 +503,13 @@ public class TransferServices : ITransferServices
                 {
                     InventoryId = (Guid)transfer.ToInventoryId,
                     ItemId = (Guid)itemOrder.ItemId,
-                    Quantity = itemOrder.Quantity
+                    AvailableQuantity = itemOrder.Quantity
                 };
                 var resultInventoryItem = await _repositoryWrapper.InventoryItem.Add(inventoryItem);
             }
             else
             {
-                inventoryItem.Quantity += itemOrder.Quantity;
+                inventoryItem.AvailableQuantity += itemOrder.Quantity;
                 var resultInventoryItem = await _repositoryWrapper.InventoryItem.Update(inventoryItem);
             }
         }

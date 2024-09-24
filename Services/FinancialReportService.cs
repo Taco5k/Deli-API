@@ -60,7 +60,7 @@ namespace Deli.Services
                 totalItemsSold += itemSales;
 
                 // Update best selling item for the item's category
-                if (item.Category != null && (bestSellingItemByCategory == null || itemSales >= bestSellingItemByCategory.Quantity))
+                if (item.Category != null && (bestSellingItemByCategory == null || itemSales >= bestSellingItemByCategory.AvailableQuantity))
                 {
                     bestSellingItemByCategory = _mapper.Map<ItemDto>(item);
                     bestSellingItemByCategory.CategoryName = item.Category.Name;

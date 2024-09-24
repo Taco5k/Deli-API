@@ -108,8 +108,18 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
             Console.WriteLine(e.Message);
             return null;
         }
+        _dbContext.Entry(entity).State = EntityState.Detached;
 
         return entity;
+    }
+    public async Task<T?> UpdateWithNoTrack(T t, TId id)
+    {
+        var result = await GetById(id);
+        _mapper.Map(t, result);
+        _dbContext.Set<T>()
+            .Update(result);
+        await _dbContext.SaveChangesAsync();
+        return result;
     }
 
     public async Task<List<TDto>> UpdateAll<TDto>(List<T> entities, Guid? userId = null)
@@ -230,8 +240,8 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
         bool deleted = false)
     {
         var query = predicate == null
-            ? _dbContext.Set<T>().Where(t => t.Deleted == deleted)
-            : _dbContext.Set<T>().Where(t => t.Deleted == deleted)
+            ? _dbContext.Set<T>().AsNoTracking().Where(t => t.Deleted == deleted)
+            : _dbContext.Set<T>().AsNoTracking().Where(t => t.Deleted == deleted)
                 .Where(predicate);
         query = include != null ? include(query) : query;
         query = query.OrderByDescending(model => model.CreationDate);

@@ -163,7 +163,7 @@ CreateMap<Package, PackageDto>()
         src.IsActive &&
         DateTime.Now >= src.StartDate &&
         DateTime.Now <= src.EndDate &&
-        !(src.Items.Any(item => item.Quantity < 1))
+        !(src.Items.Any(item => item.AvailableQuantity < 1))
             ? true
             : false
     ))
@@ -425,14 +425,18 @@ CreateMap<Item, ItemDto>()
     .ForMember(dest=>dest.ArMainDetails,
         opt=>opt.MapFrom(src=>src.ArMainDetails))
     .ForMember(dest=>dest.ArDescription,
-        opt=>opt.MapFrom(src=>src.ArDescription));
+        opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest=>dest.TotalQuantity,
+        opt=>opt.MapFrom(src=>src.AvailableQuantity+src.ReservedQuantity));
+    
 
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
    // .ForMember(dest => dest.Quantity,
     //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
     CreateMap<ItemDto, ExcelItemDto>();
-    
-CreateMap<ItemForm,Item>();
+
+    CreateMap<ItemForm, Item>().ForMember(dest => dest.AvailableQuantity,
+        opt => opt.MapFrom(src => src.Quantity));
 CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Inventory, InventoryDto>().ForMember(dest => dest.GovernorateName,
     opt => opt.MapFrom(src => src.Governorate.Name))
