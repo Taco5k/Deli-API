@@ -3,6 +3,7 @@ using AutoMapper;
 using Deli.Repository;
 using Deli.Services;
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Interface;
 
@@ -14,6 +15,7 @@ public interface ITransactionServices
     Task<(TransactionDto? transaction, string? error)> Create(TransactionForm transactionForm, string? language);
     Task<(List<TransactionDto> transactions, int? totalCount, string? error,decimal totalAmount)> GetAll(TransactionFilter filter);
 Task<(TransactionDto? transaction, string? error)> GetById(Guid id,string? language);
+Task<PriceRangeDto> GetPriceRange();
 }
 
 public class TransactionServices : ITransactionServices
@@ -118,4 +120,9 @@ public class TransactionServices : ITransactionServices
         return (transaction, null);
 
     }
+    public async Task<PriceRangeDto> GetPriceRange()
+    {
+        return await _repositoryWrapper.Transaction.GetPriceRange();
+    }
+   
 }

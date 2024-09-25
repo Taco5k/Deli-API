@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Deli.DATA.DTOs;
+using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Services;
 
@@ -29,6 +30,8 @@ namespace Deli.Controllers
         
         [HttpGet("{id}")]
         public async Task<ActionResult<TransactionDto>> Get(Guid id) => Ok(await _transactionServices.GetById(id, Language));
+        [HttpGet("PriceRange")]
+        public async Task<ActionResult<PriceRangeDto>> GetPriceRange() => Ok(await _transactionServices.GetPriceRange());
 
         
       
