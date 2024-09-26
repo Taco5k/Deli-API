@@ -17,7 +17,7 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
         public DateTime? DateOfRejected { get; set; }
-        public DateTime? DateOfPreparingToDeliver { get; set; }
+        public DateTime? DateOfPickedUp { get; set; }
         public DateTime? DateOfDelivering { get; set; }
         
         public double? Rating { get; set; }

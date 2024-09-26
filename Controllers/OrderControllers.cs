@@ -49,12 +49,12 @@ namespace Deli.Controllers
             return orderStatusForm.OrderStatus switch
             {
                 OrderStatus.Pending => "Cannot change status to pending",
-                OrderStatus.Accepted => Ok(await _orderServices.Approve(id, Id, Language)),
+                OrderStatus.Accepted => Ok(await _orderServices.Approve(id, Id, Language, orderStatusForm.DeliveryId)),
                 OrderStatus.Rejected => Ok(await _orderServices.Reject(id, Id, Language)),
                 OrderStatus.Canceled => Ok(await _orderServices.Cancel(id, Id, Language)),
                 OrderStatus.Delivered => Ok(await _orderServices.Delivered(id, Id, Language)),
-                OrderStatus.PreparingToDeliver => Ok(
-                    await _orderServices.PreparingForDelivery(id, Id, Language, orderStatusForm.DeliveryId)),
+                OrderStatus.PickedUp => Ok(
+                    await _orderServices.PickedUp(id, Id, Language)),
                 OrderStatus.Delivering => Ok(await _orderServices.Delivering(id, Id, Language)),
                 _ => BadRequest("Invalid status")
             };

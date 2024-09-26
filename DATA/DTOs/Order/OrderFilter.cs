@@ -11,7 +11,7 @@ namespace Deli.DATA.DTOs
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }=DateTime.Now;
         public OrderStatus? OrderStatus { get; set; }
-        public bool ShowPreparingForDeliveryAndDeliveringOnly { get; set; }
+        public bool ShowPickedUpAndDeliveringOnly { get; set; } = false;
         public string? Note { get; set; }
         public double? Rating { get; set; }
  

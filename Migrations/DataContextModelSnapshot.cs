@@ -980,7 +980,7 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("DateOfDelivering")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<DateTime?>("DateOfPreparingToDeliver")
+                    b.Property<DateTime?>("DateOfPickedUp")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DateOfRejected")
