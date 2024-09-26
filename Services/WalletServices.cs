@@ -43,7 +43,7 @@ public class WalletServices : IWalletServices
         var wallet = _mapper.Map<Wallet>(walletForm);
         if (walletForm.WalletOwnerId != null)
         {
-            var owner = await GetOwner(walletForm.WalletOwnerId.Value);
+            var (owner,type) = await GetOwner(walletForm.WalletOwnerId.Value);
             if (owner == null)
             {
                 return (null,
@@ -52,7 +52,12 @@ public class WalletServices : IWalletServices
             if(walletForm.WalletName == null)
             {
                 wallet.WalletName = owner.FullName;
+                wallet.walletType = type;
             }
+        }
+        else
+        {
+            wallet.walletType = WalletType.Custom;
         }
 
         var result = await _repositoryWrapper.Wallet.Add(wallet);
@@ -111,19 +116,19 @@ public class WalletServices : IWalletServices
         return (_mapper.Map<WalletDto>(wallet), null);
     }
 
-    private async Task<WalletOwner> GetOwner(Guid ownerId)
+    private async Task<(WalletOwner? owner,WalletType? type)> GetOwner(Guid ownerId)
     {
         var owner = await _repositoryWrapper.User.Get(u => u.Id == ownerId);
         if (owner != null)
         {
-            return owner; 
+            return (owner,WalletType.Delivery); 
         }
 
        
         var ownerInventory = await _repositoryWrapper.Inventory.Get(i => i.Id == ownerId);
         if (ownerInventory != null)
         {
-            return ownerInventory; 
+            return (ownerInventory,WalletType.Inventory); 
         }
 
     
@@ -134,6 +139,6 @@ public class WalletServices : IWalletServices
         // }
 
       
-        return null;
+        return (null,null);
     }
 }
