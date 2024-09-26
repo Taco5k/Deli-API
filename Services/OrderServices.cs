@@ -875,6 +875,11 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus==OrderStatus.Canceled||order.OrderStatus==OrderStatus.Delivered || order.OrderStatus==OrderStatus.Rejected)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("This Order status can't be canceled", "لا يمكن الغاء هذا الطلب", language));
+          
+       
         var user=await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null,
@@ -884,6 +889,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         if(order.OrderStatus!=OrderStatus.Pending) ReturnQuantityToInv = true;
+        var OldOrderStatus= order.OrderStatus;
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
         
@@ -928,8 +934,15 @@ public class OrderServices : IOrderServices
                             x.InventoryId == order.InventoryId && x.ItemId == item.Id);
                         item.AvailableQuantity += orderItem.Quantity;
                         InventoryItem.AvailableQuantity += orderItem.Quantity;
+                        if (OldOrderStatus == OrderStatus.Accepted)
+                        {
+                            InventoryItem.ReservedQuantity -= orderItem.Quantity;
+                            item.ReservedQuantity -= orderItem.Quantity;
+                        }
+
                         await _repositoryWrapper.InventoryItem.Update(InventoryItem);
                         await _repositoryWrapper.Item.Update(item);
+                       
                     }
                 }
                 else
@@ -941,6 +954,11 @@ public class OrderServices : IOrderServices
                         x.InventoryId == order.InventoryId && x.ItemId == item.Id);
                     item.AvailableQuantity += orderItem.Quantity;
                     InventoryItem.AvailableQuantity += orderItem.Quantity;
+                    if (OldOrderStatus == OrderStatus.Accepted)
+                    {
+                        InventoryItem.ReservedQuantity -= orderItem.Quantity;
+                        item.ReservedQuantity -= orderItem.Quantity;
+                    }
                     await _repositoryWrapper.InventoryItem.Update(InventoryItem);
                     await _repositoryWrapper.Item.Update(item);
                 }
