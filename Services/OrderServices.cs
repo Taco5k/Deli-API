@@ -694,7 +694,7 @@ public class OrderServices : IOrderServices
                     await _repositoryWrapper.Item.Update(item);
                 }
                 package.TimesSold += orderItem.Quantity;
-                await _repositoryWrapper.Package.Update(package);
+             //   await _repositoryWrapper.Package.Update(package);
           
                
             }
