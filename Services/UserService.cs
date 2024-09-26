@@ -116,6 +116,14 @@ namespace Deli.Services
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             await _repositoryWrapper.User.SoftDelete(id);
+            if(user.VehicleId != null)
+            {
+                var vehicle = await _repositoryWrapper.Vehicle.Get(x => x.Id == user.VehicleId);
+                vehicle.UserId = null;
+                vehicle.User = null;
+                vehicle.IsOwned = false;
+                await _repositoryWrapper.Vehicle.Update(vehicle);
+            }
             return (user, null);
         }
 

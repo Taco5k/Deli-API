@@ -95,6 +95,14 @@ public async Task<(DeliveryGuyDto? deliveryguy, string? error)> Delete(Guid id, 
           return (null, ErrorResponseException.GenerateLocalizedResponse("DeliveryGuy not found", "المندوب غير موجود", lang));
       }
       var result = await _repositoryWrapper.DeliveryGuy.SoftDelete(id);
+      if(deliveryguy.VehicleId != null)
+      {
+          var vehicle = await _repositoryWrapper.Vehicle.Get(x => x.Id == deliveryguy.VehicleId);
+          vehicle.DeliveryGuyId = null;
+          vehicle.DeliveryGuy = null;
+          vehicle.IsOwned = false;
+          await _repositoryWrapper.Vehicle.Update(vehicle);
+      }
       return (_mapper.Map<DeliveryGuyDto>(result) , null);
       
     }
