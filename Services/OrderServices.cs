@@ -329,22 +329,18 @@ public class OrderServices : IOrderServices
             await _repositoryWrapper.Coupon.Update(coupon);
         }
         await _repositoryWrapper.Cart.Delete(cart.Id);
-        // // var notificationForm = new Notification
-        // // {
-        // //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // //     UserId = user.Id,
-        // //     NotifyFor = user.Id.ToString(),
-        // //
-        // // };
-        // await _repositoryWrapper.Notification.Add(notificationForm);
-        // var oneSignalNotification = new Notification
-        // {
-        //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // };
-        // OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        
         await _emailService.SendEmailForCreatedOrder(user.Email, updatedOrder,order.AddFullAddress);
+        var AdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == order.InventoryId);
+        string[] AdminIds = AdminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
+        var oneSignalNotification = new Notification
+        {
+            Title = "New Order",
+            Description = "New Order",
+            UserIds = AdminIds
+        };
+        OneSignal.SendNoitications(oneSignalNotification, AdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         return (_mapper.Map<OrderDto>(updatedOrder), null);
         
