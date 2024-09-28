@@ -675,6 +675,9 @@ public class OrderServices : IOrderServices
         if(order.OrderStatus!=OrderStatus.Delivering)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not Delivering status", "الطلب ليس في حالة التوصيل", language));
+        if(order.DeliveryId!=userId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not allowed to deliver this order", "غير مسموح لك بتوصيل هذا الطلب", language));
         order.OrderStatus = OrderStatus.Delivered;
         order.DateOfDelivered = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
@@ -693,10 +696,10 @@ public class OrderServices : IOrderServices
                     item.TimesSold += orderItem.Quantity;
                     await _repositoryWrapper.Item.Update(item);
                 }
+                package.Items = null;
                 package.TimesSold += orderItem.Quantity;
-             //   await _repositoryWrapper.Package.Update(package);
-          
-               
+                await _repositoryWrapper.Package.Update(package);
+                
             }
             else
             {
@@ -708,6 +711,7 @@ public class OrderServices : IOrderServices
             
                
         }
+       
         var notificationForm = new Notification
         {
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "تم توصيل الطلب", user.language.ToString()),
@@ -829,6 +833,9 @@ public class OrderServices : IOrderServices
         if(order.OrderStatus!=OrderStatus.PickedUp)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not preparing for delivery", "الطلب ليس في حالة التوصيل", language));
+        if(order.DeliveryId!=userId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not allowed to deliver this order", "غير مسموح لك بتوصيل هذا الطلب", language));
         order.OrderStatus = OrderStatus.Delivering;
         order.DateOfDelivering = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
