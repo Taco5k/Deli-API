@@ -11,7 +11,7 @@ namespace Deli.Services;
 public interface IExcelServices
 {
     Task<object> ImportItemsFromExcel(string filePath, string language, Guid id);
-    Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields);
+    Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields, ItemFilter filter);
     Task<(List<string> Fields,string? error)> GetFieldsNames();
 }
 
@@ -68,13 +68,14 @@ public class ExcelServices : IExcelServices
                 
             }
         }
-       public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields)
+       public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields, ItemFilter filter)
 {
     if(Fields.Count == 0)
     {
         Fields = new List<string> {"EnName", "ArName", "RefNumber", "TimesSold", "Price", "AvailableQuantity","ReservedQuantity","TotalQuantity", "CategoryName"};
     }
-    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, new ItemFilter{PageSize = 0}, "en");
+    filter.PageSize = 0;
+    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, filter, "en");
     string fileName = $"Items_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
     string attachmentsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Attachments");
 
