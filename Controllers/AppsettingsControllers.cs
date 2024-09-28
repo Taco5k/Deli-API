@@ -31,6 +31,9 @@ namespace Deli.Controllers
         [AllowAnonymous]
         [HttpGet("GetMyAppSetting")]
         public async Task<ActionResult> GetMyAppSetting() => Ok(await _appSettingServices.GetMyAppSetting(Language));
-        
+        [HttpGet("OrdersLockStatus")]
+        public async Task<ActionResult> GetOrdersLockStatus() => Ok(await _appSettingServices.GetOrdersLockStatus(Language));
+        [HttpPut("LockUnlockOrders")]
+        public async Task<ActionResult> LockUnlockOrders() => Ok(await _appSettingServices.LockUnlockOrders(Language));
     }
 }

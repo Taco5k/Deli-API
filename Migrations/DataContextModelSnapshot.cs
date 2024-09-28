@@ -116,6 +116,9 @@ namespace Deli.Migrations
                     b.Property<string>("Instalink")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsOrdersLocked")
+                        .HasColumnType("boolean");
+
                     b.Property<double?>("Latitude")
                         .HasColumnType("double precision");
 

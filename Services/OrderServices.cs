@@ -152,6 +152,10 @@ public class OrderServices : IOrderServices
 
     public async Task<(OrderDto? order, string? error)> Create(OrderForm form, string language)
     {
+        if(await CheckOrderLockStatus())
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Orders are temporarily locked", "الطلبات مقفلة حاليا", language));
+        
         var address = await _repositoryWrapper.Address.Get(x => x.Id == form.AddressId);
         if (address == null)
             return (null,
@@ -1643,5 +1647,14 @@ public class OrderServices : IOrderServices
         if (role.Name == "User" && orderStatus != OrderStatus.Canceled)
             return false;
         return true;
+    }
+
+    private async Task<bool> CheckOrderLockStatus()
+    {
+        var appsetting = await _repositoryWrapper.Appsettings.GetAll();
+        var appsettings1=appsetting.data.FirstOrDefault();
+        if (appsettings1 == null)
+            return false;
+        return appsettings1.IsOrdersLocked;
     }
 }
