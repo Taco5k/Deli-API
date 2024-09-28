@@ -21,10 +21,10 @@ public class ExcelController : BaseController
   //  }
     [Authorize]
     [HttpGet]
-    public async Task<ActionResult> ExportItemsToExcel()
+    public async Task<ActionResult> ExportItemsToExcel([FromQuery] List<string> Fields)
     {
        
-        return Ok( await _excelServices.ExportItemsToExcel(Id));
+        return Ok( await _excelServices.ExportItemsToExcel(Id, Fields));
     }
     //[Authorize]
     [HttpGet("FieldsNames")]
