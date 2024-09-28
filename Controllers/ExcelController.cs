@@ -26,4 +26,10 @@ public class ExcelController : BaseController
        
         return Ok( await _excelServices.ExportItemsToExcel(Id));
     }
+    //[Authorize]
+    [HttpGet("FieldsNames")]
+    public async Task<ActionResult> GetFieldsNames()
+    {
+        return Ok(await _excelServices.GetFieldsNames());
+    }
 }

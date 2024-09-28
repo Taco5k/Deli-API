@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Reflection;
 using AutoMapper;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.Item;
@@ -11,6 +12,7 @@ public interface IExcelServices
 {
     Task<object> ImportItemsFromExcel(string filePath, string language, Guid id);
     Task<(string file, string? error)> ExportItemsToExcel(Guid userId);
+    Task<(List<string> Fields,string? error)> GetFieldsNames();
 }
 
 
@@ -122,6 +124,15 @@ public class ExcelServices : IExcelServices
     string relativeFilePath = Path.Combine("Attachments", fileName);
     return (relativeFilePath, null);
 }
+
+public async Task<(List<string> Fields, string? error)> GetFieldsNames()
+{
+    var type = typeof(ExcelFields);
+    var properties = type.GetProperties();
+    var fields = properties.Select(p => p.Name).ToList();
+    return (fields, null);
+}
+       
         
         
     
