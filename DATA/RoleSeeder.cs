@@ -83,5 +83,17 @@ public class RoleSeeder
 
             _context.SaveChanges();
         }
+        var dummyrole = _context.Roles.FirstOrDefault(u => u.Name == "Dummy");
+        if (dummyrole == null)
+        {
+            Role dummyRole = new Role()
+            {
+                Name = "Dummy",
+
+            };
+            dummyRole = _context.Roles.Add(dummyRole).Entity;
+
+            _context.SaveChanges();
+        }
     }
 }

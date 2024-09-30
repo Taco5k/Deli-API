@@ -159,14 +159,12 @@ namespace Deli.Services
 
             try
             {
-                role.RolePermissions.RemoveAll(rp => !assignPermissions.Permissions.Contains(rp.Permission.Id));
+                role.RolePermissions.Clear();
                 foreach (var permissionName in assignPermissions.Permissions)
                 {
-                    if (!role.RolePermissions.Any(rp => rp.Permission.Id == permissionName))
-                    {
                         var permissionEntity = permissionMap[permissionName];
                         role.RolePermissions.Add(new RolePermission { Role = role, Permission = permissionEntity });
-                    }
+                    
                 }
 
                 await _dataContext.SaveChangesAsync();
