@@ -6,7 +6,7 @@ namespace Deli.DATA.DTOs
 
     public class TransactionFilter : BaseFilter 
     {
-           public Guid? InvetoryId { get; set; }
+           public Guid? InventoryId { get; set; }
            public DateTime? StartDate { get; set; }
            public DateTime? EndDate { get; set; }
         
