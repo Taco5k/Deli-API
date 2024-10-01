@@ -5,7 +5,7 @@ using Deli.Entities;
 using Deli.Interface;
 
 
-namespace Jahiz.Services;
+namespace Deli.Services;
 
 public interface IVehiclesService
 { 

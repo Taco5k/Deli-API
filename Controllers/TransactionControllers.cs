@@ -10,6 +10,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class TransactionsController : BaseController
     {
         private readonly ITransactionServices _transactionServices;

@@ -9,6 +9,7 @@ using Deli.Services;
 
 namespace Deli.Controllers
 {
+    [ServiceFilter(typeof(AuthorizeActionFilter))]
     public class ShareHoldersController : BaseController
     {
         private readonly IShareHolderServices _shareholderServices;

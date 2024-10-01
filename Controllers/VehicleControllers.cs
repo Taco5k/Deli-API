@@ -1,13 +1,13 @@
 using Deli.Controllers;
 using Deli.DATA.DTOs;
+using Deli.Helpers;
 using Deli.Services;
-using Jahiz.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Jahiz.Controllers;
+namespace Deli.Controllers;
 
-
+[ServiceFilter(typeof(AuthorizeActionFilter))]
 public class VehiclesController : BaseController
 {
     private readonly IVehiclesService _vehiclesService;

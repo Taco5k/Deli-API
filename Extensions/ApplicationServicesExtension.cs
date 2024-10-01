@@ -9,7 +9,6 @@ using Deli.Interface;
 using Deli.Repository;
 using Deli.Respository;
 using Deli.Services;
-using Jahiz.Services;
 
 namespace Deli.Extensions;
 
