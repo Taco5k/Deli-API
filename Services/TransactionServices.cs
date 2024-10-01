@@ -75,9 +75,9 @@ public class TransactionServices : ITransactionServices
     public async Task<(List<TransactionDto> transactions, int? totalCount, string? error,decimal totalAmount)> GetAll(
         TransactionFilter filter)
     {
-        if (filter.InvetoryId != null)
+        if (filter.InventoryId != null)
         {
-            var wallet = await _repositoryWrapper.Wallet.Get(t => t.WalletOwnerId == filter.InvetoryId);
+            var wallet = await _repositoryWrapper.Wallet.Get(t => t.WalletOwnerId == filter.InventoryId);
             if(wallet != null)
             filter.WalletId = wallet.Id;
             
