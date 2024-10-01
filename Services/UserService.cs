@@ -106,6 +106,9 @@ namespace Deli.Services
                         "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
             userDto.Token = _tokenService.CreateToken(user);
+            var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId);
+            if(inventory!=null)
+                ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
             return (userDto, null);
         }
 

@@ -619,6 +619,14 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in deleting item", "خطأ في حذف العنصر",
                     language));
+        var InvetoryItems = await _repositoryWrapper.InventoryItem.GetAll(i => i.ItemId == id);
+        if (InvetoryItems.data != null)
+        {
+            foreach (var inventoryItem in InvetoryItems.data)
+            {
+                await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItem.Id);  
+            }
+        }
         return (result, null);
     }
 
