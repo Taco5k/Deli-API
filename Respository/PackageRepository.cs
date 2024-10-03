@@ -31,7 +31,7 @@ namespace Deli.Repository
             foreach (var item in package.Items)
             {
                 if(!item.IsActive) continue;
-                if (item.Quantity < quantity)
+                if (item.AvailableQuantity < quantity)
                     return (false,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{package.Name}' is not available ",

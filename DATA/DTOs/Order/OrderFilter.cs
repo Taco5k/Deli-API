@@ -11,12 +11,12 @@ namespace Deli.DATA.DTOs
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }=DateTime.Now;
         public OrderStatus? OrderStatus { get; set; }
-        public bool ShowPreparingForDeliveryAndDeliveringOnly { get; set; }
+        public bool ShowPickedUpAndDeliveringOnly { get; set; } = false;
         public string? Note { get; set; }
         public double? Rating { get; set; }
  
         public Guid? AddressId { get; set; }
-        public long? OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
         public bool? IsCashierOrder { get; set; }
         public bool? IsCashierOrderCompleted { get; set; }
         public Guid? InventoryId { get; set; }

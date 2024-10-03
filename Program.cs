@@ -52,6 +52,7 @@ builder.Services.AddCors(options =>
             builder.WithOrigins( 
                 //Http
 					//Domain
+                "https://dev-panel-deli.digital-logic-gen.com",
                 		"http://delitoolsbasra.com",
                 		"http://dashboard.delitoolsbasra.com",
 					//Prod

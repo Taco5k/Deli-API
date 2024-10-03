@@ -76,8 +76,8 @@ namespace Deli.Controllers
         public async Task<ActionResult<Item>> Update([FromBody] ItemUpdate itemUpdate, Guid id) => Ok(await _itemServices.Update(id , itemUpdate,Language));
 
         
-        //[HttpDelete("{id}")]
-       // public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
+        [HttpDelete("{id}")]
+        public async Task<ActionResult<Item>> Delete(Guid id) =>  Ok( await _itemServices.Delete(id,Language));
        [Authorize]
        [HttpPost("AddOrRemoveItemTowihslist/{itemId}")]
         

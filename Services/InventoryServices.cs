@@ -55,11 +55,20 @@ public async Task<(Inventory? inventory, string? error)> Create(InventoryForm in
         {
             ItemId = item.Id,
             InventoryId = result.Id,
-            Quantity = 0,
+            AvailableQuantity = 0,
             GovernorateId = result.GovernorateId
         };
         await _repositoryWrapper.InventoryItem.Add(inventoryItem);
     }
+    var wallet = new Wallet
+    {
+        WalletOwnerId = result.Id,
+        WalletName = result.Name,
+        Balance = 0,
+        walletType = WalletType.Inventory
+    };
+    await _repositoryWrapper.Wallet.Add(wallet);
+    
     return (result, null);
 }
 public async Task<(InventoryDto? inventory, string? error)> GetById(Guid id, string language)
@@ -117,7 +126,7 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         {
             await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItem.Id);
             var item = await _repositoryWrapper.Item.Get(x => x.Id == inventoryItem.ItemId);
-            item.Quantity -= inventoryItem.Quantity;
+            item.AvailableQuantity -= inventoryItem.AvailableQuantity;
             await _repositoryWrapper.Item.Update(item);
         }
         return (result, null);
@@ -155,7 +164,7 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
             {
                 ItemId = itemId,
                 InventoryId = inventory.Id,
-                Quantity = quantity,
+                AvailableQuantity = quantity,
                 GovernorateId = inventory.GovernorateId
 
             };
@@ -168,11 +177,11 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
         }
         else
         {
-            inventoryItemExist.Quantity += quantity;
+            inventoryItemExist.AvailableQuantity += quantity;
             await _repositoryWrapper.InventoryItem.Update(inventoryItemExist);
         }
 
-        item.Quantity += quantity;
+        item.AvailableQuantity += quantity;
         
          var result = await _repositoryWrapper.Item.Update(item);
         if (result == null)
@@ -216,9 +225,9 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
                 ErrorResponseException.GenerateLocalizedResponse("Item not found in inventory", "لم يتم العثور على العنصر في المخزن",
                     language));
         }
-        item.Quantity -= inventoryItemExist.Quantity;
-        inventoryItemExist.Quantity = quantity;
-        item.Quantity += quantity;
+        item.AvailableQuantity -= inventoryItemExist.AvailableQuantity;
+        inventoryItemExist.AvailableQuantity = quantity;
+        item.AvailableQuantity += quantity;
         await _repositoryWrapper.InventoryItem.Update(inventoryItemExist);
         var result = await _repositoryWrapper.Item.Update(item);
         if (result == null)
@@ -262,7 +271,7 @@ public async Task<(Inventory? inventory, string? error)> Delete(Guid id, string 
                 ErrorResponseException.GenerateLocalizedResponse("Item not found in inventory", "لم يتم العثور على العنصر في المخزن",
                     language));
         }
-        item.Quantity -= inventoryItemExist.Quantity;
+        item.AvailableQuantity -= inventoryItemExist.AvailableQuantity;
         await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItemExist.Id);
         var result = await _repositoryWrapper.Item.Update(item);
         if (result == null)

@@ -28,7 +28,9 @@ public class UserMappingProfile : Profile
         CreateMap<AppUser, UserDto>()
             .ForMember(r => r.Role, src => src.MapFrom(src => src.Role.Name))
             .ForMember(dest => dest.Image,
-                opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null));
+                opt => opt.MapFrom(src => src.Image != null ? Utils.Util.Url + src.Image : null))
+            .ForMember(dest => dest.financialstatement,
+                opt => opt.MapFrom(src => src.Wallet.Balance));
         CreateMap<RegisterForm, App>()
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
@@ -37,6 +39,18 @@ public class UserMappingProfile : Profile
 
 
         // here to add
+CreateMap<ShareHolder, ShareHolderDto>();
+CreateMap<ShareHolderForm,ShareHolder>();
+CreateMap<ShareHolderUpdate,ShareHolder>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+        CreateMap<WalletOwner, WalletOwnerDto>();
+CreateMap<Transaction, TransactionDto>().ForMember(dest=>dest.TransactionType,
+    opt=>opt.MapFrom(src=>src.TransactionType.ToString()));
+CreateMap<TransactionForm,Transaction>();
+CreateMap<TransactionUpdate,Transaction>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+CreateMap<Wallet, TransactionWalletDto>();
+CreateMap<Wallet, WalletDto>();
+CreateMap<WalletForm,Wallet>();
+CreateMap<WalletUpdate,Wallet>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Email, EmailDto>();
 CreateMap<EmailForm,Email>();
 CreateMap<EmailUpdate,Email>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
@@ -149,7 +163,7 @@ CreateMap<Package, PackageDto>()
         src.IsActive &&
         DateTime.Now >= src.StartDate &&
         DateTime.Now <= src.EndDate &&
-        !(src.Items.Any(item => item.Quantity < 1))
+        !(src.Items.Any(item => item.AvailableQuantity < 1))
             ? true
             : false
     ))
@@ -411,14 +425,18 @@ CreateMap<Item, ItemDto>()
     .ForMember(dest=>dest.ArMainDetails,
         opt=>opt.MapFrom(src=>src.ArMainDetails))
     .ForMember(dest=>dest.ArDescription,
-        opt=>opt.MapFrom(src=>src.ArDescription));
+        opt=>opt.MapFrom(src=>src.ArDescription))
+    .ForMember(dest=>dest.TotalQuantity,
+        opt=>opt.MapFrom(src=>src.AvailableQuantity+src.ReservedQuantity));
+    
 
    // .ForMember(dist => dist.GovernorateName, opt => opt.MapFrom(src => src.Inventory!.Governorate!.Name))
    // .ForMember(dest => dest.Quantity,
     //    opt => opt.MapFrom(src => src.InventoryItems.Where(i=>i.Deleted==false).Sum(item => item.Quantity)));
     CreateMap<ItemDto, ExcelItemDto>();
-    
-CreateMap<ItemForm,Item>();
+
+    CreateMap<ItemForm, Item>().ForMember(dest => dest.AvailableQuantity,
+        opt => opt.MapFrom(src => src.Quantity));
 CreateMap<ItemUpdate,Item>().ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 CreateMap<Inventory, InventoryDto>().ForMember(dest => dest.GovernorateName,
     opt => opt.MapFrom(src => src.Governorate.Name))

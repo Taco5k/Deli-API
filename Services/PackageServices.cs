@@ -72,7 +72,7 @@ public class PackageServices : IPackageServices
             filter.IsActive == null || 
             (filter.IsActive ==true && src.IsActive==true&&
              now >= src.StartDate && now <= src.EndDate && 
-             !(src.Items.Any(item => item.Quantity <= 1)))
+             !(src.Items.Any(item => item.AvailableQuantity <= 1)))
             ||(filter.IsActive==false && src.IsActive==false), // Adjusted condition to handle zero and negative quantities)
            
             filter.PageNumber, filter.PageSize);
@@ -115,7 +115,7 @@ public class PackageServices : IPackageServices
 
             }
             if(!(package.IsActive==true && now >= package.StartDate && now <= package.EndDate && 
-             !(package.Items.Any(item => item.Quantity <= 1))))
+             !(package.Items.Any(item => item.AvailableQuantity <= 1))))
                 package.IsActive=false;
 
 
@@ -172,7 +172,7 @@ public class PackageServices : IPackageServices
             ErrorResponseException.GenerateLocalizedResponse(package.Description, package.ArDescription, language);
         
         if(!(package.IsActive==true && now >= package.StartDate && now <= package.EndDate && 
-             !(package.Items.Any(item => item.Quantity <= 1))))
+             !(package.Items.Any(item => item.AvailableQuantity <= 1))))
             package.IsActive=false;
         return (packageDto, null);
     }
@@ -228,7 +228,7 @@ public class PackageServices : IPackageServices
         var package = await _repositoryWrapper.Package.Get(i => i.Id == id, i => i.Include(x => x.Items));
         foreach (var item in package.Items)
         {
-            if(item.Quantity<1) return (null,ErrorResponseException.GenerateLocalizedResponse("Quantity of one of the items is not available", "الكمية غير متوفرة لاحدى العناصر", language));
+            if(item.AvailableQuantity<1) return (null,ErrorResponseException.GenerateLocalizedResponse("Quantity of one of the items is not available", "الكمية غير متوفرة لاحدى العناصر", language));
         }
         if (package == null)
             return (null,

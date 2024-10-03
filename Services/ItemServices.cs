@@ -115,10 +115,9 @@ public class ItemServices : IItemServices
         {
             ItemId = item.Id,
             InventoryId =  curInventory.Id,
-            Quantity = itemForm.Quantity,
+            AvailableQuantity = itemForm.Quantity,
             GovernorateId =  curInventory.GovernorateId
         };
-        item.InventoryIds.Add( curInventory.Id);
        // item.InventoryItems.Add(inventoryItem);
         await _repositoryWrapper.InventoryItem.Add(inventoryItem);
         await _repositoryWrapper.Item.Update(item);
@@ -135,7 +134,7 @@ public class ItemServices : IItemServices
                 {
                     ItemId = item.Id,
                     InventoryId = Inventory.Id,
-                    Quantity = 0,
+                    AvailableQuantity = 0,
                     GovernorateId = Inventory.GovernorateId
                 };
                 await _repositoryWrapper.InventoryItem.Add(inventoryItem);
@@ -264,7 +263,7 @@ public class ItemServices : IItemServices
                     .Average() ?? 0f,
                 InventoryQuantity = _repositoryWrapper.InventoryItem.Query()
                     .Where(i => i.ItemId == e.Id && i.InventoryId == filter.InventoryId)
-                    .Select(i => (int?)i.Quantity)
+                    .Select(i => (int?)i.AvailableQuantity)
                     .FirstOrDefault(),
                 Sale = _repositoryWrapper.Sale.Query()
                     .Where(s => s.ItemId == e.Id && s.StartDate <= DateTime.Now && s.EndDate >= DateTime.Now)
@@ -291,7 +290,7 @@ public class ItemServices : IItemServices
             (filter.StartPrice == null || e.Item.Price >= filter.StartPrice) &&
             (filter.EndPrice == null || e.Item.Price <= filter.EndPrice ||e.Sale.SalePrice<=filter.EndPrice) &&
 
-            (filter.Quantity == null || e.Item.Quantity >= filter.Quantity) 
+            (filter.Quantity == null || e.Item.AvailableQuantity >= filter.Quantity) 
             
         );
 
@@ -336,9 +335,13 @@ public class ItemServices : IItemServices
             itemDto.Description =ErrorResponseException.GenerateLocalizedResponse(originalItem.Description, originalItem.ArDescription, language);
             if(filter.InventoryId!=null){
             var InventoryItem = await _repositoryWrapper.InventoryItem.Get(i => i.ItemId == itemDto.Id && i.InventoryId == filter.InventoryId);
-                if (InventoryItem != null)
-                    itemDto.Quantity = InventoryItem.Quantity;
-                else itemDto.Quantity = 0;
+            if (InventoryItem != null)
+            {
+                itemDto.AvailableQuantity = InventoryItem.AvailableQuantity;
+                itemDto.ReservedQuantity = InventoryItem.ReservedQuantity;
+                itemDto.TotalQuantity = itemDto.AvailableQuantity + itemDto.ReservedQuantity;
+            }
+            else itemDto.AvailableQuantity = 0;
             
             }
 
@@ -616,6 +619,14 @@ public class ItemServices : IItemServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in deleting item", "خطأ في حذف العنصر",
                     language));
+        var InvetoryItems = await _repositoryWrapper.InventoryItem.GetAll(i => i.ItemId == id);
+        if (InvetoryItems.data != null)
+        {
+            foreach (var inventoryItem in InvetoryItems.data)
+            {
+                await _repositoryWrapper.InventoryItem.SoftDelete(inventoryItem.Id);  
+            }
+        }
         return (result, null);
     }
 

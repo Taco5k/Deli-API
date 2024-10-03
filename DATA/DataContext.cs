@@ -15,6 +15,9 @@ public class DataContext : DbContext
 
 
     // here to add
+public DbSet<ShareHolder> ShareHolders { get; set; }
+public DbSet<Transaction> Transactions { get; set; }
+public DbSet<Wallet> Wallets { get; set; }
 public DbSet<Email> Emails { get; set; }
 public DbSet<DeliveryOrder> DeliveryOrders { get; set; }
 public DbSet<Vehicle> Vehicles { get; set; }
@@ -77,6 +80,13 @@ public DbSet<Transfer> Transfers { get; set; }
             .HasOne(d => d.Vehicle)
             .WithOne(v => v.DeliveryGuy)
             .HasForeignKey<Vehicle>(v => v.DeliveryGuyId); // Assuming Vehicle has a DeliveryGuyId foreign key property
+        modelBuilder.Entity<WalletOwner>()
+            .HasDiscriminator<string>("WalletOwnerType")
+            .HasValue<AppUser>("AppUser");
+        modelBuilder.Entity<WalletOwner>()
+            .HasOne(wo => wo.Wallet)
+            .WithOne(w => w.WalletOwner)
+            .HasForeignKey<Wallet>(w => w.WalletOwnerId); // Assuming Wallet has a WalletOwnerId foreign key property
 
         // new DbInitializer(modelBuilder).Seed();
     }

@@ -28,9 +28,9 @@ public interface IOrderServices
     
     Task<(DeliveryPriceDto deliveryPrice, string? error)> CalculateDeliveryPrice(Guid userId,Guid? AddressId,string language,Guid? governorateId);
    // Task<(Order? order, string? error)> Update(Guid id , OrderUpdate orderUpdate, string language);
-    Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language);
+    Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language,Guid? DeliveryId);
     Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language);
-    Task<(string? done, string? error)> PreparingForDelivery(Guid id, Guid userId, string language,Guid? DeliveryId);
+    Task<(string? done, string? error)> PickedUp(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Delivering(Guid id, Guid userId, string language);
     Task<(string? done, string? error)>  Cancel(Guid id, Guid userId, string language);
     Task<(string? done, string? error)> Reject(Guid id, Guid userId, string language);
@@ -110,7 +110,7 @@ public class OrderServices : IOrderServices
                             language));
                 foreach (var i in package.Items)
                 {
-                    if (i.Quantity < orderItemForm.Quantity)
+                    if (i.AvailableQuantity < orderItemForm.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
@@ -125,7 +125,7 @@ public class OrderServices : IOrderServices
             }
             else
             {
-                if (item.Quantity < orderItemForm.Quantity) 
+                if (item.AvailableQuantity < orderItemForm.Quantity) 
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
@@ -152,6 +152,10 @@ public class OrderServices : IOrderServices
 
     public async Task<(OrderDto? order, string? error)> Create(OrderForm form, string language)
     {
+        if(await CheckOrderLockStatus())
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Orders are temporarily locked", "الطلبات مقفلة حاليا", language));
+        
         var address = await _repositoryWrapper.Address.Get(x => x.Id == form.AddressId);
         if (address == null)
             return (null,
@@ -224,7 +228,7 @@ public class OrderServices : IOrderServices
                 foreach (var i in package.Items)
                 {
                     if(i.IsActive==false) continue;
-                    if (i.Quantity < cartOrderDto.Quantity)
+                    if (i.AvailableQuantity < cartOrderDto.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
@@ -257,7 +261,7 @@ public class OrderServices : IOrderServices
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The item {item.Name} is not active , please remove it from the cart ",
                             $"العنصر {item.ArName} غير متاح", language));
-                if (item.Quantity < cartOrderDto.Quantity)
+                if (item.AvailableQuantity < cartOrderDto.Quantity)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
@@ -329,22 +333,18 @@ public class OrderServices : IOrderServices
             await _repositoryWrapper.Coupon.Update(coupon);
         }
         await _repositoryWrapper.Cart.Delete(cart.Id);
-        // // var notificationForm = new Notification
-        // // {
-        // //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // //     UserId = user.Id,
-        // //     NotifyFor = user.Id.ToString(),
-        // //
-        // // };
-        // await _repositoryWrapper.Notification.Add(notificationForm);
-        // var oneSignalNotification = new Notification
-        // {
-        //     Title = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        //     Description = ErrorResponseException.GenerateLocalizedResponse("Order Created", "تم انشاء الطلب", user.language.ToString()),
-        // };
-        // OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()]);
+        
         await _emailService.SendEmailForCreatedOrder(user.Email, updatedOrder,order.AddFullAddress);
+        var AdminsToNotify = await _repositoryWrapper.User.GetAll(u => u.InventoryId == order.InventoryId);
+        string[] AdminIds = AdminsToNotify.data.Select(u => u.Id.ToString()).ToArray();
+        var oneSignalNotification = new Notification
+        {
+            Title = "New Order",
+            Description = "New Order",
+            UserIds = AdminIds
+        };
+        OneSignal.SendNoitications(oneSignalNotification, AdminIds);
+        await _repositoryWrapper.Notification.Add(oneSignalNotification);
 
         return (_mapper.Map<OrderDto>(updatedOrder), null);
         
@@ -400,7 +400,7 @@ public class OrderServices : IOrderServices
                 (filter.DeliveryId == null || x.DeliveryId == filter.DeliveryId)&&
                 (filter.CashierCustomerId == null || x.CashierCustomerId == filter.CashierCustomerId)&&
             (filter.IsRequestedForTransfer == null || x.IsRequestedForTransfer == filter.IsRequestedForTransfer)&&
-            (!filter.ShowPreparingForDeliveryAndDeliveringOnly || (x.OrderStatus == OrderStatus.PreparingToDeliver || x.OrderStatus == OrderStatus.Delivering)),
+            (!filter.ShowPickedUpAndDeliveringOnly || (x.OrderStatus == OrderStatus.PickedUp || x.OrderStatus == OrderStatus.Delivering)),
             
             filter.PageNumber, filter.PageSize);
         foreach (var order in orders.data)
@@ -427,17 +427,19 @@ public class OrderServices : IOrderServices
             var governorate = await _repositoryWrapper.Governorate.Get(x => x.Id == order.AddGovernorateId); ;
        
             state = await _repositoryWrapper.State.Get(x => x.Id ==order.AddStateId);
-        
-           
+
+
 
             if (governorate != null)
+            {
                 order.GovernorateName =
                     ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
-        
-            
-            order.AddGovernorateName =
-                ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
-            
+
+
+                order.AddGovernorateName =
+                    ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language);
+            }
+
             if(state!=null && state.Name!=null)
                 order.AddStateName =
                     ErrorResponseException.GenerateLocalizedResponse(state.Name, state.ArName,
@@ -505,12 +507,22 @@ public class OrderServices : IOrderServices
 
    
 
-     public async Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language)
+     public async Task<(string? done, string? error)> Approve(Guid id, Guid userId, string language,Guid? DeliveryId)
     {
+        // Validate the order
+        Dictionary<Item,int> ItemsToUpdate=new Dictionary<Item, int>();
+        Dictionary<Item,int> PackageItemsToUpdate=new Dictionary<Item, int>();
         
         var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
 
         if (order == null) return (null, "الطلب غير موجود");
+        if(DeliveryId==null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("DeliveryId is required", "يرجى تحديد مندوب التوصيل", language));
+        var delivery = await _repositoryWrapper.User.Get(x => x.Id == DeliveryId);
+        if (delivery == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير موجود", language));
         if (order.OrderStatus != OrderStatus.Pending)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
@@ -528,17 +540,16 @@ public class OrderServices : IOrderServices
                 ErrorResponseException.GenerateLocalizedResponse("User not allowed to approve this order", "المستخدم غير مسموح له بالموافقة على هذا الطلب", language));
 
 
+        
+        var OrderItems = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
 
-        var itemsToUpdate = new List<Item>();
-        var packagesToUpdate = new List<Package>();
-        var orderCars = await _repositoryWrapper.OrderItem.GetAll(x => x.OrderId == id);
-
-        foreach (var orderCar in orderCars.data)
+        foreach (var OrderItem in OrderItems.data)
         {
-            if (orderCar.IsPackage)
+            // validate the package quantity
+            if (OrderItem.IsPackage)
             {
                 var package =
-                    await _repositoryWrapper.Package.Get(x => x.Id == orderCar.PackageId, i => i.Include(s => s.Items));
+                    await _repositoryWrapper.Package.Get(x => x.Id == OrderItem.PackageId, i => i.AsNoTracking().Include(s => s.Items));
                 if (package == null)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("One of the packages is not found",
@@ -547,53 +558,79 @@ public class OrderServices : IOrderServices
                 {
                     var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == order.InventoryId && x.ItemId == item.Id);
-                    if (InventoryItem.Quantity < orderCar.Quantity)
+                    if (InventoryItem.AvailableQuantity < OrderItem.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
                                 $"الكمية غير متوفرة ل{package.ArName}", language));
-                    item.Quantity -= orderCar.Quantity;
-                    item.TimesSold += orderCar.Quantity;
-                    int? Quantity = orderCar.Quantity;
-                    InventoryItem.Quantity -= Quantity;
-                    await _repositoryWrapper.InventoryItem.Update(InventoryItem);
-                    
-                    itemsToUpdate.Add(item);
+                    // item.AvailableQuantity -= orderCar.Quantity;
+                    // item.TimesSold += orderCar.Quantity;
+                    // int? Quantity = orderCar.Quantity;
+                    // InventoryItem.AvailableQuantity -= Quantity;
+                    // InventoryItemsToUpdate.Add(InventoryItem);
+                    PackageItemsToUpdate.Add(item,OrderItem.Quantity);
                 }
 
-                package.TimesSold += orderCar.Quantity;
-                packagesToUpdate.Add(package);
-
-
-
+                
             }
+            // validate the item quantity
             else
             {
-                var item = await _repositoryWrapper.Item.Get(x => x.Id == orderCar.ItemId);
+                var item = await _repositoryWrapper.Item.Get(x => x.Id == OrderItem.ItemId);
                 if (item == null)
                     return (null,
-                        ErrorResponseException.GenerateLocalizedResponse("One of the items is not found",
+                        ErrorResponseException.GenerateLocalizedResponse("One of the ite ms is not found",
                             "احد العناصر غير متوفر", language));
                 var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                     x.InventoryId == order.InventoryId && x.ItemId == item.Id);
-                if (InventoryItem==null|| InventoryItem.Quantity < orderCar.Quantity )
+                if (InventoryItem==null|| InventoryItem.AvailableQuantity < OrderItem.Quantity )
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
                             language));
-                item.Quantity -= orderCar.Quantity;
-                item.TimesSold += orderCar.Quantity;
-                int? Quantity = orderCar.Quantity;
-                InventoryItem.Quantity -= Quantity;
-                await _repositoryWrapper.InventoryItem.Update(InventoryItem);
-                
-                itemsToUpdate.Add(item);
+                ItemsToUpdate.Add(item,OrderItem.Quantity);
             }
 
         }
-
-        if (order.OrderItem != null)
+        // update the items quantity
+        foreach (var (item,quantity) in ItemsToUpdate)
         {
+            var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                x.InventoryId == order.InventoryId && x.ItemId == item.Id);
+            InventoryItem.AvailableQuantity -= quantity;
+            InventoryItem.ReservedQuantity += quantity;
+            await _repositoryWrapper.InventoryItem.Update(InventoryItem);
+            item.AvailableQuantity -= quantity;
+            item.ReservedQuantity += quantity;
+            await _repositoryWrapper.Item.Update(item);
+        }
+        // update the package items quantity
+        foreach (var (packageItem,quantity) in PackageItemsToUpdate)
+        {
+            var item = await _repositoryWrapper.Item.Get(x => x.Id == packageItem.Id);
+            var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                x.InventoryId == order.InventoryId && x.ItemId == item.Id);
+            InventoryItem.AvailableQuantity -= quantity;
+            InventoryItem.ReservedQuantity += quantity;
+            await _repositoryWrapper.InventoryItem.Update(InventoryItem);
+            item.AvailableQuantity -= quantity;
+            item.ReservedQuantity += quantity;
+            await _repositoryWrapper.Item.Update(item);
+        }
+        order.OrderStatus = OrderStatus.Accepted;
+        order.DateOfAccepted = DateTime.Now;
+        order.DeliveryId = DeliveryId;
+
+
+        var update = await _repositoryWrapper.Order.Update(order);
+        if (update == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
+                    language));
+
+        
+    
+        
             var notificationForm = new Notification
             {
                 Title = ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", user.language.ToString()),
@@ -603,31 +640,7 @@ public class OrderServices : IOrderServices
 
             };
             await _repositoryWrapper.Notification.Add(notificationForm);
-        }
-
-        order.OrderStatus = OrderStatus.Accepted;
-        order.DateOfAccepted = DateTime.Now;
-
-
-        var update = await _repositoryWrapper.Order.Update(order);
-        if (update == null)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
-                    language));
-
-
-        orderUser.SuccessfullOrders++;
-        foreach (var item in itemsToUpdate)
-        {
-            await _repositoryWrapper.Item.Update(item);
-        }
-
-        foreach (var package in packagesToUpdate)
-        {
-            await _repositoryWrapper.Package.Update(package);
-        }
-
-        await _repositoryWrapper.User.Update(orderUser);
+            
         var oneSignalNotification = new Notification
         {
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Accepted", "تمت الموافقة على الطلب", user.language.ToString()),
@@ -636,6 +649,22 @@ public class OrderServices : IOrderServices
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
         await _repositoryWrapper.Notification.Add(oneSignalNotification);
+         notificationForm = new Notification
+        {
+            Title = ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            UserId = order.DeliveryId,
+            NotifyFor = order.DeliveryId.ToString(),
+        };
+        await _repositoryWrapper.Notification.Add(notificationForm);
+         oneSignalNotification = new Notification
+        {
+            Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
+            UserId = order.DeliveryId
+        };
+        OneSignal.SendNoitications(oneSignalNotification, [order.DeliveryId.ToString()], false);
+        await _repositoryWrapper.Notification.Add(notificationForm);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been accepted", "تمت الموافقة على الطلب",
@@ -643,17 +672,50 @@ public class OrderServices : IOrderServices
     }
      public async Task<(string? done, string? error)> Delivered(Guid id, Guid userId, string language)
     {
-        var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
+        var order = await _repositoryWrapper.Order.Get(x => x.Id == id, i => i.AsNoTracking().Include(s => s.OrderItem));
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
         if(order.OrderStatus!=OrderStatus.Delivering)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not Delivering status", "الطلب ليس في حالة التوصيل", language));
+        if(order.DeliveryId!=userId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not allowed to deliver this order", "غير مسموح لك بتوصيل هذا الطلب", language));
         order.OrderStatus = OrderStatus.Delivered;
         order.DateOfDelivered = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
         var user=await _repositoryWrapper.User.Get(x => x.Id == order.UserId);
+        if(user!=null)
+        user.SuccessfullOrders++;
+        await _repositoryWrapper.User.Update(user);
+        foreach (var orderItem in order.OrderItem)
+        {
+            if (orderItem.IsPackage)
+            {
+                var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItem.PackageId, i => i.AsNoTracking().Include(s => s.Items));
+                foreach (var packageItem in package.Items)
+                {
+                    var item = await _repositoryWrapper.Item.Get(x => x.Id == packageItem.Id);
+                    item.TimesSold += orderItem.Quantity;
+                    await _repositoryWrapper.Item.Update(item);
+                }
+                package.Items = null;
+                package.TimesSold += orderItem.Quantity;
+                await _repositoryWrapper.Package.Update(package);
+                
+            }
+            else
+            {
+                var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItem.ItemId);
+                item.TimesSold += orderItem.Quantity;
+                await _repositoryWrapper.Item.Update(item);
+            }
+            
+            
+               
+        }
+       
         var notificationForm = new Notification
         {
             Title = ErrorResponseException.GenerateLocalizedResponse("Order Delivered", "تم توصيل الطلب", user.language.ToString()),
@@ -686,11 +748,24 @@ public class OrderServices : IOrderServices
             await _context.SaveChangesAsync();
         }
         var delivery = await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
+        Wallet deliveryWallet = new Wallet();
         if (delivery != null)
         {
-            delivery.financialstatement += order.TotalPrice;
-            await _repositoryWrapper.User.Update(delivery);
+            var wallet = await _repositoryWrapper.Wallet.Get(x => x.WalletOwnerId == delivery.Id);
+            wallet.Balance += order.TotalPrice;
+            await _repositoryWrapper.Wallet.Update(wallet);
+            deliveryWallet = wallet;
         }
+        var transaction = new Transaction
+        {
+            Amount = order.TotalPrice,
+            CreationDate= DateTime.Now,
+            Description =$"Order {order.OrderNumber} Delivered",
+            TransactionType = TransactionType.FromCustomerToDelegator,
+            FromWalletId = null,
+            ToWalletId = deliveryWallet.Id,
+        };
+        await _repositoryWrapper.Transaction.Add(transaction);
 
         return (
             ErrorResponseException.GenerateLocalizedResponse("The order has been delivered", "تم توصيل الطلب", language),
@@ -698,45 +773,49 @@ public class OrderServices : IOrderServices
 
     }
 
-    public async Task<(string? done, string? error)> PreparingForDelivery(Guid id, Guid userId, string language,Guid? DeliveryId)
+    public async Task<(string? done, string? error)> PickedUp(Guid id, Guid userId, string language)
     {
-        if(DeliveryId==null)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("DeliveryId is required", "يرجى تحديد مندوب التوصيل", language));
-        var delivery = await _repositoryWrapper.User.Get(x => x.Id == DeliveryId);
-        if (delivery == null)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير موجود", language));
-        var order = await _repositoryWrapper.Order.Get(x => x.Id == id);
+       
+        var order = await _repositoryWrapper.Order.Get(x => x.Id == id, i => i.AsNoTracking().Include(s => s.OrderItem));
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.Accepted && order.OrderStatus!=OrderStatus.PreparingToDeliver)
+        if(order.OrderStatus!=OrderStatus.Accepted)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not accepted", "الطلب ليس مقبول", language));
-        order.OrderStatus = OrderStatus.PreparingToDeliver;
-        order.DateOfPreparingToDeliver = DateTime.Now;
-        order.DeliveryId = DeliveryId;
+        order.OrderStatus = OrderStatus.PickedUp;
+        order.DateOfPickedUp = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
-        var user=await _repositoryWrapper.User.Get(x => x.Id == order.DeliveryId);
-        var notificationForm = new Notification
+        foreach (var orderItem in order.OrderItem)
         {
-            Title = ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
-            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
-            UserId = order.DeliveryId,
-            NotifyFor = order.DeliveryId.ToString(),
-        };
-        await _repositoryWrapper.Notification.Add(notificationForm);
-        var oneSignalNotification = new Notification
-        {
-            Title =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
-            Description =  ErrorResponseException.GenerateLocalizedResponse("New Order Needs Delivery", "هناك طلب جديد يحتاج الى توصيل", "ar"),
-            UserId = order.DeliveryId
-        };
-        OneSignal.SendNoitications(oneSignalNotification, [order.DeliveryId.ToString()], false);
-        await _repositoryWrapper.Notification.Add(notificationForm);
-       
-    
+            if (orderItem.IsPackage)
+            {
+                var package = await _repositoryWrapper.Package.Get(x => x.Id == orderItem.PackageId, i => i.AsNoTracking().Include(s => s.Items));
+                foreach (var packageItem in package.Items)
+                {
+                    var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                        x.InventoryId == order.InventoryId && x.ItemId == packageItem.Id);
+                    inventoryItem.ReservedQuantity -= orderItem.Quantity;
+                    await _repositoryWrapper.InventoryItem.Update(inventoryItem);
+                    var item = await _repositoryWrapper.Item.Get(x => x.Id == packageItem.Id);
+                    item.ReservedQuantity -= orderItem.Quantity;
+                    await _repositoryWrapper.Item.Update(item);
+                }
+            }
+            else
+            {
+                var inventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
+                    x.InventoryId == order.InventoryId && x.ItemId == orderItem.ItemId);
+                inventoryItem.ReservedQuantity -= orderItem.Quantity;
+                await _repositoryWrapper.InventoryItem.Update(inventoryItem);
+                var item = await _repositoryWrapper.Item.Get(x => x.Id == orderItem.ItemId);
+                item.ReservedQuantity -= orderItem.Quantity;
+                await _repositoryWrapper.Item.Update(item);
+            }
+            
+               
+        }
+        
         if (update == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Error in updating order", "خطأ في تحديث الطلب",
@@ -745,7 +824,7 @@ public class OrderServices : IOrderServices
         
     
         return (
-            ErrorResponseException.GenerateLocalizedResponse("The order is being prepared for delivery", "يتم تجهيز الطلب للتوصيل",
+            ErrorResponseException.GenerateLocalizedResponse("The order has been picked up by the delegator", "تم تسليم الطلب للمندوب",
                 language),
             null);
     }
@@ -755,9 +834,12 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
-        if(order.OrderStatus!=OrderStatus.PreparingToDeliver)
+        if(order.OrderStatus!=OrderStatus.PickedUp)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not preparing for delivery", "الطلب ليس في حالة التوصيل", language));
+        if(order.DeliveryId!=userId)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You are not allowed to deliver this order", "غير مسموح لك بتوصيل هذا الطلب", language));
         order.OrderStatus = OrderStatus.Delivering;
         order.DateOfDelivering = DateTime.Now;
         var update = await _repositoryWrapper.Order.Update(order);
@@ -773,8 +855,8 @@ public class OrderServices : IOrderServices
         //OneSignal.SendNoitications(notificationForm, userId.ToString());
         var oneSignalNotification = new Notification
         {
-            Title = ErrorResponseException.GenerateLocalizedResponse("Order is being delivered", "الطلب في طريقه لك", language),
-            Description = ErrorResponseException.GenerateLocalizedResponse("Order is being delivered", "الطلب في طريقه لك", language),
+            Title = ErrorResponseException.GenerateLocalizedResponse("The order is on its way now!", "الطلب في طريقه لك", language),
+            Description = ErrorResponseException.GenerateLocalizedResponse("The order is on its way now!", "الطلب في طريقه لك", language),
             UserId = order.UserId,
         };
         OneSignal.SendNoitications(oneSignalNotification, [order.UserId.ToString()], false);
@@ -800,6 +882,11 @@ public class OrderServices : IOrderServices
         if (order == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order not found", "الطلب غير موجود", language));
+        if(order.OrderStatus==OrderStatus.Canceled||order.OrderStatus==OrderStatus.Delivered || order.OrderStatus==OrderStatus.Rejected)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("This Order status can't be canceled", "لا يمكن الغاء هذا الطلب", language));
+          
+       
         var user=await _repositoryWrapper.User.Get(x => x.Id == userId);
         if (user == null)
             return (null,
@@ -809,6 +896,7 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not pending", "الطلب ليس معلق", language));
         if(order.OrderStatus!=OrderStatus.Pending) ReturnQuantityToInv = true;
+        var OldOrderStatus= order.OrderStatus;
         order.OrderStatus = OrderStatus.Canceled;
         order.DateOfCanceled = DateTime.Now;
         
@@ -851,10 +939,17 @@ public class OrderServices : IOrderServices
                     {
                         var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                             x.InventoryId == order.InventoryId && x.ItemId == item.Id);
-                        item.Quantity += orderItem.Quantity;
-                        InventoryItem.Quantity += orderItem.Quantity;
+                        item.AvailableQuantity += orderItem.Quantity;
+                        InventoryItem.AvailableQuantity += orderItem.Quantity;
+                        if (OldOrderStatus == OrderStatus.Accepted)
+                        {
+                            InventoryItem.ReservedQuantity -= orderItem.Quantity;
+                            item.ReservedQuantity -= orderItem.Quantity;
+                        }
+
                         await _repositoryWrapper.InventoryItem.Update(InventoryItem);
                         await _repositoryWrapper.Item.Update(item);
+                       
                     }
                 }
                 else
@@ -864,8 +959,13 @@ public class OrderServices : IOrderServices
                        continue;
                     var InventoryItem = await _repositoryWrapper.InventoryItem.Get(x =>
                         x.InventoryId == order.InventoryId && x.ItemId == item.Id);
-                    item.Quantity += orderItem.Quantity;
-                    InventoryItem.Quantity += orderItem.Quantity;
+                    item.AvailableQuantity += orderItem.Quantity;
+                    InventoryItem.AvailableQuantity += orderItem.Quantity;
+                    if (OldOrderStatus == OrderStatus.Accepted)
+                    {
+                        InventoryItem.ReservedQuantity -= orderItem.Quantity;
+                        item.ReservedQuantity -= orderItem.Quantity;
+                    }
                     await _repositoryWrapper.InventoryItem.Update(InventoryItem);
                     await _repositoryWrapper.Item.Update(item);
                 }
@@ -1087,7 +1187,7 @@ public class OrderServices : IOrderServices
             totalItemsSold += itemSales;
 
             if (item.Category != null &&
-                (bestSellingItemByCategory == null || itemSales >= bestSellingItemByCategory.Quantity))
+                (bestSellingItemByCategory == null || itemSales >= bestSellingItemByCategory.AvailableQuantity))
             {
                 bestSellingItemByCategory = _mapper.Map<ItemDto>(item);
                 bestSellingItemByCategory.CategoryName = item.Category.Name;
@@ -1210,7 +1310,7 @@ public class OrderServices : IOrderServices
                             $"العنصر {item.ArName} غير متاح", language));
                 var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
                     e.InventoryId == user.InventoryId && e.ItemId == item.Id);
-                if (InventoryItem.Quantity < itemForm.Quantity)
+                if (InventoryItem.AvailableQuantity < itemForm.Quantity)
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse(
                             $"The quantity for '{item.Name}' is not available ", $"الكمية غير متوفرة ل{item.ArName}",
@@ -1242,7 +1342,7 @@ public class OrderServices : IOrderServices
                     if (!packageItem.IsActive) continue;
                     var InventoryItem = await _context.InventoryItems.FirstOrDefaultAsync(e =>
                         e.InventoryId == user.InventoryId && e.ItemId == packageItem.Id);
-                    if (InventoryItem.Quantity < itemForm.Quantity)
+                    if (InventoryItem.AvailableQuantity < itemForm.Quantity)
                         return (null,
                             ErrorResponseException.GenerateLocalizedResponse(
                                 $"The quantity for '{package.Name}' is not available ",
@@ -1307,9 +1407,9 @@ public class OrderServices : IOrderServices
                     return (null,
                         ErrorResponseException.GenerateLocalizedResponse("Item not found in your inventory",
                             "العنصر غير موجود في مخزنك", language));
-                InventoryItem.Quantity -= itemorder.Quantity;
+                InventoryItem.AvailableQuantity -= itemorder.Quantity;
                 _context.InventoryItems.Update(InventoryItem);
-                item.Quantity -= itemorder.Quantity;
+                item.AvailableQuantity -= itemorder.Quantity;
                 _context.Items.Update(item);
                 await _context.SaveChangesAsync();
             }
@@ -1326,9 +1426,9 @@ public class OrderServices : IOrderServices
                             return (null,
                                 ErrorResponseException.GenerateLocalizedResponse("Item not found in your inventory",
                                     "العنصر غير موجود في مخزنك", language));
-                        InventoryItem.Quantity -= itemorder.Quantity;
+                        InventoryItem.AvailableQuantity -= itemorder.Quantity;
                         _context.InventoryItems.Update(InventoryItem);
-                        packageItem.Quantity -= itemorder.Quantity;
+                        packageItem.AvailableQuantity -= itemorder.Quantity;
                         _context.Items.Update(packageItem);
                         await _context.SaveChangesAsync();
                     }
@@ -1336,6 +1436,7 @@ public class OrderServices : IOrderServices
             
             }
         }
+       
         
 
         var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
@@ -1348,6 +1449,16 @@ public class OrderServices : IOrderServices
         if (user == null)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not found", "لم يتم العثور على المستخدم", language));
+        var inventory = await _repositoryWrapper.Inventory.Get(e => e.Id == user.InventoryId);
+        if (inventory == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You don't have an inventory", "أنت لا تمتلك مخزن",
+                    language));
+        var wallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == inventory.Id);
+        if (wallet == null)
+            return (null,
+                ErrorResponseException.GenerateLocalizedResponse("You don't have a wallet", "ليس لديك محفظة",
+                    language));
         
         var order = await _context.Orders.FirstOrDefaultAsync(e => e.Id == id);
         if (order == null)
@@ -1356,10 +1467,7 @@ public class OrderServices : IOrderServices
         if (order.OrderStatus != OrderStatus.Delivered)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is not delivered", "الطلب ليس مسلم", language));
-        if (order.RemainingPrice < paidPrice)
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("Paid price is more than remaining price",
-                    "المبلغ المدفوع اكبر من المبلغ المتبقي", language));
+      
         if (order.IsCashierOrderCompleted == true)
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("Order is already paid", "الطلب مدفوع بالفعل",
@@ -1373,7 +1481,7 @@ public class OrderServices : IOrderServices
             TotalPaidPrice = (decimal)(order.TotalPrice - order.RemainingPrice),
             RemainingPrice = (decimal)order.RemainingPrice
         });
-        if (order.RemainingPrice == 0)
+        if (order.RemainingPrice <= 0)
         {
            order.IsCashierOrderCompleted = true;
            order.DateOfCashierOrderCompleted = DateTime.Now;
@@ -1381,6 +1489,16 @@ public class OrderServices : IOrderServices
 
         _context.Orders.Update(order);
         await _context.SaveChangesAsync();
+        var transaction = new Transaction()
+        {
+            Amount = paidPrice,
+            CreationDate = DateTime.Now,
+            TransactionType = TransactionType.FromCustomerToCashier,
+            FromWalletId = null,
+            ToWalletId = wallet.Id,
+            Description = $"Order {order.OrderNumber} Payment",
+        };
+        await _repositoryWrapper.Transaction.Add(transaction);
         var orderDto = await _context.Orders.Where(e => e.Id == order.Id).ProjectTo<OrderDto>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
         
         return (orderDto, null);
@@ -1399,21 +1517,29 @@ public class OrderServices : IOrderServices
 
     
 
-    private long GenerateOrderNumber()
+    private string GenerateOrderNumber()
     {
+        // Step 1: Retrieve the current date and format it as yyyyMMdd
+        string currentDate = DateTime.Now.ToString("yyyyMMdd");
 
-        var OrderNumber = _context.RefNumbers.FirstOrDefault();
-        if (OrderNumber == null)
+        // Step 2: Retrieve the current order number from the database
+        var orderNumberEntity = _context.RefNumbers.FirstOrDefault();
+        if (orderNumberEntity == null)
         {
-            var orderNumber = new SequentialNumbers();
-            _context.RefNumbers.Add(orderNumber);
+            // Step 3: If no order number exists, create a new SequentialNumbers entry
+            orderNumberEntity = new SequentialNumbers();
+            _context.RefNumbers.Add(orderNumberEntity);
         }
 
-        OrderNumber.LastOrderNumber++;
+        // Step 4: Increment the order number
+        orderNumberEntity.LastOrderNumber++;
         _context.SaveChanges();
-        return +OrderNumber.LastOrderNumber;
 
+        // Step 5: Concatenate the formatted date with the order number
+        string newOrderNumber = currentDate + orderNumberEntity.LastOrderNumber;
 
+        // Step 6: Return the concatenated order number
+        return newOrderNumber;
     }
 
     private async Task<(decimal,bool IsPercentage,bool IsFreeShipping, string? error)> CheckCoupon(string code, Guid userId,string language)
@@ -1489,7 +1615,7 @@ public class OrderServices : IOrderServices
            x.InventoryId ==ClosestInventory.Id&& x.ItemId == ItemId);
        var InventoryItems= await _repositoryWrapper.InventoryItem.GetAll(x 
            =>x.GovernorateId==inventoryItem.GovernorateId&&x.ItemId==ItemId);
-       var quantityInAllGovInventories = InventoryItems.data.Sum(x => x.Quantity);
+       var quantityInAllGovInventories = InventoryItems.data.Sum(x => x.AvailableQuantity);
        
        if(quantityInAllGovInventories<Quantity)
           ShowLateWarning = true;
@@ -1521,5 +1647,14 @@ public class OrderServices : IOrderServices
         if (role.Name == "User" && orderStatus != OrderStatus.Canceled)
             return false;
         return true;
+    }
+
+    private async Task<bool> CheckOrderLockStatus()
+    {
+        var appsetting = await _repositoryWrapper.Appsettings.GetAll();
+        var appsettings1=appsetting.data.FirstOrDefault();
+        if (appsettings1 == null)
+            return false;
+        return appsettings1.IsOrdersLocked;
     }
 }

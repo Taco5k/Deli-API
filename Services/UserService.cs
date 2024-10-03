@@ -39,7 +39,7 @@ namespace Deli.Services
         Task<(UserDto user, string error)> UpdatePassword(UpdatePasswordForm form,Guid UserId,string Language);
         Task<(UserDto? user, string? error)> CreateDelivery(DeliveryForm form, string language);
         Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language);
-        Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language);
+        Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId);
         Task<(object obj, string? error)> ResendOTP(string email, string language);
         Task<(object obj,string? error)> RequestResetPasswordForDelivery(string phone, string language);
         Task<(object obj,string? error)> CheckResetPasswordOtpDelivery(string phone, string OTP, string language);
@@ -106,6 +106,9 @@ namespace Deli.Services
                         "الرجاء تأكيد الحساب من خلال ادخال الرمز المرسل الى البريد الالكتروني", language));
             }
             userDto.Token = _tokenService.CreateToken(user);
+            var inventory = await _repositoryWrapper.Inventory.Get(i => i.Id == user.InventoryId);
+            if(inventory!=null)
+                ErrorResponseException.GenerateLocalizedResponse(inventory.Name, inventory.ArName, language);
             return (userDto, null);
         }
 
@@ -116,6 +119,14 @@ namespace Deli.Services
                 return (null,
                     ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
             await _repositoryWrapper.User.SoftDelete(id);
+            if(user.VehicleId != null)
+            {
+                var vehicle = await _repositoryWrapper.Vehicle.Get(x => x.Id == user.VehicleId);
+                vehicle.UserId = null;
+                vehicle.User = null;
+                vehicle.IsOwned = false;
+                await _repositoryWrapper.Vehicle.Update(vehicle);
+            }
             return (user, null);
         }
 
@@ -496,6 +507,15 @@ namespace Deli.Services
             vehicle.UserId = user.Id;
             await _repositoryWrapper.Vehicle.Update(vehicle);
             var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == user.Id);
+            var wallet = new Wallet
+            {
+                WalletName = user.FullName,
+                WalletOwnerId = user.Id,
+                Balance = 0,
+                walletType = WalletType.Delivery
+                
+            };
+            await _repositoryWrapper.Wallet.Add(wallet);
             return (dto, null);
         }
         public async Task<(UserDto? user, string? error)> UpdateDelivery(Guid id, DeliveryGuyUpdate update, string language)
@@ -515,16 +535,38 @@ namespace Deli.Services
             //    // The token could not be validated
             //    return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
            // }
-           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language)
+           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId)
            {
-               var delivery = await _repositoryWrapper.User.Get(e => e.Id == deliveryId);
-               if (delivery == null)
-                   return (null,ErrorResponseException.GenerateLocalizedResponse("Delivery not found", "المندوب غير متوفر", language));
-               if (delivery.financialstatement < amount)
-                   return (null,ErrorResponseException.GenerateLocalizedResponse("financial statement is less than the amount", "الذمة الحالية اقل من المبلغ", language));
-               delivery.financialstatement -= amount;
-               await _repositoryWrapper.User.Update(delivery);
-               return (_mapper.Map<UserDto>(delivery), null);
+               var user= await _repositoryWrapper.User.Get(e => e.Id == userId);
+                if(user==null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("User not found", "المستخدم غير متوفر", language));
+                var inventory = await _repositoryWrapper.Inventory.Get(e => e.Id == user.InventoryId);
+                if(inventory == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Inventory not found", "المخزن غير متوفر", language));
+                var InventoryWallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == inventory.Id);
+                if(InventoryWallet == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Wallet not found", "المحفظة غير متوفرة", language));
+               var wallet = await _repositoryWrapper.Wallet.Get(e => e.WalletOwnerId == deliveryId);
+                if (wallet == null)
+                     return (null,ErrorResponseException.GenerateLocalizedResponse("Wallet not found", "المحفظة غير متوفرة", language));
+                if(wallet.Balance<amount)  //todo check if this is needed
+                    return (null,ErrorResponseException.GenerateLocalizedResponse("Insufficient balance", "الرصيد غير كافي", language));
+                wallet.Balance -= amount;
+                await _repositoryWrapper.Wallet.Update(wallet);
+                var transaction = new Transaction
+                {
+                    Amount = amount,
+                    TransactionType = TransactionType.FromDelegatorToInventory,
+                    FromWalletId = wallet.Id,
+                    ToWalletId = InventoryWallet.Id,
+                    CreationDate = DateTime.Now,
+                    Description = $"Payment for {user.FullName} financial statement"
+                };
+                await _repositoryWrapper.Transaction.Add(transaction);
+                var dto = await _repositoryWrapper.User.Get<UserDto>(e => e.Id == deliveryId);
+                
+                return (dto, null);
+                
            }
            public async Task<(object obj, string? error)> ResendOTP(string email, string language)
            {

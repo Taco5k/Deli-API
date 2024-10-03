@@ -28,9 +28,10 @@ namespace Deli.DATA.DTOs.User
         public UserType UserType { get; set; }
         public Guid? VehicleId { get; set; }
         public VehicleDto? Vehicle { get; set; }
-        public decimal? financialstatement { get; set; }
+        public decimal? financialstatement { get; set; }=0;
         public bool? HasNoDeliveryOrders { get; set; }=true;
         public Language? language { get; set; }
+        public WalletDto? Wallet { get; set; }
 
 
     }

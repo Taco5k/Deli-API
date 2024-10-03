@@ -32,6 +32,8 @@ public interface IGenericRepository<T, TId>
     Task<T> Delete(TId id, Guid? userId = null);
     Task<T> SoftDelete(TId id, Guid? userId = null);
     Task<T> Update(T entity, Guid? userId = null);
+    Task<T?> UpdateWithNoTrack(T t, TId id);
+   
 
     Task<List<TDto>> UpdateAll<TDto>(List<T> entities, Guid? userId = null);
     Task<List<T>> UpdateAll(List<T> entities, Guid? userId = null);

@@ -47,28 +47,52 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     }
 
     dto.NumNewUsers = await _dataContext.Users
-        .Where(u => u.CreationDate >= startDate && u.CreationDate < endDate && u.UserType == UserType.USER &&u.OTPrequired==false)
+        .Where(u => u.CreationDate >= now.AddMonths(-1) && u.UserType == UserType.USER &&u.OTPrequired==false &&u.Deleted==false)
         .CountAsync();
 
     dto.NumTodayOrders = await _dataContext.Orders
-        .Where(o => o.CreationDate >= startDate && o.CreationDate < endDate)
+        .Where( o=>(filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.CreationDate >= startDate && o.CreationDate < endDate &&o.Deleted==false)
         .CountAsync();
 
     dto.NumOrderTypePending = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Pending && o.CreationDate >= startDate)
+        .Where(o => (filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Pending&&o.Deleted==false)
         .CountAsync();
     dto.NumOrderTypeAccepted = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Accepted)
+        .Where(o => (filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Accepted&&o.Deleted==false)
+        .CountAsync();
+    dto.NumOrderTypePickedUp = await _dataContext.Orders.Where(o =>(filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.PickedUp&&o.Deleted==false)
+        .CountAsync();
+    dto.NumOrderTypeDelivering = await _dataContext.Orders.Where(o => (filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Delivering&&o.Deleted==false)
         .CountAsync();
     dto.NumOrderTypeDelivered = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Delivered)
+        .Where(o =>(filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Delivered&&o.Deleted==false)
         .CountAsync();
     dto.NumOrderTypeCanceled = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Canceled)
+        .Where(o =>(filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Canceled&&o.Deleted==false)
         .CountAsync();
     dto.NumOrderTypeRejected = await _dataContext.Orders
-        .Where(o => o.OrderStatus == OrderStatus.Rejected)
+        .Where(o =>(filter.InventoryId==null|| filter.InventoryId==o.InventoryId)&&
+            o.OrderStatus == OrderStatus.Rejected&&o.Deleted==false)
         .CountAsync();
+    dto.NumOfInventories = await _dataContext.Inventorys
+        .Where(i => i.Deleted == false)
+        .CountAsync();
+    dto.NumOfVehicles = await _dataContext.Vehicles.Where(v => v.Deleted == false).CountAsync();
+    dto.NumOfOrderDelegators = await _dataContext.Users
+        .Where(u => u.UserType == UserType.DELIVERY && u.Deleted == false)
+        .CountAsync();
+    dto.NumOfTransferDelegators = await _dataContext.DeliveryGuys
+        .Where(d => d.Deleted == false)
+        .CountAsync();
+    
+    
 
     dto.OrdersGraph = filter.GraphType switch
     {
@@ -100,17 +124,26 @@ public class StatisticsDto
     
     public int NumOrderTypePending { get; set; }
     public int NumOrderTypeAccepted { get; set; }
-    public int NumOrderTypeShipped { get; set; }
+    public int NumOrderTypePickedUp { get; set; }
+    public int NumOrderTypeDelivering{ get; set; }
     public int NumOrderTypeDelivered { get; set; }
     public int NumOrderTypeCanceled { get; set; }
     public int NumOrderTypeRejected { get; set; }
+    public int NumOfInventories { get; set; }
+    public int NumOfVehicles { get; set; }
+    public int NumOfOrderDelegators { get; set; }
+    public int NumOfTransferDelegators { get; set; }
+    
 
     public List<int> OrdersGraph { get; set; }
 }
 
 public class StatisticsFilter
 {
-    public StatisticsGraphType GraphType { get; set; }
+    public StatisticsGraphType? GraphType { get; set; }
+    public Guid? InventoryId { get; set; }
+    
+    
 }
 public enum StatisticsGraphType
 {

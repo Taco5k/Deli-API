@@ -5,7 +5,7 @@ using Deli.Entities;
 using Deli.Interface;
 
 
-namespace Jahiz.Services;
+namespace Deli.Services;
 
 public interface IVehiclesService
 { 
@@ -87,6 +87,18 @@ public class VehiclesService : IVehiclesService
     public async Task<(VehicleDto? dto, string? error)> Delete(Guid id,string? lang)
     {
         await _repository.Vehicle.SoftDelete(id);
+        var deliveryguy = await _repository.DeliveryGuy.Get(e => e.VehicleId == id);
+        if (deliveryguy != null)
+        {
+            deliveryguy.VehicleId = null;
+            await _repository.DeliveryGuy.Update(deliveryguy);
+        }
+        var deliveryUser = await _repository.User.Get(e => e.VehicleId == id);
+        if (deliveryUser != null)
+        {
+            deliveryUser.VehicleId = null;
+            await _repository.User.Update(deliveryUser);
+        }
         var dto = await _repository.Vehicle.Get<VehicleDto>(e => e.Id == id);
         return (dto, null);
     }

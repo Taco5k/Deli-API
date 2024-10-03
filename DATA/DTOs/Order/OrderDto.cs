@@ -17,7 +17,7 @@ namespace Deli.DATA.DTOs
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
         public DateTime? DateOfRejected { get; set; }
-        public DateTime? DateOfPreparingToDeliver { get; set; }
+        public DateTime? DateOfPickedUp { get; set; }
         public DateTime? DateOfDelivering { get; set; }
         
         public double? Rating { get; set; }
@@ -50,7 +50,7 @@ namespace Deli.DATA.DTOs
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         
-        public long OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
 
         public string? orderstatus { get; set; }
 

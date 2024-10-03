@@ -49,7 +49,7 @@ public class UsersController : BaseController{
     [Authorize]
     [HttpPut("/api/PayFinancialStatement")] 
     public async Task<ActionResult> PayFinancialStatement([FromBody] FinancialStatementForm form) =>
-        Ok(await _userService.PayFinancialStatement(form.DeliveryId, form.Amount,Language));
+        Ok(await _userService.PayFinancialStatement(form.DeliveryId, form.Amount,Language,Id));
    
     
    

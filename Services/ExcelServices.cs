@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Reflection;
 using AutoMapper;
 using Deli.DATA.DTOs;
 using Deli.DATA.DTOs.Item;
@@ -10,7 +11,8 @@ namespace Deli.Services;
 public interface IExcelServices
 {
     Task<object> ImportItemsFromExcel(string filePath, string language, Guid id);
-    Task<(string file, string? error)> ExportItemsToExcel(Guid userId);
+    Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields, ItemFilter filter);
+    Task<(List<string> Fields,string? error)> GetFieldsNames();
 }
 
 
@@ -66,10 +68,14 @@ public class ExcelServices : IExcelServices
                 
             }
         }
-       public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId)
+       public async Task<(string file, string? error)> ExportItemsToExcel(Guid userId, List<string> Fields, ItemFilter filter)
 {
-    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, new ItemFilter{PageSize = 0}, "en");
-    var items = _mapper.Map<List<ExcelItemDto>>(itemsDto);
+    if(Fields.Count == 0)
+    {
+        Fields = new List<string> {"EnName", "ArName", "RefNumber", "TimesSold", "Price", "AvailableQuantity","ReservedQuantity","TotalQuantity", "CategoryName"};
+    }
+    filter.PageSize = 0;
+    var (itemsDto, totalCount, error) = await _itemServices.GetAll(userId, filter, "en");
     string fileName = $"Items_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
     string attachmentsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Attachments");
 
@@ -83,34 +89,26 @@ public class ExcelServices : IExcelServices
     {
         var worksheet = package.Workbook.Worksheets.Add("Items");
 
-        // Set column widths
-        worksheet.Column(1).Width = 35; // EnName
-        worksheet.Column(2).Width = 35; // ArName
-        worksheet.Column(3).Width = 20; // RefNumber
-        worksheet.Column(4).Width = 10; // TimesSold
-        worksheet.Column(5).Width = 10; // Price
-        worksheet.Column(6).Width = 10; // Quantity
-
-        // Write headers
-        worksheet.Cells[1, 1].Value = "EnName";
-        worksheet.Cells[1, 2].Value = "ArName";
-        worksheet.Cells[1, 3].Value = "RefNumber";
-        worksheet.Cells[1, 4].Value = "TimesSold";
-        worksheet.Cells[1, 5].Value = "Price";
-        worksheet.Cells[1, 6].Value = "Quantity";
-
-        // Write data
-        for (int i = 0; i < items.Count; i++)
+        foreach (var field in Fields)
         {
-            var item = items[i];
-
-            worksheet.Cells[i + 2, 1].Value = item.EnName;
-            worksheet.Cells[i + 2, 2].Value = item.ArName;
-            worksheet.Cells[i + 2, 3].Value = item.RefNumber;
-            worksheet.Cells[i + 2, 4].Value = item.TimesSold;
-            worksheet.Cells[i + 2, 5].Value = item.Price;
-            worksheet.Cells[i + 2, 6].Value = item.Quantity;
+            worksheet.Column(Fields.IndexOf(field) + 1).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+            worksheet.Cells[1, Fields.IndexOf(field) + 1].Value = field;
         }
+        
+        // Write data
+        for (int i = 0; i < itemsDto.Count; i++)
+        {
+            var item = itemsDto[i];
+            foreach (var field in Fields)
+            {
+                PropertyInfo property = item.GetType().GetProperty(field);
+                if (property != null)
+                {
+                    worksheet.Cells[i + 2, Fields.IndexOf(field) + 1].Value = property.GetValue(item);
+                }
+            }
+        }
+        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
 
         // Save to file
         using (var stream = File.Create(filePath))
@@ -122,6 +120,15 @@ public class ExcelServices : IExcelServices
     string relativeFilePath = Path.Combine("Attachments", fileName);
     return (relativeFilePath, null);
 }
+
+public async Task<(List<string> Fields, string? error)> GetFieldsNames()
+{
+    var type = typeof(ExcelFields);
+    var properties = type.GetProperties();
+    var fields = properties.Select(p => p.Name).ToList();
+    return (fields, null);
+}
+       
         
         
     

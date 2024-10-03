@@ -71,97 +71,6 @@ namespace Deli.Migrations
                     b.ToTable("Addresss");
                 });
 
-            modelBuilder.Entity("Deli.Entities.AppUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("Deleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Email")
-                        .HasColumnType("text");
-
-                    b.Property<string>("FacebookAccessToken")
-                        .HasColumnType("text");
-
-                    b.Property<string>("FacebookId")
-                        .HasColumnType("text");
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Image")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("InventoryId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsSubbedToNews")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("OTP")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("OTPExpiration")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("OTPrequired")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Password")
-                        .HasColumnType("text");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("ResetPasswordExpiration")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("ResetPasswordToken")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("RoleId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("SubbedEmail")
-                        .HasColumnType("text");
-
-                    b.Property<int?>("SuccessfullOrders")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UserType")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid?>("VehicleId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal?>("financialstatement")
-                        .HasColumnType("numeric");
-
-                    b.Property<int?>("language")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("InventoryId");
-
-                    b.HasIndex("RoleId");
-
-                    b.ToTable("Users");
-                });
-
             modelBuilder.Entity("Deli.Entities.Appsettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -206,6 +115,9 @@ namespace Deli.Migrations
 
                     b.Property<string>("Instalink")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsOrdersLocked")
+                        .HasColumnType("boolean");
 
                     b.Property<double?>("Latitude")
                         .HasColumnType("double precision");
@@ -641,45 +553,14 @@ namespace Deli.Migrations
                     b.ToTable("Governorates");
                 });
 
-            modelBuilder.Entity("Deli.Entities.Inventory", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ArName")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("Deleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid?>("GovernorateId")
-                        .HasColumnType("uuid");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GovernorateId");
-
-                    b.ToTable("Inventorys");
-                });
-
             modelBuilder.Entity("Deli.Entities.InventoryItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("AvailableQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
@@ -696,7 +577,10 @@ namespace Deli.Migrations
                     b.Property<Guid>("ItemId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("Quantity")
+                    b.Property<int?>("ReservedQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TotalQuantity")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -727,6 +611,9 @@ namespace Deli.Migrations
                     b.Property<string>("ArName")
                         .HasColumnType("text");
 
+                    b.Property<int?>("AvailableQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<float?>("AvgRating")
                         .HasColumnType("real");
 
@@ -741,9 +628,6 @@ namespace Deli.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
-
-                    b.Property<List<Guid>>("InventoryIds")
-                        .HasColumnType("uuid[]");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -761,11 +645,11 @@ namespace Deli.Migrations
                     b.Property<double?>("Price")
                         .HasColumnType("double precision");
 
-                    b.Property<int?>("Quantity")
-                        .HasColumnType("integer");
-
                     b.Property<string>("RefNumber")
                         .HasColumnType("text");
+
+                    b.Property<int?>("ReservedQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("SaleEndDate")
                         .HasColumnType("timestamp without time zone");
@@ -1099,7 +983,7 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("DateOfDelivering")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<DateTime?>("DateOfPreparingToDeliver")
+                    b.Property<DateTime?>("DateOfPickedUp")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DateOfRejected")
@@ -1144,8 +1028,8 @@ namespace Deli.Migrations
                     b.Property<DateTime?>("OrderDate")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<long>("OrderNumber")
-                        .HasColumnType("bigint");
+                    b.Property<string>("OrderNumber")
+                        .HasColumnType("text");
 
                     b.Property<int?>("OrderStatus")
                         .HasColumnType("integer");
@@ -1742,6 +1626,42 @@ namespace Deli.Migrations
                     b.ToTable("Testmonialss");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Transaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("FromWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ToWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromWalletId");
+
+                    b.HasIndex("ToWalletId");
+
+                    b.ToTable("Transactions");
+                });
+
             modelBuilder.Entity("Deli.Entities.Transfer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1882,6 +1802,74 @@ namespace Deli.Migrations
                     b.ToTable("Vehicles");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Wallet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("WalletName")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("WalletOwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("walletType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WalletOwnerId")
+                        .IsUnique();
+
+                    b.ToTable("Wallets");
+                });
+
+            modelBuilder.Entity("Deli.Entities.WalletOwner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("OwnerType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("WalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WalletOwnerType")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WalletOwner");
+
+                    b.HasDiscriminator<string>("WalletOwnerType").HasValue("WalletOwner");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("Deli.Entities.WhoAreWe", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1964,6 +1952,120 @@ namespace Deli.Migrations
                     b.ToTable("ItemPackage");
                 });
 
+            modelBuilder.Entity("Deli.Entities.AppUser", b =>
+                {
+                    b.HasBaseType("Deli.Entities.WalletOwner");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FacebookAccessToken")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FacebookId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("InventoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSubbedToNews")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OTP")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("OTPExpiration")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("OTPrequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Password")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ResetPasswordExpiration")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ResetPasswordToken")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SubbedEmail")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SuccessfullOrders")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("language")
+                        .HasColumnType("integer");
+
+                    b.HasIndex("InventoryId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("WalletOwner", t =>
+                        {
+                            t.Property("PhoneNumber")
+                                .HasColumnName("AppUser_PhoneNumber");
+                        });
+
+                    b.HasDiscriminator().HasValue("AppUser");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Inventory", b =>
+                {
+                    b.HasBaseType("Deli.Entities.WalletOwner");
+
+                    b.Property<string>("ArName")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("GovernorateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasIndex("GovernorateId");
+
+                    b.HasDiscriminator().HasValue("Inventory");
+                });
+
+            modelBuilder.Entity("Deli.Entities.ShareHolder", b =>
+                {
+                    b.HasBaseType("Deli.Entities.WalletOwner");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.HasDiscriminator().HasValue("ShareHolder");
+                });
+
             modelBuilder.Entity("Deli.Entities.Address", b =>
                 {
                     b.HasOne("Deli.Entities.Governorate", "Governorate")
@@ -1983,21 +2085,6 @@ namespace Deli.Migrations
                     b.Navigation("State");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Deli.Entities.AppUser", b =>
-                {
-                    b.HasOne("Deli.Entities.Inventory", "Inventory")
-                        .WithMany()
-                        .HasForeignKey("InventoryId");
-
-                    b.HasOne("Deli.Entities.Role", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId");
-
-                    b.Navigation("Inventory");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Deli.Entities.Cart", b =>
@@ -2046,15 +2133,6 @@ namespace Deli.Migrations
                         .HasForeignKey("SenderId");
 
                     b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("Deli.Entities.Inventory", b =>
-                {
-                    b.HasOne("Deli.Entities.Governorate", "Governorate")
-                        .WithMany("Inventories")
-                        .HasForeignKey("GovernorateId");
-
-                    b.Navigation("Governorate");
                 });
 
             modelBuilder.Entity("Deli.Entities.InventoryItem", b =>
@@ -2233,6 +2311,23 @@ namespace Deli.Migrations
                     b.Navigation("Governorate");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Transaction", b =>
+                {
+                    b.HasOne("Deli.Entities.Wallet", "FromWallet")
+                        .WithMany()
+                        .HasForeignKey("FromWalletId");
+
+                    b.HasOne("Deli.Entities.Wallet", "ToWallet")
+                        .WithMany()
+                        .HasForeignKey("ToWalletId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FromWallet");
+
+                    b.Navigation("ToWallet");
+                });
+
             modelBuilder.Entity("Deli.Entities.Transfer", b =>
                 {
                     b.HasOne("Deli.Entities.DeliveryGuy", "DeliveryGuy")
@@ -2334,6 +2429,15 @@ namespace Deli.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Deli.Entities.Wallet", b =>
+                {
+                    b.HasOne("Deli.Entities.WalletOwner", "WalletOwner")
+                        .WithOne("Wallet")
+                        .HasForeignKey("Deli.Entities.Wallet", "WalletOwnerId");
+
+                    b.Navigation("WalletOwner");
+                });
+
             modelBuilder.Entity("ItemPackage", b =>
                 {
                     b.HasOne("Deli.Entities.Item", null)
@@ -2351,14 +2455,26 @@ namespace Deli.Migrations
 
             modelBuilder.Entity("Deli.Entities.AppUser", b =>
                 {
-                    b.Navigation("Addresses");
+                    b.HasOne("Deli.Entities.Inventory", "Inventory")
+                        .WithMany()
+                        .HasForeignKey("InventoryId");
 
-                    b.Navigation("Cart")
-                        .IsRequired();
+                    b.HasOne("Deli.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId");
 
-                    b.Navigation("Reviews");
+                    b.Navigation("Inventory");
 
-                    b.Navigation("Vehicle");
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Deli.Entities.Inventory", b =>
+                {
+                    b.HasOne("Deli.Entities.Governorate", "Governorate")
+                        .WithMany("Inventories")
+                        .HasForeignKey("GovernorateId");
+
+                    b.Navigation("Governorate");
                 });
 
             modelBuilder.Entity("Deli.Entities.Cart", b =>
@@ -2422,6 +2538,23 @@ namespace Deli.Migrations
             modelBuilder.Entity("Deli.Entities.Tag", b =>
                 {
                     b.Navigation("ItemTags");
+                });
+
+            modelBuilder.Entity("Deli.Entities.WalletOwner", b =>
+                {
+                    b.Navigation("Wallet");
+                });
+
+            modelBuilder.Entity("Deli.Entities.AppUser", b =>
+                {
+                    b.Navigation("Addresses");
+
+                    b.Navigation("Cart")
+                        .IsRequired();
+
+                    b.Navigation("Reviews");
+
+                    b.Navigation("Vehicle");
                 });
 #pragma warning restore 612, 618
         }

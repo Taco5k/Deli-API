@@ -13,6 +13,36 @@ public class RepositoryWrapper : IRepositoryWrapper
 
     
     // here to add
+private IShareHolderRepository _ShareHolder;
+
+public IShareHolderRepository ShareHolder {
+    get {
+        if(_ShareHolder == null) {
+            _ShareHolder = new ShareHolderRepository(_context, _mapper);
+        }
+        return _ShareHolder;
+    }
+}
+private ITransactionRepository _Transaction;
+
+public ITransactionRepository Transaction {
+    get {
+        if(_Transaction == null) {
+            _Transaction = new TransactionRepository(_context, _mapper);
+        }
+        return _Transaction;
+    }
+}
+private IWalletRepository _Wallet;
+
+public IWalletRepository Wallet {
+    get {
+        if(_Wallet == null) {
+            _Wallet = new WalletRepository(_context, _mapper);
+        }
+        return _Wallet;
+    }
+}
 private IEmailRepository _Email;
 
 public IEmailRepository Email {

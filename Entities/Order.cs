@@ -34,7 +34,8 @@ namespace Deli.Entities
         public DateTime? DateOfAccepted { get; set; }
         
         public DateTime? DateOfRejected { get; set; }
-        public DateTime? DateOfPreparingToDeliver { get; set; }
+        public DateTime? DateOfPickedUp { get; set; }
+        
         public DateTime? DateOfDelivering { get; set; }
         public DateTime? DateOfCanceled { get; set; }
         public DateTime? DateOfDelivered { get; set; }
@@ -54,7 +55,7 @@ namespace Deli.Entities
         public string? PhoneNumber { get; set; }
        public Guid? InventoryId { get; set; }
        public Inventory? Inventory { get; set; }
-        public long OrderNumber { get; set; }
+        public string? OrderNumber { get; set; }
 
         public bool IsCashierOrder { get; set; } = false;
         public bool? IsCashierOrderCompleted { get; set; }=false;
@@ -73,7 +74,7 @@ namespace Deli.Entities
     {
         Pending = 1,
         Accepted = 2,
-        PreparingToDeliver = 3,
+        PickedUp = 3,
         Delivering = 4,
         Delivered = 5, 
         Canceled = 6,   

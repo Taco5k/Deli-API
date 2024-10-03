@@ -1,4 +1,5 @@
-﻿using Deli.Helpers;
+﻿using Deli.DATA.DTOs;
+using Deli.Helpers;
 using Deli.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,9 +22,15 @@ public class ExcelController : BaseController
   //  }
     [Authorize]
     [HttpGet]
-    public async Task<ActionResult> ExportItemsToExcel()
+    public async Task<ActionResult> ExportItemsToExcel([FromQuery] List<string> Fields,[FromQuery] ItemFilter filter)
     {
        
-        return Ok( await _excelServices.ExportItemsToExcel(Id));
+        return Ok( await _excelServices.ExportItemsToExcel(Id, Fields, filter));
+    }
+    //[Authorize]
+    [HttpGet("FieldsNames")]
+    public async Task<ActionResult> GetFieldsNames()
+    {
+        return Ok(await _excelServices.GetFieldsNames());
     }
 }
