@@ -552,7 +552,9 @@ namespace Deli.Services
                 if(wallet.Balance<amount)  //todo check if this is needed
                     return (null,ErrorResponseException.GenerateLocalizedResponse("Insufficient balance", "الرصيد غير كافي", language));
                 wallet.Balance -= amount;
+               InventoryWallet.Balance += amount;
                 await _repositoryWrapper.Wallet.Update(wallet);
+                await _repositoryWrapper.Wallet.Update(InventoryWallet);
                 var transaction = new Transaction
                 {
                     Amount = amount,
