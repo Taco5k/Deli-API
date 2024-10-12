@@ -535,7 +535,7 @@ namespace Deli.Services
             //    // The token could not be validated
             //    return (null,ErrorResponseException.GenerateLocalizedResponse("Invalid token", "الرمز غير صالح", language));
            // }
-           public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId)
+            public async Task<(UserDto? user, string? error)> PayFinancialStatement (Guid deliveryId, decimal amount, string language,Guid userId)
            {
                var user= await _repositoryWrapper.User.Get(e => e.Id == userId);
                 if(user==null)
@@ -552,7 +552,9 @@ namespace Deli.Services
                 if(wallet.Balance<amount)  //todo check if this is needed
                     return (null,ErrorResponseException.GenerateLocalizedResponse("Insufficient balance", "الرصيد غير كافي", language));
                 wallet.Balance -= amount;
+               InventoryWallet.Balance += amount;
                 await _repositoryWrapper.Wallet.Update(wallet);
+                await _repositoryWrapper.Wallet.Update(InventoryWallet);
                 var transaction = new Transaction
                 {
                     Amount = amount,
