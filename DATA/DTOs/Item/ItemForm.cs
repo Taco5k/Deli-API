@@ -15,7 +15,7 @@ namespace Deli.DATA.DTOs
         public string? RefNumber { get; set; }
         public string? Video { get; set; }
         public double? Price { get; set; }
-        public int? Quantity { get; set; }
+        public int? Quantity { get; set; } = 0;
         public Guid? CategoryId { get; set; }
     }
 }
