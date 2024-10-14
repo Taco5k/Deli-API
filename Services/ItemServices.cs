@@ -993,20 +993,15 @@ public class ItemServices : IItemServices
 
     public async Task<(PriceRangeDto priceRangeDto, string? error)> GetPriceRange(string language)
     {
-        var itemfilter = new ItemFilter();
-        var (items, totalcount,error) = await GetAll(Guid.Empty, itemfilter, language);
-        
-        if (items == null || totalcount == 0)
-        {
-            return (null,
-                ErrorResponseException.GenerateLocalizedResponse("No items found", "لم يتم العثور على عناصر",
-                    language));
-        }
 
+        var items = _context.Items.Where(i => i.IsActive == true && !i.Deleted);
         var lowestPrice = items.Min(i => i.Price);
-        var lowestSalePrice=items.Min(i => i.SalePrice);
-        if(lowestSalePrice!=null && lowestSalePrice<lowestPrice) lowestPrice=(double)lowestSalePrice;
         var highestPrice = items.Max(i => i.Price);
+        var now=DateTime.Now;
+        var lowestSalePrice = items.Where(i => i.SalePrice != null && i.SaleStartDate<=now && i.SaleEndDate>=now).Min(i => i.SalePrice);
+        
+        if (lowestSalePrice < lowestPrice)
+            lowestPrice = lowestSalePrice;     
         var pricerangedto = new PriceRangeDto
         {
             LowestPrice = lowestPrice,
