@@ -73,8 +73,8 @@ public class ItemServices : IItemServices
                 ErrorResponseException.GenerateLocalizedResponse("Item already exists", "العنصر موجود بالفعل",
                     language));
         }
+        if(itemForm.Quantity==null || itemForm.Quantity<0) itemForm.Quantity = 0;
         var item = _mapper.Map<Item>(itemForm);
-        if(item.AvailableQuantity==null) item.AvailableQuantity = 0;
             
         var Enhashtags = Regex.Matches(itemForm.Description, @"(?<=#)\w+")
             .Select(m => m.Value)
