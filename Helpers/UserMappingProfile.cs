@@ -379,7 +379,7 @@ CreateMap<OrderItem, OrderItemDto>()
         opt=>opt.MapFrom(src=>src.IsPackage==true?src.PackageId:src.ItemId))
     .ForMember(dest=>dest.Name,opt=>opt.MapFrom(src=>src.IsPackage==true?src.Package.Name:src.Item.Name))
     .ForMember(dest=>dest.ItemPrice,
-        opt=>opt.MapFrom(src=>src.IsPackage==true?src.Package.Price:src.Item.Price))
+        opt=>opt.MapFrom(src=>src.ItemPrice))
     .ForMember(dist => dist.Image,
         opt => opt.MapFrom(src => baseUrl + (src.IsPackage==true?src.Package.Image:src.Item.MainImage)));
     
