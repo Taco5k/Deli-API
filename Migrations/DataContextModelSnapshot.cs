@@ -134,6 +134,9 @@ namespace Deli.Migrations
                     b.Property<decimal>("SameGovernorateDeliveryPrice")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("Tiktoklink")
+                        .HasColumnType("text");
+
                     b.Property<string>("Twitterlink")
                         .HasColumnType("text");
 

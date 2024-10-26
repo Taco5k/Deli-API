@@ -375,7 +375,7 @@ public class TransferServices : ITransferServices
     public async Task<(TransferDto? transfer, string? error)> DeliverTransfer(Guid id, string lang, Guid userId,
         Guid DeliveryGuyId)
     {
-        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id, i => i.Include(i => i.ItemOrders));
         if (transfer == null)
         {
             return (null,
@@ -460,7 +460,7 @@ public class TransferServices : ITransferServices
 
     public async Task<(TransferDto? transfer, string? error)> CompleteTransfer(Guid id, string lang, Guid userId)
     {
-        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id);
+        var transfer = await _repositoryWrapper.Transfer.Get(t => t.Id == id, i => i.Include(i => i.ItemOrders));
         if (transfer == null)
         {
             return (null,

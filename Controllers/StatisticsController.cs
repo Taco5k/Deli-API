@@ -91,6 +91,15 @@ public async Task<IActionResult> Get([FromQuery] StatisticsFilter filter)
     dto.NumOfTransferDelegators = await _dataContext.DeliveryGuys
         .Where(d => d.Deleted == false)
         .CountAsync();
+    dto.NumOfItems = await _dataContext.Items
+        .Where(i => i.Deleted == false)
+        .CountAsync();
+    dto.NumOfActiveItems = await _dataContext.Items
+        .Where(i => i.Deleted == false && i.IsActive)
+        .CountAsync();
+    dto.NumOfCategories = await _dataContext.Categorys
+        .Where(c => c.Deleted == false)
+        .CountAsync();
     
     
 
@@ -133,7 +142,10 @@ public class StatisticsDto
     public int NumOfVehicles { get; set; }
     public int NumOfOrderDelegators { get; set; }
     public int NumOfTransferDelegators { get; set; }
-    
+    public int NumOfItems { get; set; }
+    public int NumOfActiveItems { get; set; }
+    public int NumOfCategories { get; set; }
+
 
     public List<int> OrdersGraph { get; set; }
 }
