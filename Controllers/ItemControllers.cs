@@ -120,7 +120,7 @@ namespace Deli.Controllers
         public async Task<ActionResult> GetPriceRange() => Ok(await _itemServices.GetPriceRange(Language));
         [AllowAnonymous]
         [HttpGet("ItemsYouMayLike")]
-        public async Task<ActionResult<List<ItemDto>>> ItemsYouMayLike([FromQuery]BaseFilter filter) => Ok(await _itemServices.ItemsYouMayLike(filter,Language));
+        public async Task<ActionResult<List<ItemDto>>> ItemsYouMayLike([FromQuery] Guid ItemId) => Ok(await _itemServices.ItemsYouMayLike(new BaseFilter{PageNumber = 1,PageSize = 4},ItemId,Id,Language),1,4);
         
         
     }

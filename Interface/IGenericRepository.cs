@@ -5,6 +5,7 @@ namespace Deli.Interface;
 
 public interface IGenericRepository<T, TId>
 {
+ 
     Task<T?> GetById(TId id, bool deleted = false);
 
     Task<(List<TDto> data, int totalCount)> GetAll<TDto>(int pageNumber = 0, int pageSize = 10, bool deleted = false);
@@ -13,6 +14,9 @@ public interface IGenericRepository<T, TId>
         int pageSize = 10, bool deleted = false);
 
     Task<(List<T> data, int totalCount)> GetAll(int pageNumber = 0, int pageSize = 10, bool deleted = false);
+
+    // Task<IQueryable<T>> GetAllQueryable(Expression<Func<T, bool>>? predicate,
+    //     Func<IQueryable<T>, IIncludableQueryable<T, object>>? include);
 
     Task<(List<T> data, int totalCount)> GetAll(Expression<Func<T, bool>> predicate,
         int pageNumber = 0, int pageSize = 10, bool deleted = false

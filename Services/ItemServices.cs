@@ -35,7 +35,7 @@ Task<(Sale? sale, string? error)> DeleteScheduledSale(Guid saleId, string langua
 
 Task<(List<ItemDto> items, string? error)> GetAllSoldItems(OrderStatisticsFilter filter, string language);
 Task<(PriceRangeDto priceRangeDto, string? error)> GetPriceRange(string language);
-Task<Respons<ItemDto>> ItemsYouMayLike(BaseFilter filter, string language);
+Task<(List<ItemDto> items, int? totalCount, string? error)> ItemsYouMayLike(BaseFilter filter,Guid? ItemId,Guid? userId, string language);
 
 }
 
@@ -1011,15 +1011,79 @@ public class ItemServices : IItemServices
         return (pricerangedto, null);
     }
 
-    public async Task<Respons<ItemDto>> ItemsYouMayLike(BaseFilter filter, string language)
+    public async Task<(List<ItemDto> items, int? totalCount, string? error)> ItemsYouMayLike(BaseFilter filter, Guid? ItemId,Guid? userId,string language)
     {
-        var allItems = await _repositoryWrapper.Item.GetAll(i=>i.IsActive==true);
-        var random = new Random();
-        var suggestedItems = allItems.data.OrderBy(x => random.Next()).ToList();
+        int NumofItems = 4;
+        var allItems =
+            await _repositoryWrapper.Item.GetAllQueryable(i => i.IsActive == true && i.Id != ItemId && !i.Deleted);
+        var suggestedItems = new List<Item>();
+        if (ItemId == null && userId == null)
+        {
+            suggestedItems = await allItems.Take(4).ToListAsync();
+        }
+        else
+        {
+            var currentItem = await _repositoryWrapper.Item.Get(i => i.Id == ItemId);
+            Category? currentCategory = null;
+            if (currentItem != null)
+            {
+                 currentCategory = await _repositoryWrapper.Category.Get(c => c.Id == currentItem.CategoryId);
+            }
 
-        var pagedItems = suggestedItems.Skip((filter.PageNumber - 1) * filter.PageSize).Take(filter.PageSize).ToList();
+            var categoriesOfInterest = new List<Category>();
 
-        var itemDtos = _mapper.Map<List<ItemDto>>(pagedItems);
+            if (userId != null)
+            {
+                var lastOrder = await _repositoryWrapper.Order.GetLastOrder((Guid)userId);
+                if (lastOrder != null && lastOrder.OrderItem != null && lastOrder.OrderItem.Count > 0)
+                {
+                    var itemsInLastOrder =
+                        await _repositoryWrapper.Item.GetAll(i => lastOrder.OrderItem.Any(o => o.ItemId == i.Id));
+                    foreach (var item in itemsInLastOrder.data)
+                    {
+                        var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
+                        if (category != null)
+                            categoriesOfInterest.Add(category);
+                    }
+                }
+
+
+                var userCart =
+                    await _repositoryWrapper.Cart.Get(c => c.UserId == userId, c => c.Include(x => x.ItemOrders));
+                if (userCart != null)
+                {
+                    var itemsInCart =
+                        await _repositoryWrapper.Item.GetAll(i => userCart.ItemOrders.Any(o => o.ItemId == i.Id));
+                    foreach (var item in itemsInCart.data)
+                    {
+                        var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
+                        if (category != null)
+                            categoriesOfInterest.Add(category);
+                    }
+                }
+            }
+
+            if(currentCategory!=null)
+            {
+                suggestedItems = await allItems.Where(i => i.CategoryId == currentCategory.Id && i.Id != ItemId).Take(NumofItems/2).ToListAsync();
+                NumofItems -= suggestedItems.Count;
+            }
+            if (categoriesOfInterest.Count > 0)
+            {
+                
+                var itemsOfInterest = await allItems.Where(i => categoriesOfInterest.Any(c => c.Id == i.CategoryId) && i.Id != ItemId).OrderBy(_ => Guid.NewGuid())
+                    .Take(NumofItems).ToListAsync();
+                suggestedItems.AddRange(itemsOfInterest);
+            }
+            else
+            {
+                var randomItems = await allItems.OrderBy(_ => Guid.NewGuid()).Take(NumofItems).ToListAsync();
+                suggestedItems.AddRange(randomItems);
+            }
+            
+            
+        }
+        var itemDtos = _mapper.Map<List<ItemDto>>(suggestedItems);
         foreach (var itemDto in itemDtos)
         {
             var date = DateTime.Now;
@@ -1067,16 +1131,7 @@ public class ItemServices : IItemServices
             itemDto.GovernorateName =
                 ErrorResponseException.GenerateLocalizedResponse(governorate.Name, governorate.ArName, language)*/
         }
-
-        var response = new Respons<ItemDto>
-        {
-            Data = itemDtos,
-            PagesCount = (int)Math.Ceiling((double)allItems.data.Count / filter.PageSize),
-            CurrentPage = filter.PageNumber,
-            TotalCount = allItems.data.Count
-        };
-
-        return response;
+         return (itemDtos,itemDtos.Count,null);
     }
 
     private string GenerateRefNumber(string categoryName)

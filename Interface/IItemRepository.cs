@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using Deli.DATA.DTOs.Item;
 using Deli.Entities;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace Deli.Interface
 {
@@ -9,5 +11,6 @@ namespace Deli.Interface
             int pageSize);
         Task<float> AvgRating(Guid id);
         Task<int> ReviewsCount(Guid id);
+        Task<IQueryable<Item>> GetAllQueryable(Expression<Func<Item, bool>>? predicate);
     }
 }

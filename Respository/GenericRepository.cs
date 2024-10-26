@@ -33,6 +33,17 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId> where T : Ba
             .Where(i => i.Deleted == false);
 
     }
+    // public async Task<IQueryable<T>> GetAllQueryable(Expression<Func<T, bool>>? predicate,
+    //     Func<IQueryable<T>, IIncludableQueryable<T, object>>? include)
+    // {
+    //    var query = predicate == null
+    //         ? _dbContext.Set<T>().AsNoTracking()
+    //         : _dbContext.Set<T>().AsNoTracking()
+    //             .Where(predicate);
+    //     query = include != null ? include(query) : query;
+    //     query = query.OrderByDescending(model => model.CreationDate);
+    //     return (query);
+    // }
 
     public async Task<(List<TDto> data, int totalCount)>GetAll<TDto>(int pageNumber = 0, int pageSize = 10,
         bool deleted = false)
