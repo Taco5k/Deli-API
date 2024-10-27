@@ -14,6 +14,7 @@ namespace Deli.Repository
         }
         public async Task<Order> GetLastOrder(Guid userId) =>
             await _dbContext.Orders
+                .Include(e=>e.OrderItem)
                 .Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.CreationDate)
                 .FirstOrDefaultAsync();

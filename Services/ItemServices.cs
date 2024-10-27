@@ -10,6 +10,7 @@ using Deli.DATA.DTOs.Item;
 using Deli.Entities;
 using Deli.Interface;
 using Deli.Utils;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Deli.Services;
@@ -1035,14 +1036,16 @@ public class ItemServices : IItemServices
             if (userId != null)
             {
                 var lastOrder = await _repositoryWrapper.Order.GetLastOrder((Guid)userId);
+                
                 if (lastOrder != null && lastOrder.OrderItem != null && lastOrder.OrderItem.Count > 0)
                 {
+                    var orderItemIds = lastOrder.OrderItem.Where(i=>i.ItemId!=null).Select(i => i.ItemId).ToList();
                     var itemsInLastOrder =
-                        await _repositoryWrapper.Item.GetAll(i => lastOrder.OrderItem.Any(o => o.ItemId == i.Id));
+                        await _repositoryWrapper.Item.GetAll(i => orderItemIds.Contains(i.Id));
                     foreach (var item in itemsInLastOrder.data)
                     {
                         var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
-                        if (category != null)
+                        if (category != null && !categoriesOfInterest.Contains(category))
                             categoriesOfInterest.Add(category);
                     }
                 }
@@ -1050,14 +1053,16 @@ public class ItemServices : IItemServices
 
                 var userCart =
                     await _repositoryWrapper.Cart.Get(c => c.UserId == userId, c => c.Include(x => x.ItemOrders));
-                if (userCart != null)
+             
+                if (userCart != null && userCart.ItemOrders != null && userCart.ItemOrders.Count > 0)
                 {
+                    var itemIds=userCart.ItemOrders.Where(i=>i.ItemId!=null).Select(i => i.ItemId).ToList();
                     var itemsInCart =
-                        await _repositoryWrapper.Item.GetAll(i => userCart.ItemOrders.Any(o => o.ItemId == i.Id));
+                        await _repositoryWrapper.Item.GetAll(i =>itemIds.Contains(i.Id));
                     foreach (var item in itemsInCart.data)
                     {
                         var category = await _repositoryWrapper.Category.Get(c => c.Id == item.CategoryId);
-                        if (category != null)
+                        if (category != null&& !categoriesOfInterest.Contains(category))
                             categoriesOfInterest.Add(category);
                     }
                 }
@@ -1070,8 +1075,9 @@ public class ItemServices : IItemServices
             }
             if (categoriesOfInterest.Count > 0)
             {
+               var  categoryIds = categoriesOfInterest.Select(c => c.Id).ToList();
                 
-                var itemsOfInterest = await allItems.Where(i => categoriesOfInterest.Any(c => c.Id == i.CategoryId) && i.Id != ItemId).OrderBy(_ => Guid.NewGuid())
+                var itemsOfInterest = await allItems.Where(i => categoryIds.Contains(i.Id) && i.Id != ItemId).OrderBy(_ => Guid.NewGuid())
                     .Take(NumofItems).ToListAsync();
                 suggestedItems.AddRange(itemsOfInterest);
             }
@@ -1080,8 +1086,17 @@ public class ItemServices : IItemServices
                 var randomItems = await allItems.OrderBy(_ => Guid.NewGuid()).Take(NumofItems).ToListAsync();
                 suggestedItems.AddRange(randomItems);
             }
+            suggestedItems = suggestedItems
+                .GroupBy(item => item.Id)
+                .Select(group => group.First())
+                .ToList();
             
             
+        }
+        if(suggestedItems.Count<4)
+        {
+            var randomItems = await allItems.Where(i=>!suggestedItems.Select(s=>s.Id).Contains(i.Id)).OrderBy(_ => Guid.NewGuid()).Take(4-suggestedItems.Count).ToListAsync();
+            suggestedItems.AddRange(randomItems);
         }
         var itemDtos = _mapper.Map<List<ItemDto>>(suggestedItems);
         foreach (var itemDto in itemDtos)
