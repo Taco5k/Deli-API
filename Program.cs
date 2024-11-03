@@ -14,6 +14,7 @@ using Serilog;
 using Swashbuckle.AspNetCore.SwaggerUI;
 using Deli.Extensions;
 using Deli.Helpers;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using ConfigurationProvider = Deli.Helpers.ConfigurationProvider;
 
@@ -133,6 +134,11 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.OperationFilter<PascalCaseQueryParameterFilter>();
 });
+builder.Services.Configure<FormOptions>(options =>
+{
+	options.MultipartBodyLengthLimit = 100 * 1024 * 1024; // 100 MB
+});
+
 
 // Identity and application services configuration
 builder.Services.AddIdentityServices(builder.Configuration);
@@ -167,6 +173,11 @@ app.UseCors("AllowLocalhost");
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+	context.Features.Get<IHttpMaxRequestBodySizeFeature>().MaxRequestBodySize = 100 * 1024 * 1024; // 100 MB
+	await next.Invoke();
+});
 
 // Custom middleware for user validation
 app.Use(async (context, next) =>
