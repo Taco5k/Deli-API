@@ -535,7 +535,9 @@ public class OrderServices : IOrderServices
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("The User Who ordered is deleted", "المستخدم الذي قام بالطلب محذوف", language));
         
-        if(user.InventoryId==null ||user.InventoryId!=order.InventoryId)
+        // A Super Admin manages every warehouse; other office users only approve orders from their own.
+        var role = await _repositoryWrapper.Role.Get(x => x.Id == user.RoleId);
+        if(role?.Name!="Super Admin" && (user.InventoryId==null ||user.InventoryId!=order.InventoryId))
             return (null,
                 ErrorResponseException.GenerateLocalizedResponse("User not allowed to approve this order", "المستخدم غير مسموح له بالموافقة على هذا الطلب", language));
 
