@@ -80,7 +80,10 @@ namespace Deli.Helpers
         {
             var userIdStr = user.FindFirstValue(ClaimTypes.NameIdentifier);
             //var role = user.FindFirstValue(ClaimTypes.Role);
-            var roleId = Guid.Parse(user.FindFirstValue("DynamicRoleId"));
+            if (!Guid.TryParse(user.FindFirstValue("DynamicRoleId"), out var roleId))
+            {
+                return false;
+            }
 
             if (!Guid.TryParse(userIdStr, out var userId))
             {
