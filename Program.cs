@@ -26,6 +26,8 @@ if (string.IsNullOrWhiteSpace(builder.Configuration["TokenKey"]))
 
 // Setting up QuestPDF license
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+// EPPlus 5+ needs a license context; NonCommercial fits this portfolio project
+OfficeOpenXml.ExcelPackage.LicenseContext = OfficeOpenXml.LicenseContext.NonCommercial;
 
 // Logging configuration
 Log.Logger = new LoggerConfiguration()
