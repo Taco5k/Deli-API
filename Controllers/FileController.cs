@@ -15,7 +15,7 @@ public class FileController: BaseController{
         _fileService = fileService;
     }
 
-    [AllowAnonymous]
+    [Authorize]
     [HttpPost("multi")]
     public async Task<IActionResult> Upload([FromForm] IFormFile[] files) => Ok(await _fileService.Upload(files));
 
