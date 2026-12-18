@@ -54,6 +54,7 @@ builder.Services.AddCors(options =>
         });
 });
 
+builder.Services.AddHealthChecks();
 builder.Services.AddControllers()
     .AddNewtonsoftJson(options =>
     {
@@ -145,6 +146,7 @@ app.Use(async (context, next) =>
 });
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 //app.MapHubs(); // Assuming you have SignalR hubs configured
 await ApplicationInitializer.InitializeAsync(app.Services);
 

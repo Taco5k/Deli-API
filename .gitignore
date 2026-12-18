@@ -482,3 +482,9 @@ $RECYCLE.BIN/
 
 # Local secrets
 .env
+
+# Local runtime output
+.idea/
+logs/
+wwwroot/Attachments/
+*.swp
