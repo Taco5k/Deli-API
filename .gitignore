@@ -479,3 +479,6 @@ $RECYCLE.BIN/
 *.jpg
 *.png
 *.gif
+
+# Local secrets
+.env

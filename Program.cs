@@ -21,6 +21,9 @@ using ConfigurationProvider = Deli.Helpers.ConfigurationProvider;
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
 
+if (string.IsNullOrWhiteSpace(builder.Configuration["TokenKey"]))
+    throw new InvalidOperationException("TokenKey is not configured. Set it as an environment variable (see .env.example).");
+
 // Setting up QuestPDF license
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 

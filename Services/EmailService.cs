@@ -11,26 +11,27 @@ public class EmailService
 
 {
     private readonly IRepositoryWrapper _repositoryWrapper;
+    private readonly IConfiguration _config;
 
-    public EmailService(IRepositoryWrapper repositoryWrapper)
+    public EmailService(IRepositoryWrapper repositoryWrapper, IConfiguration config)
     {
         _repositoryWrapper = repositoryWrapper;
+        _config = config;
     }
    
   
     public async Task SendEmail(string? toEmail, string subject, string body)
     {
-        var smtpClient = new SmtpClient("smtp.gmail.com")
+        var smtpClient = new SmtpClient(_config["Smtp:Host"])
         {
-            Port = 587,
-            //Credentials = new NetworkCredential("mailer@example.com", "REMOVED"),
-            Credentials = new NetworkCredential("mailer@example.com", "REMOVED"),
+            Port = int.Parse(_config["Smtp:Port"] ?? "587"),
+            Credentials = new NetworkCredential(_config["Smtp:Username"], _config["Smtp:Password"]),
             EnableSsl = true,
         };
 
         var mailMessage = new MailMessage
         {
-            From = new MailAddress("Deli@gmail.com"),
+            From = new MailAddress(_config["Smtp:From"]!),
             Subject = subject,
             Body = body,
             IsBodyHtml = true,
