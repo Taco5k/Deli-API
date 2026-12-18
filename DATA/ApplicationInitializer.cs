@@ -8,6 +8,9 @@ public class ApplicationInitializer
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DataContext>();
 
+        // Apply pending migrations before seeding so a fresh database works
+        await dbContext.Database.MigrateAsync();
+
         // Perform your seeding operations here
         var permissionSeeder = scope.ServiceProvider.GetService<PermissionSeeder>();
         permissionSeeder?.SeedPermissions();
@@ -23,7 +26,5 @@ public class ApplicationInitializer
         var refNumberSeeder = scope.ServiceProvider.GetService<RefNumberSeeder>();
         refNumberSeeder?.AddRefNumber();
 
-        // Ensure database is created and migrations are applied
-      //  await dbContext.Database.MigrateAsync();
     }
 }
