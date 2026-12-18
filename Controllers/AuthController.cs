@@ -65,9 +65,9 @@ namespace Deli.Controllers{
         public async Task<ActionResult> RequestPasswordReset(string Email) =>
             Ok(await _userService.RequestResetPassword(Email,Language));
         [AllowAnonymous]
-        [HttpPut("ResetPassword/{Email}/{OTP}/{NewPassword}")]
-        public async Task<ActionResult> ResetPassword(string Email, string OTP, string NewPassword) =>
-            Ok(await _userService.ResetPassword(Email, OTP, NewPassword,Language));
+        [HttpPut("ResetPassword/{Email}/{OTP}")]
+        public async Task<ActionResult> ResetPassword(string Email, string OTP, [FromBody] ResetPasswordForm form) =>
+            Ok(await _userService.ResetPassword(Email, OTP, form.NewPassword,Language));
         [Authorize]
         [HttpPut("UpdatePassword")]
         [ProducesResponseType(200)]
@@ -103,8 +103,8 @@ namespace Deli.Controllers{
         public async Task<ActionResult> CheckResetPasswordOTPForDelivery(string PhoneNumber, string OTP) =>
             Ok(await _userService.CheckResetPasswordOtpDelivery(PhoneNumber, OTP,Language));
         [AllowAnonymous]
-        [HttpPut("ResetPasswordForDelivery/{PhoneNumber}/{OTP}/{NewPassword}")]
-        public async Task<ActionResult> ResetPasswordForDelivery(string PhoneNumber, string OTP, string NewPassword) =>
-            Ok(await _userService.ResetPasswordDelivery(PhoneNumber, OTP, NewPassword,Language));
+        [HttpPut("ResetPasswordForDelivery/{PhoneNumber}/{OTP}")]
+        public async Task<ActionResult> ResetPasswordForDelivery(string PhoneNumber, string OTP, [FromBody] ResetPasswordForm form) =>
+            Ok(await _userService.ResetPasswordDelivery(PhoneNumber, OTP, form.NewPassword,Language));
     }
 }//
