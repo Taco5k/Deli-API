@@ -12,16 +12,24 @@ public class EmailService
 {
     private readonly IRepositoryWrapper _repositoryWrapper;
     private readonly IConfiguration _config;
+    private readonly ILogger<EmailService> _logger;
 
-    public EmailService(IRepositoryWrapper repositoryWrapper, IConfiguration config)
+    public EmailService(IRepositoryWrapper repositoryWrapper, IConfiguration config, ILogger<EmailService> logger)
     {
         _repositoryWrapper = repositoryWrapper;
         _config = config;
+        _logger = logger;
     }
    
   
     public async Task SendEmail(string? toEmail, string subject, string body)
     {
+        if (string.IsNullOrWhiteSpace(_config["Smtp:Host"]) || string.IsNullOrWhiteSpace(_config["Smtp:From"]))
+        {
+            _logger.LogWarning("SMTP is not configured, skipping email \"{Subject}\" to {Email}", subject, toEmail);
+            return;
+        }
+
         var smtpClient = new SmtpClient(_config["Smtp:Host"])
         {
             Port = int.Parse(_config["Smtp:Port"] ?? "587"),
