@@ -57,10 +57,13 @@ namespace Deli.Services
         private readonly ITokenService _tokenService;
         private readonly GoogleTokenInfo _googleTokenInfo;
         private readonly EmailService _emailService;
+        private readonly bool _skipEmailOtp;
 
 
-        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService , GoogleTokenInfo googleServices, EmailService emailService)
+        public UserService(IRepositoryWrapper repositoryWrapper, IMapper mapper, ITokenService tokenService , GoogleTokenInfo googleServices, EmailService emailService, IConfiguration config)
         {
+            // Demo deployments have no SMTP, so new accounts are activated without the email OTP
+            _skipEmailOtp = config.GetValue<bool>("Auth:SkipEmailOtp");
             _repositoryWrapper = repositoryWrapper;
             _mapper = mapper;
             _tokenService = tokenService;
@@ -175,7 +178,7 @@ namespace Deli.Services
                 Email = registerForm.Email,
                 FullName = registerForm.FullName,
                 Password = BCrypt.Net.BCrypt.HashPassword(registerForm.Password),
-                OTPrequired = true,
+                OTPrequired = !_skipEmailOtp,
                 UserType = UserType.USER,
                 RoleId = Role.Id,
                 OTP = GenerateOTP(),
@@ -188,6 +191,9 @@ namespace Deli.Services
 
             await _repositoryWrapper.User.CreateUser(newUser);
             
+            if (_skipEmailOtp)
+                return (_mapper.Map<UserDto>(newUser), null);
+
             if(language!="ar")
                 await _emailService.SendEmail(newUser.Email, 
                     "Your OTP for Deli Account Registration",
