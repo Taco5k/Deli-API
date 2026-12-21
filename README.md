@@ -6,7 +6,7 @@ REST API for an online tool shop: catalogue, warehouses and stock, cart and orde
 
 ## Live demo
 
-Coming soon: API at `shop-api.taco5k.site` (Swagger at `/swagger`). The store and admin dashboard live in [Deli-Front](https://github.com/Taco5k/Deli-Front), together with the demo logins.
+API: https://deli-api.taco5k.site, Swagger at https://deli-api.taco5k.site/swagger (basic auth `demo` / `demo`). The store and admin dashboard live in [Deli-Front](https://github.com/Taco5k/Deli-Front), together with the demo logins.
 
 ## Features
 
